@@ -1,0 +1,142 @@
+"use client";
+// Hiệu ứng âm thanh khi tương tác — tổng hợp trực tiếp bằng Web Audio (không cần file âm thanh, rất nhẹ).
+// Trình duyệt chỉ cho phát âm thanh sau lần chạm/bấm đầu tiên của khách, nên AudioContext được mở ở lần tương tác đầu.
+// Khách bật/tắt bằng nút loa trên header; lựa chọn được nhớ trong localStorage.
+
+export type SoundName = "tick" | "pop" | "whoosh" | "bubble" | "success" | "drag";
+
+const KEY = "chechut-sound";
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let enabled = true;
+let suppressUntil = 0;
+let unlocked = false; // chỉ tạo AudioContext sau lần chạm đầu → không bị trình duyệt cảnh báo
+const listeners = new Set<(on: boolean) => void>();
+
+function readPref() {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v !== null) enabled = v === "on";
+  } catch {
+    /* chế độ riêng tư */
+  }
+}
+if (typeof window !== "undefined") readPref();
+
+function audio(): AudioContext | null {
+  if (typeof window === "undefined" || !unlocked) return null;
+  if (!ctx) {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.55;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") void ctx.resume();
+  return ctx;
+}
+
+function tone(freqFrom: number, freqTo: number, dur: number, type: OscillatorType, gain: number, delay = 0) {
+  const a = audio();
+  if (!a || !master) return;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freqFrom, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(1, freqTo), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+
+function noise(dur: number, fromHz: number, toHz: number, gain: number) {
+  const a = audio();
+  if (!a || !master) return;
+  const t = a.currentTime;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = 0.9;
+  f.frequency.setValueAtTime(fromHz, t);
+  f.frequency.exponentialRampToValueAtTime(toHz, t + dur);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(master);
+  src.start(t);
+}
+
+const RECIPES: Record<SoundName, () => void> = {
+  // bấm nút / chọn chip: tiếng "tách" gỗ nhỏ
+  tick: () => tone(1500, 900, 0.05, "triangle", 0.12),
+  // thêm vào giỏ: "bóc" tròn vui tai, nảy lên
+  pop: () => {
+    tone(420, 980, 0.12, "sine", 0.32);
+    tone(1300, 1700, 0.08, "sine", 0.1, 0.07);
+  },
+  // vòng tròn mở màn hình chờ / mở giỏ: gió lướt
+  whoosh: () => noise(0.55, 300, 2400, 0.22),
+  // Bé Chút phản ứng / bong bóng: hai nốt "pip-pip"
+  bubble: () => {
+    tone(880, 1040, 0.07, "sine", 0.14);
+    tone(1170, 1390, 0.08, "sine", 0.12, 0.08);
+  },
+  // đặt đơn xong: hợp âm Đô–Mi–Sol đi lên
+  success: () => {
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.32, "sine", 0.16, i * 0.09));
+  },
+  // kéo vòng ly qua từng ly: tiếng "tích" rất khẽ
+  drag: () => tone(2200, 1800, 0.025, "square", 0.025),
+};
+
+let lastPlay = 0;
+export const sound = {
+  play(name: SoundName) {
+    if (!enabled || typeof window === "undefined") return;
+    const now = performance.now();
+    if (name === "drag" && now - lastPlay < 55) return; // tránh dồn tiếng khi kéo nhanh
+    lastPlay = now;
+    try {
+      RECIPES[name]();
+    } catch {
+      /* trình duyệt chặn âm thanh: bỏ qua */
+    }
+  },
+  /** Chặn tiếng "tick" chung trong ít mili giây (khi nút đã có âm riêng, vd. thêm vào giỏ) */
+  suppressTick(ms = 120) {
+    suppressUntil = performance.now() + ms;
+  },
+  tickSuppressed: () => performance.now() < suppressUntil,
+  isOn: () => enabled,
+  set(on: boolean) {
+    enabled = on;
+    try {
+      localStorage.setItem(KEY, on ? "on" : "off");
+    } catch {
+      /* bỏ qua */
+    }
+    listeners.forEach((l) => l(on));
+    if (on) this.play("bubble");
+  },
+  subscribe(l: (on: boolean) => void) {
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  },
+  /** mở khoá AudioContext ở lần chạm đầu tiên */
+  unlock: () => {
+    unlocked = true;
+    if (enabled) audio();
+  },
+};

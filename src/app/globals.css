@@ -1,0 +1,553 @@
+@import "tailwindcss";
+
+/* ───────── Design tokens Chè Chút (trích từ file SVG nhận diện) ───────── */
+:root {
+  --chut-red: #cb4b33;
+  --chut-red-2: #cc532b;
+  --chut-red-deep: #a8391f; /* đỏ đậm cho chữ nhỏ trên nền kem (AA) */
+  --chut-blue: #126899;
+  --chut-blue-deep: #0e5777;
+  --chut-navy: #274460;
+  --chut-navy-ink: #1b3046;
+  --chut-cream: #fffef3;
+  --chut-cream-2: #fdfcf0;
+  --chut-paper: #f6f1dc; /* kem đậm hơn một chút cho mặt phân lớp */
+  --chut-yellow: #fcd470;
+  --chut-pink: #f2d2cc;
+  --chut-mist: #93a1af;
+  --chut-mist-ink: #5d6b79; /* chữ phụ đạt AA trên nền kem */
+  --chut-moss: #a39b55; /* lấy mẫu từ Poster chính */
+  --chut-moss-deep: #5b5726;
+  --chut-moss-ink: #3f3c18;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --header-h: 72px;
+}
+
+@theme inline {
+  --color-red: var(--chut-red);
+  --color-red-deep: var(--chut-red-deep);
+  --color-blue: var(--chut-blue);
+  --color-blue-deep: var(--chut-blue-deep);
+  --color-navy: var(--chut-navy);
+  --color-ink: var(--chut-navy-ink);
+  --color-cream: var(--chut-cream);
+  --color-paper: var(--chut-paper);
+  --color-yellow: var(--chut-yellow);
+  --color-pink: var(--chut-pink);
+  --color-mist: var(--chut-mist);
+  --color-mist-ink: var(--chut-mist-ink);
+  --color-moss: var(--chut-moss);
+  --color-moss-deep: var(--chut-moss-deep);
+  --color-moss-ink: var(--chut-moss-ink);
+
+  --font-display: var(--font-shantell), "Shantell Sans", var(--font-gilroy), system-ui, sans-serif;
+  --font-sans: var(--font-gilroy), "SVN-Gilroy", var(--font-alegreya), system-ui, sans-serif;
+  --font-bebas: var(--font-bebas-local), "UTM Bebas", var(--font-gilroy), sans-serif;
+  --font-label: var(--font-alegreya), "Alegreya Sans", var(--font-gilroy), system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  background: var(--chut-cream);
+  color: var(--chut-navy);
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: var(--header-h);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background: var(--chut-cream);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--chut-yellow);
+  color: var(--chut-navy-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--chut-blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: var(--chut-yellow);
+}
+* {
+  scrollbar-color: var(--chut-red) var(--chut-paper);
+}
+input,
+textarea,
+select {
+  caret-color: var(--chut-red);
+}
+a {
+  text-underline-offset: 0.2em;
+}
+a,
+button,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+/* các mục được cuộn tới không bị header + thanh lọc menu che */
+#menu li {
+  scroll-margin-top: calc(var(--header-h) + 5rem);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Đặt trong @layer base để class tiện ích (text-left, text-right, text-center…) vẫn ghi đè được */
+@layer base {
+  /* pretty: tránh dòng cuối chỉ còn 1–3 chữ mà không chia đôi cụm tiêu đề như balance */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: pretty;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Nút: co nhẹ khi nhấn */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  transition:
+    transform 0.35s var(--ease-spring),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.3s var(--ease-out);
+  touch-action: manipulation;
+  user-select: none;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn-red {
+  background: var(--chut-red);
+  color: var(--chut-cream);
+  box-shadow: 0 6px 18px -8px rgb(168 57 31 / 0.65);
+}
+@media (hover: hover) {
+  .btn-red:hover {
+    background: var(--chut-red-deep);
+    transform: translateY(-2px);
+  }
+  .btn-ghost:hover {
+    background: rgb(39 68 96 / 0.07);
+  }
+  .btn-cream:hover {
+    background: var(--chut-yellow);
+  }
+}
+.btn-ghost {
+  color: var(--chut-navy);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.btn-cream {
+  background: var(--chut-cream);
+  color: var(--chut-navy-ink);
+}
+.btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Hoạ tiết sóng nhận diện */
+.pattern-wave {
+  background-image: url("/brand/pattern-full-do.svg");
+  background-size: 520px auto;
+  background-repeat: repeat;
+}
+
+/* Mép giấy xé giữa các phần */
+.edge-scallop {
+  --s: 22px;
+  mask:
+    radial-gradient(var(--s) at 50% calc(100% - var(--s) * 0.2), #000 98%, #0000) 50% 100% / calc(var(--s) * 2.6) 100%
+      repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--s) * 0.9) no-repeat;
+}
+
+@keyframes glint {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-bump {
+  animation: bump 0.5s var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hero: vào cảnh một lần (mặc định vẫn hiển thị nếu animation bị tắt) */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+@keyframes hero-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(40px) scale(0.92);
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.9s var(--ease-out) both;
+}
+.hero-mascot {
+  animation: hero-pop 1.1s var(--ease-out) 0.15s both;
+}
+
+/* Hiện dần khi cuộn tới (JS thêm .is-in); không JS vẫn hiển thị */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s var(--ease-out),
+    transform 0.9s var(--ease-out);
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tiêu đề phần: SVN-Gilroy Bold viết hoa */
+.title-gilroy {
+  font-family: var(--font-gilroy), "SVN-Gilroy", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Bóng đổ cho mọi ảnh Bé Chút */
+.mascot-shadow {
+  filter: drop-shadow(0 18px 22px rgb(27 48 70 / 0.28)) drop-shadow(0 4px 6px rgb(27 48 70 / 0.18));
+}
+.on-dark .mascot-shadow {
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.42)) drop-shadow(0 4px 8px rgb(0 0 0 / 0.25));
+}
+/* Ảnh nhân vật không đứng trên mép chuyển trang: mờ dần về phía chân */
+.fade-foot {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+/* Hoạ tiết nền chuyển động chậm, mờ dần ở mép trên/dưới để hoà vào phần kế bên */
+.pattern-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+.pattern-layer.fade-top-only {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+}
+.pattern-layer > i {
+  position: absolute;
+  inset: 0 0 0 -520px;
+  background-size: 520px auto;
+  background-repeat: repeat;
+  animation: pattern-drift 48s linear infinite;
+  will-change: transform;
+}
+.pattern-layer.red > i {
+  background-image: url("/brand/pattern-full-do.svg");
+}
+.pattern-layer.white > i {
+  background-image: url("/brand/pattern-full-trang.svg");
+}
+@keyframes pattern-drift {
+  to {
+    transform: translate3d(520px, 0, 0);
+  }
+}
+
+/* Tiêu đề Hero: UTM Bebas, nhạt dần về phía dưới */
+.hero-wordmark {
+  font-family: var(--font-bebas);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.82;
+  color: var(--chut-red);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.12) 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.12) 100%);
+}
+
+/* Bong bóng thoại bật lên */
+@keyframes bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bubble-pop {
+  animation: bubble-pop 0.7s var(--ease-spring) 0.9s both;
+  transform-origin: 15% 100%;
+}
+
+/* Tên ly ở dock Hero: luôn 1 dòng, cỡ chữ co theo độ dài tên */
+.dock-name {
+  --dock-w: min(100vw - 2rem, 560px);
+  --dock-extra: 0px;
+  font-size: clamp(0.82rem, calc((var(--dock-w) - 230px - var(--dock-extra)) / (var(--len) * 0.6)), 1.35rem);
+}
+@media (min-width: 640px) {
+  .dock-name {
+    --dock-extra: 100px;
+  }
+}
+
+/* Bé Chút ở Hero lắc lư nhẹ (xoay quanh chân) */
+@keyframes hero-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.4deg) translateY(-2px); }
+  50% { transform: rotate(0.4deg); }
+  75% { transform: rotate(1.2deg) translateY(-1px); }
+}
+.hero-wiggle {
+  transform-origin: 50% 100%;
+  animation: hero-wiggle 4.2s ease-in-out 1.3s infinite;
+}
+
+/* Bong bóng "Chào cậu!": chấm tròn xanh → phình ra → lắc nhẹ → giữ → thu lại, lặp vòng */
+@keyframes bubble-loop {
+  0% { transform: scale(0.12); border-radius: 999px; }
+  12% { transform: scale(1.08) rotate(-2deg); border-radius: 20px 20px 20px 4px; }
+  18% { transform: scale(0.97) rotate(1.5deg); }
+  24% { transform: scale(1) rotate(-1.2deg); }
+  30%, 46% { transform: scale(1) rotate(0.8deg); }
+  38% { transform: scale(1.02) rotate(-1deg); }
+  54% { transform: scale(1) rotate(-0.8deg); }
+  62%, 78% { transform: scale(1) rotate(0deg); border-radius: 20px 20px 20px 4px; }
+  88% { transform: scale(0.12); border-radius: 999px; }
+  100% { transform: scale(0.12); border-radius: 999px; }
+}
+@keyframes bubble-loop-text {
+  0%, 6% { opacity: 0; }
+  14%, 80% { opacity: 1; }
+  86%, 100% { opacity: 0; }
+}
+.bubble-loop {
+  transform-origin: 0% 100%;
+  animation: bubble-loop 6.5s var(--ease-out) 1s infinite both;
+}
+.bubble-loop-text {
+  animation: bubble-loop-text 6.5s linear 1s infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-wiggle,
+  .bubble-loop,
+  .bubble-loop-text {
+    animation: none !important;
+  }
+}
+
+/* Canh đều hai bên chỉ cho đoạn văn ở cột rộng (≥ 42ch); cột hẹp (mô tả món, thẻ, nút) canh trái để không bị hở chữ */
+.text-justify-body {
+  text-align: justify;
+  text-align-last: left;
+  word-spacing: -0.01em;
+}
+
+/* Bong bóng "Ghé Chút Nhé!" ở chân trang */
+.pop-bubble {
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 100% 100%;
+}
+.pop-bubble.is-in {
+  animation:
+    bubble-pop 0.75s var(--ease-spring) both,
+    bubble-bob 3.4s ease-in-out 0.9s infinite;
+}
+@keyframes bubble-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-1.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop-bubble,
+  .pop-bubble.is-in {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}
+
+/* Mờ dần dài hơn cho khung hoạt ảnh bán thân (che đường cắt ngang ở thắt lưng) */
+.fade-foot-long {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+}
+
+/* ───────── Màn hình chờ + vòng tròn mở ra ───────── */
+@property --splash-hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.splash {
+  --splash-hole: 0px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-hole), #000 calc(var(--splash-hole) + 1.5px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-hole), #000 calc(var(--splash-hole) + 1.5px));
+}
+.splash.is-opening {
+  animation: splash-hole 1.15s cubic-bezier(0.76, 0, 0.24, 1) 0.15s forwards;
+}
+.splash.is-opening .splash-content {
+  animation: splash-content-out 0.4s var(--ease-out) forwards;
+}
+@keyframes splash-hole {
+  to {
+    --splash-hole: 150vmax;
+  }
+}
+@keyframes splash-content-out {
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.splash-logo {
+  animation:
+    splash-logo-in 0.8s var(--ease-spring) both,
+    splash-logo-wiggle 1.6s ease-in-out 0.8s infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes splash-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-10deg);
+  }
+}
+@keyframes splash-logo-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+.splash-dot {
+  display: inline-block;
+  animation: splash-dot 0.9s ease-in-out infinite;
+}
+@keyframes splash-dot {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-7px); }
+}
+.splash-bar {
+  animation: splash-bar 2.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes splash-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+/* đã xem trong phiên này (đặt bằng script đầu trang) → không hiện lại, kể cả trước khi React chạy */
+.splash-seen .splash {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-dot,
+  .splash-bar {
+    animation: none !important;
+  }
+  .splash.is-opening {
+    animation: splash-fade 0.3s linear forwards !important;
+  }
+  @keyframes splash-fade {
+    to { opacity: 0; }
+  }
+}
+/* trong lúc màn hình chờ đang hiện: tạm dừng animation vào cảnh của Hero để nó chạy đúng lúc vòng tròn mở */
+.splash-active .hero-rise,
+.splash-active .hero-mascot,
+.splash-active .bubble-loop,
+.splash-active .bubble-loop-text {
+  animation-play-state: paused;
+}

@@ -1,0 +1,41 @@
+"use client";
+// Bong bóng chat nhỏ ở góc dưới phải: mở Zalo nhà Chút. Lời chào tự hiện sau vài giây, đóng được.
+import { useEffect, useState } from "react";
+import { SITE } from "@/data/content";
+import { IconChat, IconClose } from "./Icons";
+
+export default function ChatBubble() {
+  const [hint, setHint] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setHint(true), 4500);
+    const h = window.setTimeout(() => setHint(false), 12000);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(h);
+    };
+  }, []);
+
+  return (
+    <div className="fixed bottom-[96px] right-4 z-[75] flex items-end gap-2 md:bottom-6 md:right-6">
+      {hint && !dismissed && (
+        <div className="relative mb-2 flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-navy shadow-[0_12px_28px_-12px_rgb(27_48_70/0.55)] ring-1 ring-navy/10">
+          <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
+          <button type="button" aria-label="Ẩn lời nhắn" onClick={() => setDismissed(true)} className="grid size-8 place-items-center rounded-full text-mist-ink hover:bg-paper hover:text-navy">
+            <IconClose size={14} />
+          </button>
+        </div>
+      )}
+      <a
+        href={SITE.zalo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Nhắn tin với Chè Chút qua Zalo"
+        className="grid size-14 shrink-0 place-items-center rounded-full bg-navy text-cream shadow-[0_14px_30px_-12px_rgb(27_48_70/0.75)] transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-blue-deep active:scale-95"
+      >
+        <IconChat size={26} />
+      </a>
+    </div>
+  );
+}

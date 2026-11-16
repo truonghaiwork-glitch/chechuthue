@@ -1,0 +1,76 @@
+"use client";
+// Đặt Chè (CTA) — Bé Chút ôm hai ly chè, nhảy lên khi cuộn tới.
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { SiteContent } from "@/data/content";
+import { SITE } from "@/data/content";
+import { cart } from "@/components/cart/store";
+import { IconBag, IconPhone } from "@/components/ui/Icons";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
+  const root = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const tw = gsap.from("[data-cta-mascot]", {
+        yPercent: 35,
+        rotate: -6,
+        scale: 0.9,
+        duration: 1.1,
+        ease: "elastic.out(1, 0.6)",
+        scrollTrigger: { trigger: root.current, start: "top 70%" },
+      });
+      return () => tw.scrollTrigger?.kill();
+    });
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <section id="dat-che" ref={root} aria-labelledby="cta-title" className="on-dark relative overflow-hidden bg-navy text-cream">
+      <div aria-hidden className="pattern-layer white fade-top-only !top-auto h-2/3 opacity-[0.07]">
+        <i />
+      </div>
+      <div className="relative mx-auto grid max-w-[1320px] items-end gap-6 px-4 pt-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:px-8 md:pt-24">
+        <div className="pb-10 md:pb-24">
+          <h2 id="cta-title" className="whitespace-pre-line font-display text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.95] text-yellow">
+            {content.title}
+          </h2>
+          <p className="text-justify-body mt-4 max-w-[42ch] text-[17px] leading-relaxed text-cream/85 md:text-lg">{content.body}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-red !min-h-14 !px-7 !text-lg" onClick={() => cart.open()}>
+              <IconBag /> Đặt Chè ngay
+            </button>
+            <a href={`tel:${SITE.hotlineRaw}`} className="btn btn-ghost !text-cream">
+              <IconPhone size={18} /> {SITE.hotline}
+            </a>
+            {SITE.grab && (
+              <a href={SITE.grab} target="_blank" rel="noopener noreferrer" className="btn btn-cream">
+                Grab
+              </a>
+            )}
+            {SITE.shopeefood && (
+              <a href={SITE.shopeefood} target="_blank" rel="noopener noreferrer" className="btn btn-cream">
+                ShopeeFood
+              </a>
+            )}
+          </div>
+        </div>
+        <div data-cta-mascot className="relative mx-auto w-full max-w-[640px]">
+          <Image
+            src="/images/mascot/cta-dat-che.webp"
+            alt="Bé Chút ôm hai ly chè, rủ bạn đặt chè"
+            width={960}
+            height={761}
+            sizes="(max-width: 767px) 92vw, 640px"
+            className="mascot-shadow h-auto w-full"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

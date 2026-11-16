@@ -1,0 +1,230 @@
+"use client";
+// Menu — 4 dòng Chút, mỗi dòng có một Set Chút 89k; lọc theo dòng, nóng/lạnh, Signature; thêm vào giỏ.
+import Image from "next/image";
+import { useMemo, useState } from "react";
+import type { Line, LineId, Product } from "@/data/menu";
+import type { SiteContent } from "@/data/content";
+import { vnd } from "@/lib/format";
+import { cart, type Size, type Temp } from "@/components/cart/store";
+import { IconBowl, IconCold, IconHot, IconPlus, IconStar } from "@/components/ui/Icons";
+
+type Filter = { line: LineId | "all"; hot: boolean; cold: boolean; sig: boolean };
+
+function Chip({ active, onClick, children, label }: { active: boolean; onClick: () => void; children: React.ReactNode; label?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={label}
+      onClick={onClick}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold transition-[background-color,color,transform] duration-200 active:scale-95 ${
+        active ? "bg-navy text-cream" : "bg-paper text-navy hover:bg-pink/70"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Tags({ p }: { p: Product }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-mist-ink">
+      {p.cold && (
+        <span title="Có lạnh" className="text-blue">
+          <IconCold size={16} />
+          <span className="sr-only">Lạnh</span>
+        </span>
+      )}
+      {p.hot && (
+        <span title="Có nóng" className="text-red">
+          <IconHot size={16} />
+          <span className="sr-only">Nóng</span>
+        </span>
+      )}
+      {p.signature && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-yellow px-2 py-0.5 font-label text-[13px] font-semibold text-ink">
+          <IconStar size={13} /> Best-seller
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Seg<T extends string>({ value, options, onChange, name }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; name: string }) {
+  return (
+    <div role="radiogroup" aria-label={name} className="inline-flex rounded-full bg-paper p-1">
+      {options.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          role="radio"
+          aria-checked={value === o.v}
+          onClick={() => onChange(o.v)}
+          className={`min-h-9 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors ${value === o.v ? "bg-cream text-red-deep shadow-[0_2px_6px_-2px_rgb(39_68_96/0.35)]" : "text-navy/80 hover:text-navy"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ItemRow({ p }: { p: Product }) {
+  const [size, setSize] = useState<Size>("M");
+  const [temp, setTemp] = useState<Temp>(p.cold ? "lanh" : "nong");
+  const price = size === "M" ? p.priceM : p.priceL;
+  return (
+    <li className="group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-4 border-b border-mist/35 py-5 md:grid-cols-[96px_minmax(0,1fr)] md:gap-5">
+      <div className="relative aspect-square">
+        {p.image ? (
+          <Image
+            src={p.image}
+            alt={`Ly ${p.name}`}
+            fill
+            sizes="104px"
+            className="object-contain drop-shadow-[0_12px_12px_rgb(39_68_96/0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:rotate-[-4deg]"
+          />
+        ) : (
+          <div className="grid size-full place-items-center rounded-full bg-pink/60 text-red-deep" title="Ảnh đang được chụp">
+            <IconBowl size={34} />
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
+        <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h4 className="font-sans text-[19px] font-bold leading-tight text-navy">{p.name}</h4>
+          <Tags p={p} />
+        </div>
+        <p className="mt-1 text-balance text-[15px] leading-snug text-mist-ink">{p.description}</p>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-0 md:flex-nowrap md:justify-end">
+          <Seg name={`Size ${p.name}`} value={size} onChange={setSize} options={[{ v: "M", label: "M" }, { v: "L", label: "L" }]} />
+          {p.hot && p.cold && (
+            <Seg name={`Nóng hay lạnh — ${p.name}`} value={temp} onChange={setTemp} options={[{ v: "lanh", label: "Lạnh" }, { v: "nong", label: "Nóng" }]} />
+          )}
+          <button
+            type="button"
+            onClick={() => cart.addProduct(p, size, temp)}
+            className="btn btn-red ml-auto !min-h-11 !px-4 !text-[15px] md:ml-1"
+            aria-label={`Thêm ${p.name} size ${size} ${temp === "lanh" ? "lạnh" : "nóng"}, ${vnd(price)}`}
+          >
+            <IconPlus size={16} />
+            <span className="tabular">{vnd(price)}</span>
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function LineBlock({ line, items }: { line: Line; items: Product[] }) {
+  return (
+    <section aria-labelledby={`line-${line.id}`} className="grid gap-8 border-t-2 border-navy/80 pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
+      <div className="lg:sticky lg:top-[calc(var(--header-h)+5.5rem)] lg:self-start">
+        <h3 id={`line-${line.id}`} className="m-0">
+          <Image src={`/brand/typo-${line.id}.svg`} alt={line.name} width={700} height={150} className="h-[46px] w-auto max-w-full md:h-[56px]" />
+        </h3>
+        <p className="mt-3 whitespace-nowrap text-[clamp(13px,3.6vw,17px)] leading-snug text-navy lg:text-[clamp(14px,1.2vw,17px)]">{line.personality}</p>
+        {/* Thẻ Set Chút: viền đỏ, nhãn "Ăn thử cả dòng" và tên Gilroy Bold để nổi bật hơn các món lẻ */}
+        <div className="relative mt-7 flex items-center gap-4 rounded-[22px] border-2 border-red bg-cream p-3 pr-4 shadow-[0_18px_36px_-22px_rgb(168_57_31/0.55)] lg:block lg:p-4">
+          <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[13px] font-bold uppercase tracking-[0.04em] text-ink shadow-[0_6px_14px_-8px_rgb(27_48_70/0.6)]">
+            <IconStar size={13} /> Ăn thử cả dòng
+          </span>
+          <div className="relative aspect-[1100/1685] w-24 shrink-0 overflow-hidden rounded-[12px] lg:w-full">
+            <Image src={line.metImage} alt={`Poster ${line.metName} — 5 chén chè của dòng`} fill sizes="(max-width: 1023px) 96px, 340px" className="object-cover" />
+          </div>
+          <div className="min-w-0 flex-1 lg:mt-4 lg:flex lg:items-center lg:justify-between lg:gap-3">
+            <div className="min-w-0">
+              <p className="whitespace-nowrap font-sans text-[22px] font-bold leading-tight tracking-[-0.01em] text-red-deep">{line.metName}</p>
+              <p className="font-label text-[15px] text-mist-ink">Set 5 món, đủ cả dòng</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => cart.addSet(`met-${line.id}`, line.metName, line.metImage, line.metPrice)}
+              className="btn btn-red mt-2 !min-h-11 shrink-0 !px-4 !text-[15px] lg:mt-0"
+              aria-label={`Thêm ${line.metName}, ${vnd(line.metPrice)}`}
+            >
+              <IconPlus size={16} />
+              <span className="tabular">{vnd(line.metPrice)}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <ul>
+        {items.map((p) => (
+          <ItemRow key={p.id} p={p} />
+        ))}
+        {items.length === 0 && <li className="py-6 text-mist-ink">Dòng này chưa có món hợp bộ lọc — thử bỏ bớt một Chút nhé.</li>}
+      </ul>
+    </section>
+  );
+}
+
+export default function Menu({ lines, products, content }: { lines: Line[]; products: Product[]; content: SiteContent["menu"] }) {
+  const [f, setF] = useState<Filter>({ line: "all", hot: false, cold: false, sig: false });
+  const match = useMemo(
+    () => (p: Product) => (!f.hot || p.hot) && (!f.cold || p.cold) && (!f.sig || p.signature),
+    [f],
+  );
+  const shownLines = f.line === "all" ? lines : lines.filter((l) => l.id === f.line);
+  const total = products.filter((p) => (f.line === "all" || p.line === f.line) && match(p)).length;
+
+  return (
+    <section id="menu" aria-labelledby="menu-title" className="relative bg-cream py-20 md:py-28">
+      <div className="mx-auto max-w-[1320px] px-4 md:px-8">
+        <div className="relative grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
+            <h2 id="menu-title" className="title-gilroy whitespace-nowrap text-[clamp(2.4rem,6.4vw,5.2rem)] text-red">
+              {content.title}
+            </h2>
+            <p className="text-justify-body mt-4 max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-navy md:text-lg">{content.body}</p>
+          </div>
+          <div className="hidden w-[170px] border-b-2 border-navy/70 md:block">
+          <Image
+            src="/images/mascot/chi-sang-trai.webp"
+            alt="Bé Chút chỉ tay sang trái, về phía menu"
+            width={665}
+            height={960}
+            sizes="180px"
+            className="mascot-shadow h-auto w-full"
+          />
+          </div>
+        </div>
+
+        {/* Bộ lọc */}
+        <div className="sticky top-[var(--header-h)] z-30 -mx-4 mt-8 bg-cream/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
+          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Lọc menu">
+            <Chip active={f.line === "all"} onClick={() => setF({ ...f, line: "all" })}>
+              Tất cả
+            </Chip>
+            {lines.map((l) => (
+              <Chip key={l.id} active={f.line === l.id} onClick={() => setF({ ...f, line: l.id })}>
+                {l.name}
+              </Chip>
+            ))}
+            <span className="mx-1 w-px shrink-0 self-stretch bg-mist/50" aria-hidden />
+            <Chip active={f.cold} onClick={() => setF({ ...f, cold: !f.cold })} label="Chỉ món có lạnh">
+              <IconCold size={16} /> Lạnh
+            </Chip>
+            <Chip active={f.hot} onClick={() => setF({ ...f, hot: !f.hot })} label="Chỉ món có nóng">
+              <IconHot size={16} /> Nóng
+            </Chip>
+            <Chip active={f.sig} onClick={() => setF({ ...f, sig: !f.sig })} label="Chỉ món Best-seller">
+              <IconStar size={16} /> Best-seller
+            </Chip>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            Đang hiện {total} món
+          </p>
+        </div>
+
+        <div className="mt-8 space-y-16">
+          {shownLines.map((l) => (
+            <LineBlock key={l.id} line={l} items={products.filter((p) => p.line === l.id && match(p))} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
