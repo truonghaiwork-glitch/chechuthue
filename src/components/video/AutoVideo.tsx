@@ -66,6 +66,12 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
   }, []);
 
+  // tắt phụ đề: cc_load_policy=0 chưa đủ khi video có phụ đề mặc định / tự động
+  const noCaptions = useCallback(() => {
+    send("unloadModule", ["captions"]);
+    send("unloadModule", ["cc"]);
+  }, [send]);
+
   const play = useCallback(() => {
     want.current = "play";
     if (ready.current) send("playVideo");
@@ -150,6 +156,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       if (data.event === "onReady" || data.event === "initialDelivery") {
         if (!ready.current) {
           ready.current = true;
+          noCaptions();
           send(want.current === "play" ? "playVideo" : "pauseVideo");
         }
       }
@@ -157,7 +164,11 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       const state = typeof data.info === "number" ? data.info : info?.playerState;
       if (typeof state === "number") {
         setPlaying(state === 1 || state === 3);
-        if (state === 1) setStarted(true);
+        // YouTube nạp phụ đề (kể cả phụ đề tự động) khi bắt đầu phát → gỡ lại mỗi lần phát
+        if (state === 1) {
+          setStarted(true);
+          noCaptions();
+        }
       }
       if (info && typeof info.currentTime === "number" && info.duration) setProgress(Math.min(1, info.currentTime / info.duration));
     };
@@ -174,7 +185,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       window.clearInterval(t);
       f.removeEventListener("load", hello);
     };
-  }, [mounted, clip.id, send]);
+  }, [mounted, clip.id, send, noCaptions]);
 
   const toggleSound = () => {
     setMounted(true);
