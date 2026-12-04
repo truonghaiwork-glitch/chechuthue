@@ -9,6 +9,8 @@ const supabaseHost = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  // Chỉ khi chạy trong Figma (Code Layer) mới cần bản build standalone cho adapter aws/lambda/nextjs; Vercel không bị ảnh hưởng
+  ...(process.env.FIGMA ? { output: "standalone" as const } : {}),
   // cho phép upload ảnh tối đa ~5 MB qua server action trong admin
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {

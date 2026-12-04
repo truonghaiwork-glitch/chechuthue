@@ -44,3 +44,6 @@ next-env.d.ts
 # bản tách nền độ phân giải đầy đủ — không deploy
 /assets-processed
 .impeccable
+
+# dự án dựng video (HyperFrames) — rất nặng, không cần cho web
+/video

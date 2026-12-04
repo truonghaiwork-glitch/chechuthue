@@ -5,6 +5,8 @@ import Hero from "@/components/sections/Hero";
 import ChutVui from "@/components/sections/ChutVui";
 import Signature from "@/components/sections/Signature";
 import Story from "@/components/sections/Story";
+import TvcSection from "@/components/sections/TvcSection";
+import KhachNoiChut from "@/components/sections/KhachNoiChut";
 import Menu from "@/components/sections/Menu";
 import MetChut from "@/components/sections/MetChut";
 import NgoiChut from "@/components/sections/NgoiChut";
@@ -40,9 +42,11 @@ export default async function Home() {
         <ChutVui />
         <Signature items={signature} content={content.signature} />
         <Story content={content.story} />
+        <TvcSection />
         <Menu lines={menu.lines} products={menu.products} content={content.menu} />
         <MetChut met={menu.met} content={content.met} />
         <NgoiChut content={content.ngoiChut} />
+        <KhachNoiChut />
         <Loyalty content={content.loyalty} />
         <OrderCta content={content.cta} />
       </main>

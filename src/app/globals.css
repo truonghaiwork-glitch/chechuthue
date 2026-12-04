@@ -431,10 +431,13 @@ summary,
 }
 
 /* Canh đều hai bên chỉ cho đoạn văn ở cột rộng (≥ 42ch); cột hẹp (mô tả món, thẻ, nút) canh trái để không bị hở chữ */
-.text-justify-body {
-  text-align: justify;
-  text-align-last: left;
-  word-spacing: -0.01em;
+/* chỉ canh đều khi cột đủ rộng; trên điện thoại canh trái để không hở chữ */
+@media (min-width: 768px) {
+  .text-justify-body {
+    text-align: justify;
+    text-align-last: left;
+    word-spacing: -0.01em;
+  }
 }
 
 /* Bong bóng "Ghé Chút Nhé!" ở chân trang */
@@ -550,4 +553,21 @@ summary,
 .splash-active .bubble-loop,
 .splash-active .bubble-loop-text {
   animation-play-state: paused;
+}
+
+/* Nút phát video: vòng sóng lan nhẹ để gợi ý bấm */
+.video-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--chut-cream);
+  animation: video-ring 2.2s var(--ease-out) infinite;
+}
+@keyframes video-ring {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(1.55); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-play::after { animation: none; opacity: 0; }
 }
