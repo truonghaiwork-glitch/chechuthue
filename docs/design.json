@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T16:23:12.083971+00:00",
+  "title": "Design System: Chè Chút",
+  "extensions": {
+    "colorMeta": {
+      "chut-red": {
+        "role": "primary",
+        "displayName": "Đỏ Gạch Chè Chút",
+        "canonical": "#cb4b33",
+        "tonalRamp": [
+          "#1a0402",
+          "#3e1008",
+          "#652013",
+          "#91301e",
+          "#c44a33",
+          "#de816e",
+          "#f6b5a7",
+          "#ffe4dc"
+        ]
+      },
+      "chut-red-2": {
+        "role": "primary",
+        "displayName": "Đỏ Gạch biến thể",
+        "canonical": "#cc532b",
+        "tonalRamp": [
+          "#1a0401",
+          "#3d1205",
+          "#64220c",
+          "#8f3314",
+          "#c14e28",
+          "#dc8469",
+          "#f4b7a3",
+          "#ffe5da"
+        ]
+      },
+      "chut-red-deep": {
+        "role": "primary",
+        "displayName": "Đỏ Gạch Sẫm",
+        "canonical": "#a8391f",
+        "tonalRamp": [
+          "#190502",
+          "#3b130a",
+          "#622416",
+          "#8c3622",
+          "#bd5138",
+          "#d88571",
+          "#f2b7a9",
+          "#ffe6dd"
+        ]
+      },
+      "chut-blue": {
+        "role": "secondary",
+        "displayName": "Xanh Nón Lá",
+        "canonical": "#126899",
+        "tonalRamp": [
+          "#020c16",
+          "#092436",
+          "#143e5a",
+          "#1f5b81",
+          "#357eaf",
+          "#72a5ca",
+          "#abcce6",
+          "#def2ff"
+        ]
+      },
+      "chut-blue-deep": {
+        "role": "secondary",
+        "displayName": "Xanh Nón Lá Sẫm",
+        "canonical": "#0e5777",
+        "tonalRamp": [
+          "#030d13",
+          "#0e2430",
+          "#1c3f51",
+          "#2a5b75",
+          "#427fa0",
+          "#79a5be",
+          "#afccde",
+          "#e1f1fc"
+        ]
+      },
+      "chut-navy": {
+        "role": "secondary",
+        "displayName": "Navy Sông Hương",
+        "canonical": "#274460",
+        "tonalRamp": [
+          "#060c12",
+          "#18232e",
+          "#2b3c4d",
+          "#40586f",
+          "#5d7b98",
+          "#8ba1b8",
+          "#bac9d9",
+          "#e7f0f9"
+        ]
+      },
+      "chut-navy-ink": {
+        "role": "secondary",
+        "displayName": "Navy Mực",
+        "canonical": "#1b3046",
+        "tonalRamp": [
+          "#070c10",
+          "#1a222c",
+          "#2f3c4a",
+          "#45576a",
+          "#637a92",
+          "#8fa0b4",
+          "#bdc9d6",
+          "#e8eff7"
+        ]
+      },
+      "chut-cream": {
+        "role": "neutral",
+        "displayName": "Kem Giấy Gói",
+        "canonical": "#fffef3",
+        "tonalRamp": [
+          "#0b0b09",
+          "#22221e",
+          "#3b3b36",
+          "#56564e",
+          "#79786f",
+          "#9f9f98",
+          "#c8c7c3",
+          "#efeeec"
+        ]
+      },
+      "chut-cream-2": {
+        "role": "neutral",
+        "displayName": "Kem Giấy Gói biến thể",
+        "canonical": "#fdfcf0",
+        "tonalRamp": [
+          "#0b0b09",
+          "#22221e",
+          "#3b3b35",
+          "#56564e",
+          "#79786e",
+          "#9f9f97",
+          "#c8c7c2",
+          "#efefeb"
+        ]
+      },
+      "chut-paper": {
+        "role": "neutral",
+        "displayName": "Kem Giấy Dó",
+        "canonical": "#f6f1dc",
+        "tonalRamp": [
+          "#0c0b08",
+          "#23221b",
+          "#3d3b30",
+          "#595547",
+          "#7c7866",
+          "#a29f91",
+          "#cac7be",
+          "#f0eee9"
+        ]
+      },
+      "chut-yellow": {
+        "role": "tertiary",
+        "displayName": "Vàng Hạt Sen",
+        "canonical": "#fcd470",
+        "tonalRamp": [
+          "#110a00",
+          "#2d1f00",
+          "#4b3700",
+          "#6d5100",
+          "#957200",
+          "#b69b5a",
+          "#d8c69b",
+          "#f8eed5"
+        ]
+      },
+      "chut-pink": {
+        "role": "tertiary",
+        "displayName": "Hồng Cánh Sen",
+        "canonical": "#f2d2cc",
+        "tonalRamp": [
+          "#0f0a09",
+          "#291f1d",
+          "#463633",
+          "#654f4b",
+          "#8b706b",
+          "#ae9995",
+          "#d2c3c1",
+          "#f5ecea"
+        ]
+      },
+      "chut-mist": {
+        "role": "neutral",
+        "displayName": "Sương Mù",
+        "canonical": "#93a1af",
+        "tonalRamp": [
+          "#090b0e",
+          "#1d2227",
+          "#343b43",
+          "#4c5761",
+          "#6c7986",
+          "#96a0aa",
+          "#c1c8cf",
+          "#ebeff3"
+        ]
+      },
+      "chut-mist-ink": {
+        "role": "neutral",
+        "displayName": "Sương Mù Đậm",
+        "canonical": "#5d6b79",
+        "tonalRamp": [
+          "#090b0e",
+          "#1d2227",
+          "#343b43",
+          "#4c5761",
+          "#6b7987",
+          "#95a0aa",
+          "#c1c8d0",
+          "#ebeff3"
+        ]
+      },
+      "chut-moss": {
+        "role": "tertiary",
+        "displayName": "Xanh Rêu Poster",
+        "canonical": "#a39b55",
+        "tonalRamp": [
+          "#0d0c02",
+          "#252209",
+          "#403c15",
+          "#5d5721",
+          "#817937",
+          "#a6a171",
+          "#ccc9a9",
+          "#f1f0dd"
+        ]
+      },
+      "chut-moss-deep": {
+        "role": "tertiary",
+        "displayName": "Xanh Rêu Sẫm",
+        "canonical": "#5b5726",
+        "tonalRamp": [
+          "#0c0c04",
+          "#242211",
+          "#3e3c21",
+          "#5a5732",
+          "#7d7a4b",
+          "#a3a17d",
+          "#cac9b1",
+          "#f0efe1"
+        ]
+      },
+      "chut-moss-ink": {
+        "role": "tertiary",
+        "displayName": "Xanh Rêu Mực",
+        "canonical": "#3f3c18",
+        "tonalRamp": [
+          "#0c0c05",
+          "#232215",
+          "#3d3c27",
+          "#59573a",
+          "#7c7955",
+          "#a2a085",
+          "#c9c8b6",
+          "#f0efe4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Tiêu đề phần",
+        "purpose": "Tên từng phần, in hoa Gilroy Bold."
+      },
+      "headline": {
+        "displayName": "Tiêu đề hẹp",
+        "purpose": "Tiêu đề phần đặt cạnh video/ảnh."
+      },
+      "voice": {
+        "displayName": "Giọng Bé Chút",
+        "purpose": "Lời, tên và tiêu đề chương của Bé Chút."
+      },
+      "title": {
+        "displayName": "Tên món",
+        "purpose": "Tên món, giá, tên Set."
+      },
+      "body": {
+        "displayName": "Nội dung",
+        "purpose": "Mô tả và đoạn kể."
+      },
+      "label": {
+        "displayName": "Nhãn",
+        "purpose": "Nhãn form, chú thích, phụ đề phần."
+      }
+    },
+    "shadows": [
+      {
+        "name": "mascot",
+        "value": "drop-shadow(0 18px 22px rgb(27 48 70/.28)) drop-shadow(0 4px 6px rgb(27 48 70/.18))",
+        "purpose": "Ảnh Bé Chút và ly chè tách nền (filter)."
+      },
+      {
+        "name": "button-red",
+        "value": "0 6px 18px -8px rgb(168 57 31/.65)",
+        "purpose": "Nút đặt món chính."
+      },
+      {
+        "name": "video-frame",
+        "value": "0 30px 60px -30px rgb(39 68 96/.6)",
+        "purpose": "Khung video và poster lớn."
+      },
+      {
+        "name": "floating",
+        "value": "0 14px 30px -12px rgb(27 48 70/.75)",
+        "purpose": "Nút nổi (chat Zalo, loa video)."
+      },
+      {
+        "name": "selected",
+        "value": "0 2px 6px -2px rgb(39 68 96/.35)",
+        "purpose": "Lựa chọn đang bật trong nhóm M/L."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Chuyển cảnh, chữ và bong bóng hiện ra."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(.34, 1.56, .64, 1)",
+        "purpose": "Nút nhấn, số giỏ hàng nảy, Bé Chút ló ra (theo brief)."
+      },
+      {
+        "name": "press",
+        "value": "scale(.96) 350ms ease-spring",
+        "purpose": "Phản hồi khi nhấn nút."
+      },
+      {
+        "name": "ring-spring",
+        "value": "STIFF 95, DAMP 2√95, 3 substep",
+        "purpose": "Vòng ly chè Hero, giảm chấn tới hạn."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "375px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "desktop",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút đặt món (Primary)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính: Đặt Chè, Thêm vào giỏ.",
+      "html": "<button class=\"ds-btn-primary\">Đặt Chè ngay</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:var(--chut-red);color:var(--chut-cream);font:700 16px/1 \"SVN-Gilroy\",system-ui,sans-serif;box-shadow:0 6px 18px -8px rgb(168 57 31/.65);cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s ease}.ds-btn-primary:hover{background:var(--chut-red-deep);transform:translateY(-2px)}.ds-btn-primary:active{transform:scale(.96)}.ds-btn-primary:focus-visible{outline:3px solid var(--chut-blue);outline-offset:3px}"
+    },
+    {
+      "name": "Nút viền (Ghost)",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hành động phụ: gọi hotline, xem thêm.",
+      "html": "<button class=\"ds-btn-ghost\">086 550 7760</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:transparent;color:var(--chut-navy);box-shadow:inset 0 0 0 2px currentColor;font:700 16px/1 \"SVN-Gilroy\",system-ui,sans-serif;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s}.ds-btn-ghost:hover{background:rgb(39 68 96/.07)}.ds-btn-ghost:active{transform:scale(.96)}.ds-btn-ghost:focus-visible{outline:3px solid var(--chut-blue);outline-offset:3px}"
+    },
+    {
+      "name": "Nút kem (trên nền đậm)",
+      "kind": "button",
+      "refersTo": "button-cream",
+      "description": "Nút trên nền đỏ/navy, ví dụ \"Đặt bàn qua Zalo\".",
+      "html": "<div style=\"background:#cb4b33;padding:24px\"><button class=\"ds-btn-cream\">Đặt bàn qua Zalo</button></div>",
+      "css": ".ds-btn-cream{min-height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:var(--chut-cream);color:var(--chut-navy-ink);font:700 16px/1 \"SVN-Gilroy\",system-ui,sans-serif;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s}.ds-btn-cream:hover{background:var(--chut-yellow)}.ds-btn-cream:active{transform:scale(.96)}.ds-btn-cream:focus-visible{outline:3px solid var(--chut-yellow);outline-offset:3px}"
+    },
+    {
+      "name": "Chip lọc dòng chè",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Lọc menu theo dòng; một chip đang chọn.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-on\" aria-pressed=\"true\">Tất cả</button><button class=\"ds-chip\" aria-pressed=\"false\">Chút Huế</button><button class=\"ds-chip\" aria-pressed=\"false\">Chút Bùi</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--chut-paper);color:var(--chut-navy);font:600 15px/1 \"SVN-Gilroy\",system-ui,sans-serif;cursor:pointer;transition:background-color .2s,color .2s,transform .2s}.ds-chip:hover{color:var(--chut-red-deep)}.ds-chip:active{transform:scale(.95)}.ds-chip.is-on{background:var(--chut-navy);color:var(--chut-cream)}.ds-chip:focus-visible{outline:3px solid var(--chut-blue);outline-offset:3px}"
+    },
+    {
+      "name": "Nhóm chọn M/L",
+      "kind": "chip",
+      "refersTo": "segment-option-active",
+      "description": "Chọn size hoặc nóng/lạnh trong thẻ món.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Size\"><button class=\"ds-seg-opt is-on\" role=\"radio\" aria-checked=\"true\">M</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">L</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--chut-paper)}.ds-seg-opt{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:rgb(39 68 96/.8);font:600 14px/1 \"SVN-Gilroy\",system-ui,sans-serif;cursor:pointer;transition:background-color .2s,color .2s}.ds-seg-opt:hover{color:var(--chut-navy)}.ds-seg-opt.is-on{background:var(--chut-cream);color:var(--chut-red-deep);box-shadow:0 2px 6px -2px rgb(39 68 96/.35)}.ds-seg-opt:focus-visible{outline:3px solid var(--chut-blue);outline-offset:2px}"
+    },
+    {
+      "name": "Ô nhập số điện thoại",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ô tra cứu tích điểm và các ô trong form đặt món.",
+      "html": "<label class=\"ds-field\">Số điện thoại tích điểm<input class=\"ds-input\" type=\"tel\" placeholder=\"VD: 0865 507 760…\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;font:600 16px/1.3 \"Alegreya Sans\",\"SVN-Gilroy\",sans-serif;color:var(--chut-navy)}.ds-input{min-height:48px;padding:0 20px;border:2px solid rgb(39 68 96/.25);border-radius:999px;background:var(--chut-cream);color:var(--chut-navy);font:400 17px/1 \"SVN-Gilroy\",system-ui,sans-serif;caret-color:var(--chut-red);transition:border-color .2s}.ds-input::placeholder{color:var(--chut-mist-ink)}.ds-input:focus{outline:none;border-color:var(--chut-blue)}.ds-input:focus-visible{outline:3px solid var(--chut-blue);outline-offset:3px}"
+    },
+    {
+      "name": "Link điều hướng header",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Link trong header cố định.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Bé Chút</a><a href=\"#\">Câu chuyện</a><a href=\"#\">Menu</a><a href=\"#\" class=\"ds-cart\">Giỏ hàng <span>2</span></a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;padding:12px;background:var(--chut-cream)}.ds-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;color:var(--chut-navy);font:500 15px/1 \"SVN-Gilroy\",system-ui,sans-serif;text-decoration:none;transition:background-color .2s,color .2s}.ds-nav a:hover{background:rgb(242 210 204/.6);color:var(--chut-red-deep)}.ds-nav a:focus-visible{outline:3px solid var(--chut-blue);outline-offset:3px}.ds-nav .ds-cart{background:var(--chut-blue);color:var(--chut-cream);font-weight:700}.ds-nav .ds-cart:hover{background:var(--chut-blue-deep);color:var(--chut-cream)}.ds-cart span{display:grid;place-items:center;min-width:28px;height:28px;border-radius:999px;background:var(--chut-cream);color:var(--chut-blue)}"
+    },
+    {
+      "name": "Bong bóng thoại Bé Chút",
+      "kind": "custom",
+      "refersTo": "speech-bubble",
+      "description": "Lời của Bé Chút, góc nhọn chỉ về phía nhân vật.",
+      "html": "<p class=\"ds-bubble\">Năm ly này là át chủ bài của nhà Chút đó!</p>",
+      "css": ".ds-bubble{display:inline-block;max-width:300px;margin:0;padding:10px 16px;border-radius:18px 18px 18px 4px;background:var(--chut-navy);color:var(--chut-cream);font:600 15px/1.35 \"Shantell Sans\",\"SVN-Gilroy\",sans-serif;box-shadow:0 12px 24px -12px rgb(27 48 70/.7);animation:ds-pop .4s cubic-bezier(.16,1,.3,1) both}@keyframes ds-pop{from{opacity:0;transform:translateY(8px)}}@media (prefers-reduced-motion:reduce){.ds-bubble{animation:none}}"
+    },
+    {
+      "name": "Hộp chương truyện",
+      "kind": "card",
+      "refersTo": "story-box",
+      "description": "Hộp chỉ có viền trên nền đậm, không đổ bóng.",
+      "html": "<div style=\"background:#274460;padding:24px\"><article class=\"ds-story\"><h3>Ra đời bên dòng Hương</h3><p>Tháng 10/2026, giữa An Cựu, quầy chè nhỏ nhà Chút mở cửa.</p></article></div>",
+      "css": ".ds-story{max-width:520px;padding:32px;border:2px solid rgb(252 212 112/.7);border-radius:24px;color:var(--chut-cream)}.ds-story h3{margin:0;font:800 26px/1.15 \"Shantell Sans\",sans-serif}.ds-story p{margin:12px 0 0;font:400 17px/1.625 \"SVN-Gilroy\",system-ui,sans-serif;color:rgb(255 254 243/.85)}"
+    },
+    {
+      "name": "Nhãn Best-seller",
+      "kind": "chip",
+      "refersTo": "badge-signature",
+      "description": "Đánh dấu 5 món Signature.",
+      "html": "<span class=\"ds-badge\">★ Best-seller</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--chut-yellow);color:var(--chut-navy-ink);font:600 13px/1.4 \"Alegreya Sans\",\"SVN-Gilroy\",sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Gánh chè Gen Z",
+    "overview": "Một gánh chè Huế đi dạo trên màn hình: món là chè xưa, cách mời là của người trẻ. Nền kem như giấy gói, chữ tiêu đề Gilroy đậm và chặt như biển hiệu, màu đỏ gạch của thương hiệu chỉ dùng cho những gì cần bấm hoặc cần nhớ. Bé Chút là người bán hàng: xuất hiện ở mọi phần, đổi dáng theo nội dung, phản ứng khi khách thêm món. Ảnh ly chè thật là món chính của trang, không bị biến thành hình minh hoạ.\n\nTrang có hai nhịp xen kẽ: phần **nền sáng** (kem, giấy, hồng) để xem món và đặt, và phần **nền đậm** (xanh rêu ở Signature, navy ở Câu chuyện và Đặt Chè, đỏ ở Ngồi Chút) để kể chuyện và tạo khoảnh khắc. Chuyển động là một phần của nhân vật: lò xo nảy cho nút và giỏ hàng, mềm và dứt khoát cho mọi thứ khác, và luôn có phương án tĩnh cho người tắt chuyển động.",
+    "keyCharacteristics": [
+      "Nền kem ấm, chữ navy, đỏ gạch làm điểm nhấn hành động.",
+      "Tiêu đề in hoa Gilroy Bold, giãn chữ âm, dòng sát; giọng Bé Chút dùng Shantell Sans.",
+      "Ảnh ly chè thật, tách nền, có bóng đổ như đồ vật đặt lên giấy.",
+      "Hình khối tròn: nút, chip, ô nhập đều bo tròn hẳn; hộp nội dung bo 24px và chỉ có viền, không nền.",
+      "Hoạ tiết sóng nhận diện ở độ mờ rất thấp làm nền phụ.",
+      "Chuyển động có nhân vật: spring cho phản hồi, ease-out mềm cho chuyển cảnh."
+    ],
+    "rules": [
+      {
+        "name": "The Red Means Act Rule",
+        "body": "Đỏ gạch dành cho thứ khách bấm (đặt món, thêm vào giỏ, giá) và tên thương hiệu. Không dùng đỏ cho chữ đọc dài hay nền trang trí lặt vặt.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Violet Rule",
+        "body": "Không có tím, oải hương hay gradient tím ở bất kỳ đâu; mọi màu mới phải lấy từ bảng token này.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shantell Is Bé Chút Rule",
+        "body": "Shantell Sans chỉ dùng cho lời và tên của Bé Chút; giao diện, giá và nút dùng Gilroy.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Orphan Rule",
+        "body": "Không để dòng cuối còn một chữ: nối các chữ cuối bằng khoảng trắng không ngắt và giữ cụm \"Chờ Chút!\" trên một dòng.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Screen Rule",
+        "body": "Phần có ghim cuộn phải vừa đúng một màn hình ở mọi kích thước; không có nội dung nằm ngoài khung khi đang ghim.",
+        "section": "layout"
+      },
+      {
+        "name": "The Sticker Rule",
+        "body": "Chỉ vật thể có bóng; hộp chữ và thẻ thông tin dùng viền 2px, không đổ bóng.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** lấy mọi màu từ token ở trên; chữ nhỏ trên nền kem dùng Đỏ Gạch Sẫm hoặc Sương Mù Đậm để đạt AA.",
+      "**Do** giữ khu vực chạm tối thiểu 44px trên mobile, kể cả chip và nhóm lựa chọn.",
+      "**Do** dùng spring cubic-bezier(.34, 1.56, .64, 1) cho nút, giỏ hàng, bong bóng; dùng cubic-bezier(.16, 1, .3, 1) cho chuyển cảnh và chữ hiện ra.",
+      "**Do** chỉ animate transform và opacity (filter có kiểm soát), và cho mọi chuyển động một phương án tĩnh khi `prefers-reduced-motion`.",
+      "**Do** dùng ảnh ly chè thật và ảnh Bé Chút đúng theo tên file cảm xúc.",
+      "**Do** viết giá kiểu Việt: 17.000đ, 89.000đ."
+    ],
+    "donts": [
+      "**Don't** dùng tím, oải hương hay gradient tím.",
+      "**Don't** đổ bóng cho hộp chữ hay thẻ thông tin; bóng chỉ dành cho vật thể (The Sticker Rule).",
+      "**Don't** dùng Shantell Sans cho giá, nút hay nhãn giao diện.",
+      "**Don't** dùng emoji làm icon, hay card đổ bóng giống hệt nhau xếp hàng kiểu template.",
+      "**Don't** căn đều hai bên trên cột hẹp hoặc dưới 768px.",
+      "**Don't** để nút nổi, mascot hay bong bóng che nút đặt món trên mobile.",
+      "**Don't** bịa đánh giá, lời khen hay số liệu; lời chứng thực duy nhất là video phỏng vấn thật."
+    ]
+  }
+}
