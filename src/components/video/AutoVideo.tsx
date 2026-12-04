@@ -10,7 +10,7 @@ export type Clip = { id: string; src: string; poster: string; title: string; dur
 
 function IconSoundOff() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
       <path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" />
       <path d="m16 9.5 5 5M21 9.5l-5 5" />
     </svg>
@@ -18,7 +18,7 @@ function IconSoundOff() {
 }
 function IconSoundOn() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
       <path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" />
       <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
     </svg>
@@ -107,12 +107,10 @@ export default function AutoVideo({ clip, loop = true, className = "" }: { clip:
         onClick={toggleSound}
         aria-pressed={!muted}
         aria-label={muted ? `Bật tiếng video ${clip.title}` : `Tắt tiếng video ${clip.title}`}
-        className={`absolute left-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] transition-[background-color,color] duration-200 md:left-4 md:top-4 ${
-          muted ? "bg-red text-cream hover:bg-red-deep" : "bg-cream/90 text-navy hover:bg-cream"
-        }`}
+        title={muted ? "Bật tiếng" : "Tắt tiếng"}
+        className="absolute left-3 top-3 grid size-11 place-items-center rounded-full bg-ink/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-ink/85 active:scale-95 md:left-4 md:top-4 md:size-12"
       >
         {muted ? <IconSoundOff /> : <IconSoundOn />}
-        {muted ? "Bật tiếng" : "Tắt tiếng"}
       </button>
       {muted && (
       <span aria-hidden className="tabular pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream transition-opacity group-hover:opacity-0">
