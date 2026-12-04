@@ -1,5 +1,6 @@
 "use client";
 // Bong bóng chat nhỏ ở góc dưới phải: mở Zalo nhà Chút. Lời chào tự hiện sau vài giây, đóng được.
+// Mobile: tự lặn xuống khi khách cuộn xuống (để không che nút "+ giá" của món), hiện lại khi cuộn lên.
 import { useEffect, useState } from "react";
 import { SITE } from "@/data/content";
 import { IconChat, IconClose } from "./Icons";
@@ -7,6 +8,26 @@ import { IconChat, IconClose } from "./Icons";
 export default function ChatBubble() {
   const [hint, setHint] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (Math.abs(y - last) < 8) return;
+        setAway(y > last && y > 240);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     const t = window.setTimeout(() => setHint(true), 4500);
@@ -18,7 +39,11 @@ export default function ChatBubble() {
   }, []);
 
   return (
-    <div className="fixed bottom-[96px] right-4 z-[75] flex items-end gap-2 md:bottom-6 md:right-6">
+    <div
+      className={`fixed bottom-[96px] right-4 z-[75] flex items-end gap-2 transition-[transform,opacity] duration-500 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 ${
+        away ? "max-md:pointer-events-none max-md:translate-y-[140%] max-md:opacity-0" : ""
+      }`}
+    >
       {hint && !dismissed && (
         <div className="relative mb-2 flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-navy shadow-[0_12px_28px_-12px_rgb(27_48_70/0.55)] ring-1 ring-navy/10">
           <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
@@ -32,7 +57,7 @@ export default function ChatBubble() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Nhắn tin với Chè Chút qua Zalo"
-        className="grid size-14 shrink-0 place-items-center rounded-full bg-navy text-cream shadow-[0_14px_30px_-12px_rgb(27_48_70/0.75)] transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-blue-deep active:scale-95"
+        className="grid size-14 shrink-0 place-items-center rounded-full bg-navy text-cream shadow-[0_14px_30px_-12px_rgb(27_48_70/0.75)] ring-2 ring-cream/90 transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-blue-deep active:scale-95"
       >
         <IconChat size={26} />
       </a>

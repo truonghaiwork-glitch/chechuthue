@@ -29,7 +29,7 @@ function Line({ it }: { it: CartItem }) {
           {editable && (
             <div className="inline-flex rounded-full bg-paper p-0.5" role="radiogroup" aria-label={`Size ${it.name}`}>
               {(["M", "L"] as const).map((s) => (
-                <button key={s} type="button" role="radio" aria-checked={it.size === s} onClick={() => cart.update(it.key, { size: s })} className={`min-h-9 min-w-10 rounded-full px-2 text-sm font-semibold ${it.size === s ? "bg-cream text-red-deep shadow-sm" : "text-navy/75 hover:text-navy"}`}>
+                <button key={s} type="button" role="radio" aria-checked={it.size === s} onClick={() => cart.update(it.key, { size: s })} className={`min-h-11 min-w-11 md:min-h-9 md:min-w-10 rounded-full px-2 text-sm font-semibold ${it.size === s ? "bg-cream text-red-deep shadow-sm" : "text-navy/75 hover:text-navy"}`}>
                   {s}
                 </button>
               ))}
@@ -38,7 +38,7 @@ function Line({ it }: { it: CartItem }) {
           {editable && it.canHot && it.canCold && (
             <div className="inline-flex rounded-full bg-paper p-0.5" role="radiogroup" aria-label={`Nóng hay lạnh — ${it.name}`}>
               {(["lanh", "nong"] as const).map((t) => (
-                <button key={t} type="button" role="radio" aria-checked={it.temp === t} onClick={() => cart.update(it.key, { temp: t })} className={`min-h-9 rounded-full px-3 text-sm font-semibold ${it.temp === t ? "bg-cream text-red-deep shadow-sm" : "text-navy/75 hover:text-navy"}`}>
+                <button key={t} type="button" role="radio" aria-checked={it.temp === t} onClick={() => cart.update(it.key, { temp: t })} className={`min-h-11 md:min-h-9 rounded-full px-3 text-sm font-semibold ${it.temp === t ? "bg-cream text-red-deep shadow-sm" : "text-navy/75 hover:text-navy"}`}>
                   {t === "lanh" ? "Lạnh" : "Nóng"}
                 </button>
               ))}

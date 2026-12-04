@@ -18,7 +18,7 @@ export default function TvcSection() {
         </div>
         <AutoVideo
           className="mx-auto mt-10 w-full max-w-[min(100%,calc((100svh-230px)*16/9))]"
-          clip={{ id: "tvc", src: "/video/tvc-che-chut.mp4", poster: "/video/tvc-che-chut-poster.jpg", title: "TVC Chè Chút", duration: "1:37" }}
+          clip={{ id: "tvc", youtubeId: "VvA0c4uldak", poster: "/video/tvc-che-chut-poster.jpg", title: "TVC Chè Chút", duration: "1:37" }}
         />
       </div>
     </section>

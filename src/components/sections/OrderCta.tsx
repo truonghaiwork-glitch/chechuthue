@@ -15,7 +15,7 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
+    const mm = gsap.matchMedia(root.current ?? undefined); // scope selector trong phần này
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const tw = gsap.from("[data-cta-mascot]", {
         yPercent: 35,

@@ -1,12 +1,18 @@
 "use client";
-// Video tự phát khi cuộn tới (≥ 45% hiện trên màn hình) và tự dừng khi cuộn qua.
-// Trình duyệt chỉ cho tự phát khi tắt tiếng, nên video bắt đầu im lặng; nút "Bật tiếng" để nghe.
-// Đang phát có tiếng mà video khác bắt đầu → video này tự dừng. Giảm chuyển động → không tự phát.
-import { useEffect, useRef, useState } from "react";
+// Video YouTube nhúng, tự phát (tắt tiếng) khi cuộn tới ≥ 45% và tự dừng khi cuộn qua.
+// - Chỉ tải iframe khi sắp tới (đỡ nặng lúc mở trang, nhất là trên mobile); trước đó hiện ảnh poster.
+// - Giấu thanh tiêu đề / logo YouTube: iframe cao hơn khung CROP px mỗi đầu → video vẫn nằm trọn giữa khung,
+//   các lớp chữ của YouTube rơi vào dải đen bị cắt. Iframe không nhận chuột; mọi điều khiển là nút của mình.
+// - Điều khiển bằng postMessage (enablejsapi) — không tải thêm script YouTube.
+// - Bật tiếng ở video này → video khác đang có tiếng tự dừng. Giảm chuyển động → không tự phát.
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const PLAY_EVENT = "chechut-video-play";
+const CROP = 80;
 
-export type Clip = { id: string; src: string; poster: string; title: string; duration: string };
+export type Clip = { id: string; youtubeId: string; poster: string; title: string; duration: string };
+
+type YtInfo = { playerState?: number; currentTime?: number; duration?: number; muted?: boolean };
 
 function IconSoundOff() {
   return (
@@ -24,49 +30,101 @@ function IconSoundOn() {
     </svg>
   );
 }
+function IconPlay() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false">
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
+function IconExternal() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  );
+}
 
-export default function AutoVideo({ clip, loop = true, className = "" }: { clip: Clip; loop?: boolean; className?: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
+export default function AutoVideo({ clip, className = "" }: { clip: Clip; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const ready = useRef(false);
+  const want = useRef<"play" | "pause">("pause");
+  const [mounted, setMounted] = useState(false);
+  const [src, setSrc] = useState("");
   const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [reduced, setReduced] = useState(false);
-
+  const mutedRef = useRef(true);
   useEffect(() => {
-    const v = ref.current;
+    mutedRef.current = muted;
+  }, [muted]);
+
+  const send = useCallback((func: string, args: unknown[] = []) => {
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+  }, []);
+
+  const play = useCallback(() => {
+    want.current = "play";
+    if (ready.current) send("playVideo");
+  }, [send]);
+  const pause = useCallback(() => {
+    want.current = "pause";
+    if (ready.current) send("pauseVideo");
+  }, [send]);
+
+  // dựng URL nhúng ở client (cần origin để YouTube gửi sự kiện về)
+  useEffect(() => {
+    const id = clip.youtubeId;
+    const q = new URLSearchParams({
+      enablejsapi: "1",
+      origin: window.location.origin,
+      mute: "1",
+      controls: "0",
+      rel: "0",
+      playsinline: "1",
+      loop: "1",
+      playlist: id,
+      iv_load_policy: "3",
+      disablekb: "1",
+      fs: "0",
+      cc_load_policy: "0",
+      hl: "vi",
+    });
+    setSrc(`https://www.youtube-nocookie.com/embed/${id}?${q.toString()}`);
+  }, [clip.youtubeId]);
+
+  // tải iframe khi sắp tới; tự phát/dừng theo mức hiện trên màn hình
+  useEffect(() => {
     const el = wrap.current;
-    if (!v || !el) return;
+    if (!el) return;
     const red = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(red);
-
-    // gần tới thì mới tải video để không làm nặng lúc mở trang
     const near = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          v.preload = "auto";
+          setMounted(true);
           near.disconnect();
         }
       },
-      { rootMargin: "400px 0px" },
+      { rootMargin: "300px 0px" },
     );
     near.observe(el);
-
     const vis = new IntersectionObserver(
       ([e]) => {
-        if (red) return;
-        if (e.isIntersecting && e.intersectionRatio >= 0.45) {
-          void v.play().catch(() => {
-            /* trình duyệt chặn tự phát: để khách tự bấm */
-          });
-        } else {
-          v.pause();
-        }
+        const on = e.isIntersecting && e.intersectionRatio >= 0.45;
+        if (on && !red) play();
+        else if (!on) pause();
       },
       { threshold: [0, 0.45, 0.8] },
     );
     vis.observe(el);
-
     const onOther = (ev: Event) => {
-      if ((ev as CustomEvent<string>).detail !== clip.id && !v.muted) v.pause();
+      if ((ev as CustomEvent<string>).detail !== clip.id && !mutedRef.current) {
+        pause();
+      }
     };
     window.addEventListener(PLAY_EVENT, onOther);
     return () => {
@@ -74,49 +132,162 @@ export default function AutoVideo({ clip, loop = true, className = "" }: { clip:
       vis.disconnect();
       window.removeEventListener(PLAY_EVENT, onOther);
     };
-  }, [clip.id]);
+  }, [clip.id, play, pause]);
+
+  // nhận sự kiện từ YouTube + bắt tay "listening" cho tới khi player sẵn sàng
+  useEffect(() => {
+    if (!mounted) return;
+    const f = frame.current;
+    if (!f) return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.source !== f.contentWindow || typeof e.data !== "string") return;
+      let data: { event?: string; info?: YtInfo | number };
+      try {
+        data = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      if (data.event === "onReady" || data.event === "initialDelivery") {
+        if (!ready.current) {
+          ready.current = true;
+          send(want.current === "play" ? "playVideo" : "pauseVideo");
+        }
+      }
+      const info = (typeof data.info === "object" && data.info) || null;
+      const state = typeof data.info === "number" ? data.info : info?.playerState;
+      if (typeof state === "number") {
+        setPlaying(state === 1 || state === 3);
+        if (state === 1) setStarted(true);
+      }
+      if (info && typeof info.currentTime === "number" && info.duration) setProgress(Math.min(1, info.currentTime / info.duration));
+    };
+    window.addEventListener("message", onMsg);
+    let tries = 0;
+    const hello = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: clip.id, channel: "widget" }), "*");
+    const t = window.setInterval(() => {
+      if (ready.current || ++tries > 40) return window.clearInterval(t);
+      hello();
+    }, 250);
+    f.addEventListener("load", hello);
+    return () => {
+      window.removeEventListener("message", onMsg);
+      window.clearInterval(t);
+      f.removeEventListener("load", hello);
+    };
+  }, [mounted, clip.id, send]);
 
   const toggleSound = () => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-    if (!v.muted) {
+    setMounted(true);
+    const next = !muted;
+    setMuted(next);
+    if (next) send("mute");
+    else {
+      send("unMute");
+      send("setVolume", [100]);
       window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: clip.id }));
-      void v.play().catch(() => {});
+      play();
     }
   };
 
+  const togglePlay = () => {
+    setMounted(true);
+    if (playing) pause();
+    else {
+      // giảm chuyển động: khách tự bấm phát → phát có tiếng luôn
+      if (reduced && muted) {
+        setMuted(false);
+        send("unMute");
+      }
+      play();
+    }
+  };
+
+  const showPoster = !started || !playing;
+
   return (
-    <div ref={wrap} className={`group relative aspect-video overflow-hidden rounded-[22px] bg-ink shadow-[0_30px_60px_-30px_rgb(39_68_96/0.6)] ring-1 ring-navy/10 ${className}`}>
-      <video
-        ref={ref}
-        className="absolute inset-0 size-full object-cover"
-        src={clip.src}
-        poster={clip.poster}
-        muted
-        loop={loop}
-        playsInline
-        controls={reduced || !muted}
-        preload="metadata"
-        aria-label={clip.title}
-        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+    <div
+      ref={wrap}
+      className={`group relative isolate aspect-video overflow-hidden rounded-[18px] bg-ink shadow-[0_30px_60px_-30px_rgb(39_68_96/0.6)] ring-1 ring-navy/10 md:rounded-[22px] ${className}`}
+    >
+      {mounted && src && (
+        <iframe
+          ref={frame}
+          src={src}
+          title={clip.title}
+          tabIndex={-1}
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+          className="pointer-events-none absolute inset-x-0 w-full border-0"
+          style={{ top: -CROP, height: `calc(100% + ${CROP * 2}px)` }}
+        />
+      )}
+
+      {/* poster: che lớp chữ "Xem trên YouTube / Video khác" lúc chưa phát và lúc dừng */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={clip.poster}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-500 ${showPoster ? "opacity-100" : "opacity-0"}`}
       />
+
+      {/* cả khung là nút phát/dừng */}
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? `Tạm dừng video ${clip.title}` : `Phát video ${clip.title}`}
+        className="absolute inset-0 grid cursor-pointer place-items-center focus-visible:outline-offset-[-6px]"
+      >
+        <span
+          aria-hidden
+          className={`video-play grid size-16 place-items-center rounded-full bg-red text-cream shadow-[0_14px_30px_-12px_rgb(0_0_0/0.7)] transition-[opacity,transform] duration-300 ease-[var(--ease-out)] md:size-20 ${
+            playing ? "scale-90 opacity-0" : "opacity-100"
+          }`}
+        >
+          <span className="translate-x-[2px]">
+            <IconPlay />
+          </span>
+        </span>
+      </button>
+
       <button
         type="button"
         onClick={toggleSound}
         aria-pressed={!muted}
         aria-label={muted ? `Bật tiếng video ${clip.title}` : `Tắt tiếng video ${clip.title}`}
         title={muted ? "Bật tiếng" : "Tắt tiếng"}
-        className="absolute left-3 top-3 grid size-11 place-items-center rounded-full bg-ink/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-ink/85 active:scale-95 md:left-4 md:top-4 md:size-12"
+        className="absolute left-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-ink/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-ink/85 active:scale-95 md:left-4 md:top-4 md:size-12"
       >
         {muted ? <IconSoundOff /> : <IconSoundOn />}
       </button>
-      {muted && (
-      <span aria-hidden className="tabular pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream transition-opacity group-hover:opacity-0">
-        {clip.duration}
-      </span>
+
+      <a
+        href={`https://youtu.be/${clip.youtubeId}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Xem ${clip.title} trên YouTube (mở tab mới)`}
+        title="Xem trên YouTube"
+        className="absolute right-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-ink/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-ink/85 active:scale-95 md:right-4 md:top-4 md:size-12"
+      >
+        <IconExternal />
+      </a>
+
+      {muted && !playing && (
+        <span aria-hidden className="tabular pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream">
+          {clip.duration}
+        </span>
       )}
+
+      {/* thanh tiến trình mảnh */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-cream/15">
+        <span
+          className="block h-full origin-left bg-yellow transition-transform duration-500 ease-linear"
+          style={{ transform: `scaleX(${progress})` }}
+        />
+      </span>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
   const item = met.items[focus];
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
+    const mm = gsap.matchMedia(root.current ?? undefined); // scope selector trong phần này
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const tw = gsap.fromTo(
         "[data-met-tray]",

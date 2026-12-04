@@ -17,7 +17,7 @@ export default function KhachNoiChut() {
           </p>
         </div>
         <AutoVideo
-          clip={{ id: "phong-van", src: "/video/phong-van-pham-an.mp4", poster: "/video/phong-van-pham-an-poster.jpg", title: "Phỏng vấn khách hàng Anh Phạm Ân", duration: "0:35" }}
+          clip={{ id: "phong-van", youtubeId: "Xht0QyR0s5s", poster: "/video/phong-van-pham-an-poster.jpg", title: "Phỏng vấn khách hàng Anh Phạm Ân", duration: "0:35" }}
         />
       </div>
     </section>

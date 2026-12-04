@@ -69,7 +69,7 @@ export default function MascotBuddy() {
       <div
         className={`pointer-events-none fixed bottom-0 left-2 z-[70] flex items-end gap-1 transition-[transform,opacity] duration-500 ease-[var(--ease-spring)] md:left-6 ${
           shown ? "translate-y-0 opacity-100" : "translate-y-[70%] opacity-0"
-        }`}
+        } ${/* mobile: chỉ ló ra khi đang nói, để không che nội dung */ shown && !text ? "max-md:translate-y-[85%] max-md:opacity-0" : ""}`}
         aria-hidden
       >
         {pose && (
@@ -93,7 +93,7 @@ export default function MascotBuddy() {
         {text && (
           <p
             key={text}
-            className="mb-[72px] w-max max-w-[min(300px,calc(100vw-120px))] text-left animate-[hero-rise_0.4s_var(--ease-out)_both] rounded-[18px] rounded-bl-[4px] bg-navy px-4 py-2.5 font-display text-[15px] font-semibold leading-snug text-cream shadow-[0_12px_24px_-12px_rgb(27_48_70/0.7)] md:mb-[96px]"
+            className="mb-[72px] w-max max-w-[calc(100vw-180px)] md:max-w-[min(300px,calc(100vw-120px))] text-left animate-[hero-rise_0.4s_var(--ease-out)_both] rounded-[18px] rounded-bl-[4px] bg-navy px-4 py-2.5 font-display text-[15px] font-semibold leading-snug text-cream shadow-[0_12px_24px_-12px_rgb(27_48_70/0.7)] md:mb-[96px]"
           >
             {reaction?.kind === "added" ? (
               <>

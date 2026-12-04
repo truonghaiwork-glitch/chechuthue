@@ -85,13 +85,18 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
     };
   }, [chapters.length]);
 
+  // ScrollTrigger được tạo trước khi bố cục "ghim" (min-h 100svh) render → tính lại pin-spacer và mọi trigger bên dưới
+  useEffect(() => {
+    if (animated) ScrollTrigger.refresh();
+  }, [animated]);
+
   return (
     <section id="cau-chuyen" ref={root} aria-labelledby="story-title" className="on-dark relative isolate overflow-hidden bg-ink text-cream lg:h-[100svh]">
       {/* ảnh gốc chỉ rộng 735px: làm mờ mạnh có chủ đích + phủ màu navy để không lộ vỡ hạt khi phóng full màn hình */}
       <Image src="/images/story/song-huong.webp" alt="" fill sizes="735px" quality={90} className="-z-20 scale-110 object-cover opacity-55 blur-[10px] saturate-[0.9]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(27_48_70/0.96)_0%,rgb(27_48_70/0.82)_45%,rgb(27_48_70/0.35)_100%)]" />
 
-      <div className={`mx-auto grid h-full max-w-[1320px] items-center gap-8 px-4 md:px-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] ${animated ? "min-h-[100svh] py-[calc(var(--header-h)+1rem)]" : "py-20 md:py-28"}`}>
+      <div className={`mx-auto grid h-full max-w-[1320px] items-center gap-8 px-4 md:px-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] ${animated ? "min-h-[100svh] py-[calc(var(--header-h)+1rem)] max-md:flex max-md:h-[100svh] max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:pb-3" : "py-20 md:py-28"}`}>
         <div>
           <h2 id="story-title" className="title-gilroy text-[clamp(2.2rem,4.6vw,4rem)] text-yellow">
             {content.title}
@@ -99,7 +104,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
           <p className="mt-3 font-label text-[17px] text-cream/75">Bên dòng Hương, dưới bóng cầu Trường Tiền</p>
 
           {animated ? (
-            <div className="relative mt-8 min-h-[330px] max-w-[620px] md:mt-10 md:min-h-[270px]" aria-live="polite">
+            <div className="relative mt-5 min-h-[230px] max-w-[620px] md:mt-10 md:min-h-[270px]" aria-live="polite">
               {chapters.map((ch, i) => (
                 <article
                   key={ch.heading}
@@ -125,7 +130,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
           )}
 
           {animated && (
-            <div className="mt-8 flex gap-2" aria-hidden>
+            <div className="mt-3 flex gap-2 md:mt-8" aria-hidden>
               {chapters.map((_, i) => (
                 <span key={i} className={`h-1.5 rounded-full transition-[width,background-color] duration-500 ${i === chapter ? "w-10 bg-yellow" : "w-4 bg-cream/30"}`} />
               ))}
@@ -133,15 +138,16 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
           )}
         </div>
 
-        <div className="relative mx-auto h-[34svh] min-h-[220px] w-full max-w-[560px] overflow-hidden md:order-first md:h-[86svh]">
-          <div className="relative mx-auto w-full max-w-[560px]">
+        {/* mobile khi ghim: Bé Chút lấp phần còn lại của màn hình (không tràn xuống dưới) */}
+        <div className={`relative mx-auto h-[34svh] min-h-[220px] w-full max-w-[560px] overflow-hidden md:order-first md:h-[86svh] ${animated ? "max-md:h-auto max-md:min-h-0 max-md:flex-1" : ""}`}>
+          <div className={`relative mx-auto w-full max-w-[560px] ${animated ? "max-md:aspect-[1022/1300] max-md:h-full max-md:w-auto" : ""}`}>
             <canvas
               ref={canvas}
               width={FW}
               height={FH}
               role="img"
               aria-label="Bé Chút nhảy nhót vui vẻ"
-              className="fade-foot-long relative mx-auto block h-auto w-full"
+              className={`fade-foot-long relative mx-auto block h-auto w-full ${animated ? "max-md:h-full max-md:w-auto" : ""}`}
             />
             {/* Bảng tên ngay dưới phần thân Bé Chút */}
             <p className="absolute left-1/2 top-[86%] -translate-x-1/2 -rotate-3 whitespace-nowrap rounded-full border-2 border-cream bg-red px-6 py-2 font-display text-[clamp(1.1rem,2vw,1.5rem)] font-extrabold leading-none text-cream shadow-[0_14px_30px_-12px_rgb(0_0_0/0.6)] md:px-8 md:py-3">
