@@ -70,6 +70,34 @@ const BRAND = {
   "Pattern Full trắng.svg": "pattern-full-trang.svg",
 };
 
+/** Ảnh chia sẻ link (Open Graph 1200×630): Bé Chút áp mặt vào 2 ly chè, logo dương bản nhỏ phía trên,
+ *  nền kem + hoạ tiết sóng mờ + quầng hồng. Đổi tên file khi thay ảnh để Messenger/Zalo không dùng bản cũ đã lưu. */
+async function makeOgImage() {
+  const W = 1200, H = 630, MH = 520, LH = 74;
+  const b64 = (b) => "data:image/png;base64," + b.toString("base64");
+  const mascotSrc = src("Mascot", "4. Tách nền tạo dáng", "Nằm ở gần cuối trang, Call to action Đặt Chè.png");
+  const mascot = await sharp(mascotSrc, { limitInputPixels: false }).trim({ threshold: 5 }).resize({ height: MH * 2 }).png().toBuffer();
+  const mm = await sharp(mascot).metadata();
+  const MW = Math.round((mm.width / mm.height) * MH);
+  const logo = await sharp(await fs.readFile(path.join(PUB, "brand", "logo-chinh-duong.svg")), { density: 600 }).resize({ height: LH * 2 }).png().toBuffer();
+  const LW = Math.round((await sharp(logo).metadata()).width / 2);
+  const pat = await sharp(await fs.readFile(path.join(PUB, "brand", "pattern-full-do.svg")), { density: 150 }).resize({ width: 520 }).png().toBuffer();
+  const pm = await sharp(pat).metadata();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">
+<defs>
+<pattern id="p" width="${pm.width}" height="${pm.height}" patternUnits="userSpaceOnUse"><image width="${pm.width}" height="${pm.height}" xlink:href="${b64(pat)}"/></pattern>
+<radialGradient id="g" cx="50%" cy="78%" r="55%"><stop offset="0" stop-color="#f2d2cc" stop-opacity=".95"/><stop offset=".55" stop-color="#f2d2cc" stop-opacity=".35"/><stop offset="1" stop-color="#f2d2cc" stop-opacity="0"/></radialGradient>
+<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="11"/><feOffset dy="16" result="b"/><feFlood flood-color="#1b3046" flood-opacity=".26"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="100%" height="100%" fill="#fffef3"/>
+<rect width="100%" height="100%" fill="url(#p)" opacity=".06"/>
+<ellipse cx="600" cy="520" rx="520" ry="360" fill="url(#g)"/>
+<image x="${(W - LW) / 2}" y="22" width="${LW}" height="${LH}" xlink:href="${b64(logo)}"/>
+<image filter="url(#s)" x="${(W - MW) / 2}" y="${H - MH}" width="${MW}" height="${MH}" xlink:href="${b64(mascot)}"/>
+</svg>`;
+  await sharp(Buffer.from(svg)).resize(W, H).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(PUB, "og-che-chut.jpg"));
+}
+
 async function run(label, jobs) {
   const t = Date.now();
   for (const j of jobs) await j();
@@ -140,11 +168,7 @@ if (want("posters")) {
   }
   jobs.push(async () => webp(src("Bộ poster 1", "Poster chính.png"), await out("posters", "p1-main.webp"), { width: 1400, quality: 82 }));
   jobs.push(async () => webp(src("mâm.png"), await out("met", "mam.webp"), { width: 1400, trim: true, quality: 84 }));
-  jobs.push(async () => {
-    await sharp(src("Bộ poster 2", "Pos 4.jpg"), { limitInputPixels: false })
-      .resize({ width: 1200, height: 630, fit: "cover", position: "north" })
-      .jpeg({ quality: 82 }).toFile(path.join(PUB, "og.jpg"));
-  });
+  jobs.push(makeOgImage);
   await run("posters + mâm + og", jobs);
 }
 
