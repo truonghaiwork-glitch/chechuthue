@@ -159,14 +159,25 @@ if (want("story")) {
   console.log("frame box", box);
 }
 
+// Bản cập nhật 12/2026 của Bộ poster 1 (thư mục "# Hội đồng 1.1/Update element"); số poster web → tên file mới.
+// Không có bản cập nhật thì dùng file gốc trong "Bộ poster 1".
+const P1_UPDATE = { 1: "Poster 4.png", 2: "poster 1.png", 3: "Poster 2.png", 4: "poster 3.png" };
+async function posterSrc(updated, original) {
+  const dir = src("# Hội đồng 1.1", "Update element");
+  const hit = (await exists(dir)) && (await fs.readdir(dir)).find((x) => x.normalize("NFC") === updated.normalize("NFC"));
+  if (hit) return path.join(dir, hit);
+  const odir = src("Bộ poster 1");
+  return path.join(odir, (await fs.readdir(odir)).find((x) => x.normalize("NFC") === original.normalize("NFC")));
+}
+
 if (want("posters")) {
   const jobs = [];
   for (let i = 1; i <= 4; i++) {
     for (const w of [640, 1280]) jobs.push(async () =>
       webp(src("Bộ poster 2", `Pos ${i}.jpg`), await out("posters", `p2-${i}-${w}.webp`), { width: w, quality: 80 }));
-    jobs.push(async () => webp(src("Bộ poster 1", `pos ${i}.png`), await out("posters", `p1-${i}.webp`), { width: 1100, quality: 80 }));
+    jobs.push(async () => webp(await posterSrc(P1_UPDATE[i], `pos ${i}.png`), await out("posters", `p1-${i}.webp`), { width: 1100, quality: 80 }));
   }
-  jobs.push(async () => webp(src("Bộ poster 1", "Poster chính.png"), await out("posters", "p1-main.webp"), { width: 1400, quality: 82 }));
+  jobs.push(async () => webp(await posterSrc("Poster chính.png", "Poster chính.png"), await out("posters", "p1-main.webp"), { width: 1400, quality: 82 }));
   jobs.push(async () => webp(src("mâm.png"), await out("met", "mam.webp"), { width: 1400, trim: true, quality: 84 }));
   jobs.push(makeOgImage);
   await run("posters + mâm + og", jobs);
