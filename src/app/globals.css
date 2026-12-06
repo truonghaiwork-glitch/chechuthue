@@ -373,7 +373,7 @@ summary,
   transform-origin: 15% 100%;
 }
 
-/* Tên ly ở dock Hero: luôn 1 dòng, cỡ chữ co theo độ dài tên */
+/* Tên chén ở dock Hero: luôn 1 dòng, cỡ chữ co theo độ dài tên */
 .dock-name {
   --dock-w: min(100vw - 2rem, 560px);
   --dock-extra: 0px;

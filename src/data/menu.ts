@@ -119,7 +119,7 @@ export const MET_CHUT = {
 export type MenuData = { lines: Line[]; products: Product[]; met: typeof MET_CHUT };
 export const FALLBACK_MENU: MenuData = { lines: LINES, products: PRODUCTS, met: MET_CHUT };
 
-/** Thứ tự ly trong vòng Hero: xen kẽ ly màu đậm – ly trắng – ly vàng để tương phản */
+/** Thứ tự chén trong vòng Hero: xen kẽ chén màu đậm – chén trắng – chén vàng để tương phản */
 export const HERO_ORDER = [
   "dau-do", "bot-loc-dau-xanh", "bap-con-hen", "khoai-tia", "chuoi", "hoa-cau", "thach-xuong-xao",
   "hat-sen-long-nhan", "hat-sen", "dau-den", "khoai-mon", "buoi", "dau-ngu", "dau-van",

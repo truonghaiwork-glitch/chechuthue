@@ -95,7 +95,7 @@ const RECIPES: Record<SoundName, () => void> = {
   success: () => {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.32, "sine", 0.16, i * 0.09));
   },
-  // kéo vòng ly qua từng ly: tiếng "tích" rất khẽ
+  // kéo vòng chén qua từng chén: tiếng "tích" rất khẽ
   drag: () => tone(2200, 1800, 0.025, "square", 0.025),
 };
 

@@ -74,12 +74,12 @@ function ItemRow({ p }: { p: Product }) {
   const [temp, setTemp] = useState<Temp>(p.cold ? "lanh" : "nong");
   const price = size === "M" ? p.priceM : p.priceL;
   return (
-    <li className="group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-4 border-b border-mist/35 py-5 md:grid-cols-[96px_minmax(0,1fr)] md:gap-5">
+    <li className="group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-4 border-b border-mist/35 py-4 max-md:items-start md:py-5 md:grid-cols-[96px_minmax(0,1fr)] md:gap-5">
       <div className="relative aspect-square">
         {p.image ? (
           <Image
             src={p.image}
-            alt={`Ly ${p.name}`}
+            alt={`Chén ${p.name}`}
             fill
             sizes="104px"
             className="object-contain drop-shadow-[0_12px_12px_rgb(39_68_96/0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:rotate-[-4deg]"
@@ -91,14 +91,15 @@ function ItemRow({ p }: { p: Product }) {
         )}
       </div>
       <div className="min-w-0 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
-        <div className="min-w-0">
+        <div className="min-w-0 max-md:min-h-[84px]">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h4 className="font-sans text-[19px] font-bold leading-tight text-navy">{p.name}</h4>
           <Tags p={p} />
         </div>
         <p className="mt-1 text-balance text-[15px] leading-snug text-mist-ink">{p.description}</p>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-0 md:flex-nowrap md:justify-end">
+        {/* Mobile: hàng nút trải hết bề ngang (lấn sang dưới ảnh 84px + gap 16px) để M/L, nóng/lạnh và nút giá nằm gọn 1 hàng */}
+        <div className="mt-3 flex flex-wrap items-center gap-2 max-md:-ml-[100px] md:mt-0 md:flex-nowrap md:justify-end">
           <Seg name={`Size ${p.name}`} value={size} onChange={setSize} options={[{ v: "M", label: "M" }, { v: "L", label: "L" }]} />
           {p.hot && p.cold && (
             <Seg name={`Nóng hay lạnh — ${p.name}`} value={temp} onChange={setTemp} options={[{ v: "lanh", label: "Lạnh" }, { v: "nong", label: "Nóng" }]} />

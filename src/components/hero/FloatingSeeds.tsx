@@ -7,7 +7,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
-// Bảng màu dịu để hạt lùi về hậu cảnh, nhường spotlight cho Bé Chút và vòng ly:
+// Bảng màu dịu để hạt lùi về hậu cảnh, nhường spotlight cho Bé Chút và vòng chén:
 // chủ yếu hồng sen + kem (tông nền brand), điểm xuyết rất ít đỏ brand
 const PINK = new THREE.Color("#F2D2CC");
 const CREAM = new THREE.Color("#FDF6E6");
@@ -66,13 +66,13 @@ const fragmentShader = /* glsl */ `
 
 type Orb = { x: number; y: number; z: number; scale: number; color: THREE.Color; soft: number; phase: number; speed: number };
 
-/** Chọn vị trí trên màn hình (u,v ∈ [-1,1]) chừa chỗ cho chữ, nút, Bé Chút và vòng ly */
+/** Chọn vị trí trên màn hình (u,v ∈ [-1,1]) chừa chỗ cho chữ, nút, Bé Chút và vòng chén */
 function pickScreenSpot(i: number): [number, number] {
   const side = i % 2 === 0 ? -1 : 1;
   const zone = i % 3;
   if (zone === 0) return [side * (0.08 + Math.random() * 0.9), 0.52 + Math.random() * 0.28]; // dải trên, dưới header
   if (zone === 1) return [side * (0.94 + Math.random() * 0.1), -0.7 + Math.random() * 1.45]; // sát hai mép, ngoài cột chữ
-  return [side * (0.6 + Math.random() * 0.42), -0.92 + Math.random() * 0.5]; // hai góc dưới, ngoài vòng ly
+  return [side * (0.6 + Math.random() * 0.42), -0.92 + Math.random() * 0.5]; // hai góc dưới, ngoài vòng chén
 }
 
 function Orbs({ count, reduced }: { count: number; reduced: boolean }) {

@@ -66,8 +66,8 @@ create index if not exists orders_created_idx on public.orders (created_at desc)
 
 create table if not exists public.loyalty (
   phone text primary key check (phone ~ '^0[0-9]{9}$'),
-  cups integer not null default 0 check (cups >= 0),         -- số ly đang tích (chưa đổi)
-  redeemed integer not null default 0 check (redeemed >= 0), -- số ly tặng đã đổi
+  cups integer not null default 0 check (cups >= 0),         -- số chén đang tích (chưa đổi)
+  redeemed integer not null default 0 check (redeemed >= 0), -- số chén tặng đã đổi
   updated_at timestamptz not null default now()
 );
 
@@ -130,7 +130,7 @@ drop policy if exists orders_admin on public.orders;
 create policy orders_admin on public.orders for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- loyalty: KHÔNG có quyền public. Tra cứu public đi qua API server (service role), chỉ trả số ly.
+-- loyalty: KHÔNG có quyền public. Tra cứu public đi qua API server (service role), chỉ trả số chén.
 drop policy if exists loyalty_admin on public.loyalty;
 create policy loyalty_admin on public.loyalty for all to authenticated
   using (public.is_admin()) with check (public.is_admin());

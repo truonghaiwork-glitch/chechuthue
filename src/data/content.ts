@@ -25,12 +25,12 @@ export const DEFAULT_CONTENT = {
     title: "CHỜ CHÚTTTT!",
     greeting: "Chào cậu! Tớ là Bé Chút.",
     slogan: "Làm một Chút, mát lòng nhau!",
-    intro: "Chè Huế chính gốc, kể lại theo kiểu tụi mình. Kéo vòng ly để chọn, ưng ly nào thì ghé Chút nhé!",
+    intro: "Chè Huế chính gốc, kể lại theo kiểu tụi mình. Kéo vòng chén để chọn, ưng chén nào thì ghé Chút nhé!",
   },
   signature: {
     title: "TINH TUYỂN VỊ HUẾ",
     subtitle: "Vị ngọt trong nét xưa",
-    body: "Năm ly làm nên tên tuổi nhà Chút.\nAi mới ghé lần đầu, mình gợi ý bắt đầu từ đây.",
+    body: "Năm chén làm nên tên tuổi nhà Chút.\nAi mới ghé lần đầu, mình gợi ý bắt đầu từ đây.",
   },
   story: {
     title: "CHUYỆN NHÀ CHÚT",
@@ -55,19 +55,19 @@ export const DEFAULT_CONTENT = {
   },
   menu: {
     title: "MENU CHÚT NÈ!",
-    body: "Mọi ly đều 17.000đ size M, 23.000đ size L.\nMỗi dòng còn có một set 89.000đ để ăn thử cả dòng.",
+    body: "Mọi chén đều 17.000đ size M, 23.000đ size L.\nMỗi dòng còn có một set 89.000đ để ăn thử cả dòng.",
   },
   met: {
     title: "MẸT CHÚT",
-    body: "Không biết chọn gì thì chọn hết! Mẹt Chút gom 14 món chè Huế vào một chiếc mẹt tre, mỗi chén một Chút: bùi có, mát có, thanh có, ngọt đậm cũng có. Đủ cho 3–4 người cùng nếm, cùng chấm điểm, cùng cãi nhau xem ly nào ngon nhất — rồi ngồi tám chuyện tới khuya.",
+    body: "Không biết chọn gì thì chọn hết! Mẹt Chút gom 14 món chè Huế vào một chiếc mẹt tre, mỗi chén một Chút: bùi có, mát có, thanh có, ngọt đậm cũng có. Đủ cho 3–4 người cùng nếm, cùng chấm điểm, cùng cãi nhau xem chén nào ngon nhất — rồi ngồi tám chuyện tới khuya.",
   },
   ngoiChut: {
     title: "NGỒI CHÚT",
     body: "Ghé quán, chọn một góc, gọi một mẹt. Ngồi Chút là ngồi tới khi hết chuyện để kể — mà chuyện thì chưa bao giờ hết.",
   },
   loyalty: {
-    title: "Mua 5 ly tặng 1 ly",
-    body: "Mỗi ly bạn mua, nhân viên cộng một dấu theo số điện thoại. Đủ 5 dấu, ly thứ 6 nhà Chút mời.",
+    title: "Mua 5 chén tặng 1 chén",
+    body: "Mỗi chén bạn mua, nhân viên cộng một dấu theo số điện thoại. Đủ 5 dấu, chén thứ 6 nhà Chút mời.",
   },
   cta: {
     title: "Thèm rồi\nđúng không?",

@@ -1,5 +1,5 @@
 "use client";
-// Đặt Chè (CTA) — Bé Chút ôm hai ly chè, nhảy lên khi cuộn tới.
+// Đặt Chè (CTA) — Bé Chút ôm hai chén chè, nhảy lên khi cuộn tới.
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
@@ -63,7 +63,7 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
         <div data-cta-mascot className="relative mx-auto w-full max-w-[640px]">
           <Image
             src="/images/mascot/cta-dat-che.webp"
-            alt="Bé Chút ôm hai ly chè, rủ bạn đặt chè"
+            alt="Bé Chút ôm hai chén chè, rủ bạn đặt chè"
             width={960}
             height={761}
             sizes="(max-width: 767px) 92vw, 640px"

@@ -177,13 +177,13 @@ export async function loyaltyAdjust(_: ActionState, fd: FormData): Promise<Actio
     const { data: row } = await sb.from("loyalty").select("cups, redeemed").eq("phone", phone).maybeSingle();
     const cups = row?.cups ?? 0;
     const redeemed = row?.redeemed ?? 0;
-    if (op === "redeem" && cups < 5) return { error: `Mới có ${cups} ly, chưa đủ 5 để đổi.` };
+    if (op === "redeem" && cups < 5) return { error: `Mới có ${cups} chén, chưa đủ 5 để đổi.` };
     const next = op === "add" ? { cups: cups + qty, redeemed } : { cups: cups - 5, redeemed: redeemed + 1 };
     const { error } = await sb.from("loyalty").upsert({ phone, ...next, updated_at: new Date().toISOString() });
     if (error) return { error: error.message };
     await sb.from("loyalty_log").insert({ phone, delta: op === "add" ? qty : -5, kind: op, staff: user.id });
     revalidatePath("/admin/loyalty");
-    return { ok: true, message: op === "add" ? `Đã cộng ${qty} ly cho ${phone} (đang có ${next.cups}).` : `Đã đổi 1 ly tặng cho ${phone}.` };
+    return { ok: true, message: op === "add" ? `Đã cộng ${qty} chén cho ${phone} (đang có ${next.cups}).` : `Đã đổi 1 chén tặng cho ${phone}.` };
   } catch (e) {
     unstable_rethrow(e);
     return { error: e instanceof z.ZodError ? "Dữ liệu chưa hợp lệ" : (e as Error).message };

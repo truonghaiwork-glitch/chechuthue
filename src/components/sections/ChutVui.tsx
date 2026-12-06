@@ -35,7 +35,7 @@ export default function ChutVui() {
           </p>
         </div>
 
-        <div className="flex justify-center gap-4 sm:gap-8">
+        <div className="flex items-start justify-center gap-4 sm:gap-8">
           {CLIPS.map((c, i) => (
             <figure
               key={c.src}

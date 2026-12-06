@@ -33,7 +33,7 @@ export default function Footer() {
                 <IconPhone className="mt-0.5 shrink-0 text-red" />
                 <span>
                   Hotline / Zalo:{" "}
-                  <a href={`tel:${SITE.hotlineRaw}`} className="tabular font-semibold underline decoration-navy/30 hover:decoration-red">
+                  <a href={`tel:${SITE.hotlineRaw}`} className="tabular -my-2.5 inline-flex min-h-11 items-center font-semibold underline decoration-navy/30 hover:decoration-red">
                     {SITE.hotline}
                   </a>
                 </span>

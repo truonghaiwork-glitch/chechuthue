@@ -107,7 +107,7 @@ export default async function MenuAdmin() {
                         </label>
                       </div>
                       <label className={label}>
-                        Đổi ảnh ly 45° (PNG tách nền)
+                        Đổi ảnh chén 45° (PNG tách nền)
                         <input name="image" type="file" accept="image/*" className="mt-1 block text-[14px]" />
                       </label>
                       <label className={label}>

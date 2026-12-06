@@ -1,8 +1,8 @@
 "use client";
-// Vòng ly chè xoáy quanh Bé Chút theo quỹ đạo elip 3D.
+// Vòng chén chè xoáy quanh Bé Chút theo quỹ đạo elip 3D.
 // Cơ chế (lấy ý tưởng "ring lookbook"): spring giảm chấn tới hạn (STIFF 95, DAMP 2√95, 3 substep),
-// depth = (1 + cos a) / 2, scale 0.5→1 theo depth (+14% cho ly đang ở trước), blur + z-index theo depth,
-// kéo/fling, autoplay 5s (dừng khi người dùng tương tác), dải glint khi đổi ly, con trỏ theo chuột "Kéo"/"Xem".
+// depth = (1 + cos a) / 2, scale 0.5→1 theo depth (+14% cho chén đang ở trước), blur + z-index theo depth,
+// kéo/fling, autoplay 5s (dừng khi người dùng tương tác), dải glint khi đổi chén, con trỏ theo chuột "Kéo"/"Xem".
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
@@ -33,7 +33,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
 
   // trạng thái vật lý (không qua React để tránh re-render mỗi frame)
   const sim = useRef({
-    pos: 0, // vị trí liên tục, tính theo "số ly"
+    pos: 0, // vị trí liên tục, tính theo "số chén"
     vel: 0,
     target: 0,
     dragging: false,
@@ -56,7 +56,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
   const n = count;
   const list = bowls.slice(0, n);
 
-  // Mobile: giảm số ly + tắt blur nặng
+  // Mobile: giảm số chén + tắt blur nặng
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -118,11 +118,11 @@ export default function BowlRing({ bowls, mascot }: Props) {
           bestDepth = depth;
           best = i;
         }
-        // ly gần vị trí trước nhất được +14%
+        // chén gần vị trí trước nhất được +14%
         const frontness = Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / (step * 0.6));
         const scale = (0.5 + 0.5 * depth) * (1 + 0.14 * frontness);
         const x = Math.sin(a) * rx;
-        // nâng tâm vòng lên 0.6·ry để ly phía trước không chui xuống dưới thanh dock
+        // nâng tâm vòng lên 0.6·ry để chén phía trước không chui xuống dưới thanh dock
         const y = Math.cos(a) * ry - ry * 0.6;
         const blur = s.mobile ? (1 - depth) * 1.2 : (1 - depth) * 5;
         el.style.transform = `translate3d(${x - base / 2}px, ${y - base / 2}px, 0) scale(${scale})`;
@@ -248,7 +248,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
     const dt = Math.max(1, now - s.lastT);
     s.flingVel = (-(e.clientX - s.lastX) / pxPerItem / dt) * 1000;
     s.moved += Math.abs(e.clientX - s.lastX);
-    // chỉ bắt con trỏ khi thật sự kéo, để click vào ly vẫn hoạt động
+    // chỉ bắt con trỏ khi thật sự kéo, để click vào chén vẫn hoạt động
     if (s.moved > 6 && stageRef.current && !stageRef.current.hasPointerCapture(e.pointerId)) stageRef.current.setPointerCapture(e.pointerId);
     s.lastX = e.clientX;
     s.lastT = now;
@@ -258,7 +258,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
     const s = sim.current;
     if (!s.dragging) return;
     s.dragging = false;
-    // fling: chiếu quán tính rồi bắt dính vào ly gần nhất
+    // fling: chiếu quán tính rồi bắt dính vào chén gần nhất
     const projected = s.pos + s.flingVel * 0.25;
     s.target = Math.round(projected);
     s.vel = s.flingVel;
@@ -267,7 +267,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
 
   const onBowlEnter = (i: number) => {
     setHoverIdx(i);
-    // rê chuột vào ly nào → ly đó xoay ra phía trước
+    // rê chuột vào chén nào → chén đó xoay ra phía trước
     const now = performance.now();
     if (!sim.current.dragging && i !== sim.current.activeIdx && now > sim.current.hoverLock) {
       sim.current.hoverLock = now + 650;
@@ -300,8 +300,8 @@ export default function BowlRing({ bowls, mascot }: Props) {
       <div
         ref={stageRef}
         role="region"
-        aria-roledescription="vòng ly chè"
-        aria-label="Vòng ly chè — kéo, rê chuột hoặc dùng phím mũi tên để đổi ly"
+        aria-roledescription="vòng chén chè"
+        aria-label="Vòng chén chè — kéo, rê chuột hoặc dùng phím mũi tên để đổi chén"
         tabIndex={0}
         onKeyDown={onKey}
         onFocus={() => {
@@ -314,7 +314,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
         onPointerLeave={() => setHoverIdx(null)}
         className="group/ring relative flex-1 cursor-none touch-pan-y select-none [@media(hover:none)]:cursor-auto"
       >
-        {/* Bé Chút ở giữa: z-index 45 → ly phía sau (depth<0.5) nằm sau, ly phía trước đè lên */}
+        {/* Bé Chút ở giữa: z-index 45 → chén phía sau (depth<0.5) nằm sau, chén phía trước đè lên */}
         <div className="pointer-events-none absolute inset-0 z-[45]">{mascot}</div>
 
         <div className="absolute left-1/2 top-[73%] md:top-[71%]">
@@ -370,7 +370,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
           ))}
         </div>
 
-        {/* Con trỏ theo chuột: vùng trống = mũi tên hai chiều (kéo để xoay); trên ly = dấu cộng (bấm để thêm vào giỏ) */}
+        {/* Con trỏ theo chuột: vùng trống = mũi tên hai chiều (kéo để xoay); trên chén = dấu cộng (bấm để thêm vào giỏ) */}
         <div
           ref={cursorRef}
           aria-hidden
@@ -385,7 +385,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
         </div>
       </div>
 
-      {/* Dock: tên ly + giá + nút */}
+      {/* Dock: tên chén + giá + nút */}
       <div className="relative z-[90] mx-auto mb-5 flex w-[min(100%-2rem,560px)] items-center gap-3 min-h-[64px] rounded-full bg-navy py-2 pl-6 pr-2 text-cream shadow-[0_16px_40px_-18px_rgb(27_48_70/0.8)] md:mb-8">
         <div className="min-w-0 flex-1" aria-live="polite">
           <p
@@ -402,7 +402,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
         <div className="hidden items-center gap-1 sm:flex">
           <button
             type="button"
-            aria-label="Ly trước"
+            aria-label="Chén trước"
             onClick={() => {
               goTo((active - 1 + n) % n);
               kick();
@@ -413,7 +413,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
           </button>
           <button
             type="button"
-            aria-label="Ly tiếp theo"
+            aria-label="Chén tiếp theo"
             onClick={() => {
               goTo((active + 1) % n);
               kick();

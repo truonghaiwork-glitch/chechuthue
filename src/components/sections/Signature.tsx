@@ -71,7 +71,7 @@ export default function Signature({ items, content }: { items: Product[]; conten
               <li data-sig-row key={p.id} className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-4 border-b border-cream/20 py-4 md:grid-cols-[96px_minmax(0,1fr)_auto] md:gap-6">
                 <div className="relative aspect-square">
                   {p.image ? (
-                    <Image src={p.image} alt={`Ly ${p.name}`} fill sizes="96px" className="object-contain drop-shadow-[0_10px_12px_rgb(0_0_0/0.35)]" />
+                    <Image src={p.image} alt={`Chén ${p.name}`} fill sizes="96px" className="object-contain drop-shadow-[0_10px_12px_rgb(0_0_0/0.35)]" />
                   ) : (
                     <div className="grid size-full place-items-center rounded-full bg-moss text-moss-ink">
                       <IconBowl size={32} />
@@ -85,7 +85,7 @@ export default function Signature({ items, content }: { items: Product[]; conten
                 <button
                   type="button"
                   onClick={() => cart.addProduct(p)}
-                  className="btn btn-cream !min-h-11 !px-3 md:!px-4"
+                  className="btn btn-cream !min-h-11 !min-w-11 shrink-0 !px-3 md:!px-4"
                   aria-label={`Thêm ${p.name} size M vào giỏ`}
                 >
                   <IconPlus size={18} />

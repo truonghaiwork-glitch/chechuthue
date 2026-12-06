@@ -8,7 +8,7 @@ import { tie } from "@/lib/typo";
 
 const BY_SECTION: Record<string, { pose: Pose; line: string } | null> = {
   top: null,
-  signature: { pose: "cam-ly-che", line: "Năm ly này là át chủ bài của nhà Chút đó!" },
+  signature: { pose: "cam-ly-che", line: "Năm chén này là át chủ bài của nhà Chút đó!" },
   "cau-chuyen": null,
   menu: { pose: "chi-len-tren", line: "Chọn đi, chọn đi! Đợi Chút là thèm á." },
   "met-chut": { pose: "chi-len-troi", line: "Một mẹt 14 món, cả hội cùng vui!" },

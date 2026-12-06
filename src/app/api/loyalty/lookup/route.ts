@@ -1,4 +1,4 @@
-// Tra cứu điểm public (không OTP): chỉ trả số ly đã tích / số ly còn thiếu — không trả tên, không trả lịch sử.
+// Tra cứu điểm public (không OTP): chỉ trả số chén đã tích / số chén còn thiếu — không trả tên, không trả lịch sử.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { clientIp, rateLimit } from "@/lib/rate-limit";

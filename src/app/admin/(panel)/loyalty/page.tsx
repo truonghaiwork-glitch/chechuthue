@@ -15,7 +15,7 @@ export default async function LoyaltyAdmin() {
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-[20px] bg-cream p-5 md:p-6" aria-labelledby="l-add">
           <h2 id="l-add" className="font-display text-xl font-extrabold text-red">
-            Cộng ly
+            Cộng chén
           </h2>
           <ActionForm action={loyaltyAdjust} submitLabel="Cộng điểm" className="mt-4 space-y-3">
             <input type="hidden" name="op" value="add" />
@@ -24,16 +24,16 @@ export default async function LoyaltyAdmin() {
               <input name="phone" type="tel" inputMode="tel" autoComplete="off" spellCheck={false} required className={`${field} tabular`} />
             </label>
             <label className={label}>
-              Số ly vừa mua
+              Số chén vừa mua
               <input name="qty" type="number" min={1} max={50} defaultValue={1} className={field} />
             </label>
           </ActionForm>
         </section>
         <section className="rounded-[20px] bg-cream p-5 md:p-6" aria-labelledby="l-redeem">
           <h2 id="l-redeem" className="font-display text-xl font-extrabold text-red">
-            Đổi ly tặng
+            Đổi chén tặng
           </h2>
-          <p className="mt-1 text-[15px] text-mist-ink">Trừ 5 ly đã tích, ghi nhận 1 ly tặng đã đổi.</p>
+          <p className="mt-1 text-[15px] text-mist-ink">Trừ 5 chén đã tích, ghi nhận 1 chén tặng đã đổi.</p>
           <ActionForm action={loyaltyAdjust} submitLabel="Đánh dấu đã đổi" className="mt-4 space-y-3">
             <input type="hidden" name="op" value="redeem" />
             <label className={label}>
@@ -41,7 +41,7 @@ export default async function LoyaltyAdmin() {
               <input name="phone" type="tel" inputMode="tel" autoComplete="off" spellCheck={false} required className={`${field} tabular`} />
             </label>
             <label className="flex min-h-11 items-center gap-2 text-[15px] text-navy">
-              <input type="checkbox" name="confirm" required className="size-4 accent-[var(--chut-red)]" /> Khách đã nhận ly tặng (trừ 5 ly)
+              <input type="checkbox" name="confirm" required className="size-4 accent-[var(--chut-red)]" /> Khách đã nhận chén tặng (trừ 5 chén)
             </label>
           </ActionForm>
         </section>

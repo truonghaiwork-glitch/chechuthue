@@ -38,7 +38,7 @@ drop policy if exists orders_admin on public.orders;
 create policy orders_admin on public.orders for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- loyalty: KHÔNG có quyền public. Tra cứu public đi qua API server (service role), chỉ trả số ly.
+-- loyalty: KHÔNG có quyền public. Tra cứu public đi qua API server (service role), chỉ trả số chén.
 drop policy if exists loyalty_admin on public.loyalty;
 create policy loyalty_admin on public.loyalty for all to authenticated
   using (public.is_admin()) with check (public.is_admin());

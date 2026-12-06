@@ -61,8 +61,8 @@ create index if not exists orders_created_idx on public.orders (created_at desc)
 
 create table if not exists public.loyalty (
   phone text primary key check (phone ~ '^0[0-9]{9}$'),
-  cups integer not null default 0 check (cups >= 0),         -- số ly đang tích (chưa đổi)
-  redeemed integer not null default 0 check (redeemed >= 0), -- số ly tặng đã đổi
+  cups integer not null default 0 check (cups >= 0),         -- số chén đang tích (chưa đổi)
+  redeemed integer not null default 0 check (redeemed >= 0), -- số chén tặng đã đổi
   updated_at timestamptz not null default now()
 );
 

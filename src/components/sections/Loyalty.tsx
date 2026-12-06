@@ -1,5 +1,5 @@
 "use client";
-// Tích điểm — "Mua 5 ly tặng 1 ly". Tra cứu theo SĐT: chỉ trả số ly đã tích / còn thiếu.
+// Tích điểm — "Mua 5 chén tặng 1 chén". Tra cứu theo SĐT: chỉ trả số chén đã tích / còn thiếu.
 import Image from "next/image";
 import { useState } from "react";
 import type { SiteContent } from "@/data/content";
@@ -74,10 +74,10 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
               {state === "done" && result && (
                 <span className="text-navy">
                   {result.need === 0 ? (
-                    <strong>Bạn đã đủ {GOAL} ly — ly tiếp theo nhà Chút mời! Báo nhân viên khi ghé quán nha.</strong>
+                    <strong>Bạn đã đủ {GOAL} chén — chén tiếp theo nhà Chút mời! Báo nhân viên khi ghé quán nha.</strong>
                   ) : (
                     <>
-                      Bạn đã tích <strong className="tabular">{result.cups}</strong> ly, còn <strong className="tabular">{result.need}</strong> ly nữa là được tặng 1 ly.
+                      Bạn đã tích <strong className="tabular">{result.cups}</strong> chén, còn <strong className="tabular">{result.need}</strong> chén nữa là được tặng 1 chén.
                     </>
                   )}
                   {result.demo && <span className="block text-[14px] text-mist-ink">(Dữ liệu minh hoạ — chưa nối Supabase)</span>}
@@ -85,7 +85,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
               )}
             </p>
             {state === "done" && result && (
-            <ol className="mt-4 grid max-w-[360px] grid-cols-6 gap-2" aria-label={`Đã tích ${filled} trên ${GOAL} ly`}>
+            <ol className="mt-4 grid max-w-[360px] grid-cols-6 gap-2" aria-label={`Đã tích ${filled} trên ${GOAL} chén`}>
               {Array.from({ length: GOAL + 1 }, (_, i) => {
                 const gift = i === GOAL;
                 const on = !gift && i < filled;
@@ -112,7 +112,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
           <div className="group relative aspect-[1.08/1] w-full [perspective:1400px]">
             <div className="absolute bottom-[6%] left-0 w-[80%] -rotate-[9deg] transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-x-3 group-hover:translate-y-2 group-hover:-rotate-[13deg] [transform-style:preserve-3d]">
               <div className="overflow-hidden rounded-[18px] shadow-[0_30px_50px_-24px_rgb(27_48_70/0.55),0_6px_14px_-6px_rgb(27_48_70/0.3)] [transform:rotateX(10deg)_rotateY(8deg)]">
-                <Image src="/images/loyalty/the-mat-sau.webp" alt="Mặt sau thẻ tích điểm: 5 ô dấu và ô FREE — mua 5 ly chè Chút, ly thứ 6 hoàn toàn miễn phí" width={1063} height={638} sizes="(max-width: 1023px) 74vw, 450px" className="block h-auto w-full" />
+                <Image src="/images/loyalty/the-mat-sau.webp" alt="Mặt sau thẻ tích điểm: 5 ô dấu và ô FREE — mua 5 chén chè Chút, chén thứ 6 hoàn toàn miễn phí" width={1063} height={638} sizes="(max-width: 1023px) 74vw, 450px" className="block h-auto w-full" />
               </div>
             </div>
             <div className="absolute right-0 top-[4%] w-[80%] rotate-[7deg] transition-transform duration-700 ease-[var(--ease-out)] group-hover:translate-x-3 group-hover:-translate-y-2 group-hover:rotate-[11deg] [transform-style:preserve-3d]">

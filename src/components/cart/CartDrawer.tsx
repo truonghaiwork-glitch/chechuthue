@@ -323,7 +323,7 @@ export default function CartDrawer() {
         {step === "done" && done && (
           <div className="flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
             <div className="flex items-center gap-4">
-              <Image src="/images/mascot/chu-mieng.webp" alt="Bé Chút cầm ly chè chu miệng ăn mừng" width={705} height={960} sizes="110px" className="mascot-shadow h-auto w-[96px]" />
+              <Image src="/images/mascot/chu-mieng.webp" alt="Bé Chút cầm chén chè chu miệng ăn mừng" width={705} height={960} sizes="110px" className="mascot-shadow h-auto w-[96px]" />
               <div>
                 <p className="font-display text-xl font-bold text-navy">Đơn #{done.code} đã sẵn sàng!</p>
                 <p className="mt-1 text-[15px] text-navy">

@@ -28,7 +28,7 @@ export default function Hero({ bowls, content }: { bowls: Product[]; content: Si
 
       <div className="absolute right-8 top-[calc(var(--header-h)+21vh)] z-[60] hidden max-w-[300px] text-right xl:right-[max(2rem,calc((100vw-1320px)/2+2rem))] lg:block">
         <p className="hero-rise ml-auto max-w-[230px] font-label text-[16px] leading-snug text-mist-ink" style={{ animationDelay: "620ms" }}>
-          Rê chuột vào ly để xem cận cảnh,
+          Rê chuột vào chén để xem cận cảnh,
           <br />
           kéo vòng để đổi món
         </p>
