@@ -12,7 +12,7 @@ export default function TvcSection() {
           <h2 id="tvc-title" className="title-gilroy text-[clamp(2.4rem,5.6vw,4.6rem)] text-red">
             XEM CHÚT
           </h2>
-          <p className="max-w-[44ch] text-[17px] leading-relaxed text-navy md:text-lg">
+          <p className="max-w-[44ch] text-[17px] leading-relaxed text-brown md:text-lg">
             Một phút rưỡi để biết vì sao nhà Chút hay nói “Chờ{"\u00A0"}Chút!”.
           </p>
         </div>

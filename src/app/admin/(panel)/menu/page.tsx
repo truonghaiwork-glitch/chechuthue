@@ -19,7 +19,7 @@ type Row = {
 };
 type Cat = { id: string; name: string; personality: string | null; met_name: string; met_price: number; met_image: string | null };
 
-const check = "inline-flex min-h-11 items-center gap-2 text-[15px] text-navy";
+const check = "inline-flex min-h-11 items-center gap-2 text-[15px] text-brown";
 
 export default async function MenuAdmin() {
   const sb = (await supabaseServer())!;
@@ -30,8 +30,8 @@ export default async function MenuAdmin() {
 
   return (
     <div className="space-y-12">
-      <h1 className="font-display text-3xl font-extrabold text-navy">Menu</h1>
-      {!products?.length && <p className="text-mist-ink">Chưa có dữ liệu. Chạy supabase/seed.sql trước (xem README).</p>}
+      <h1 className="font-display text-3xl font-extrabold text-brown">Menu</h1>
+      {!products?.length && <p className="text-brown-soft">Chưa có dữ liệu. Chạy supabase/seed.sql trước (xem README).</p>}
       {(cats as Cat[] | null)?.map((c) => (
         <section key={c.id} aria-labelledby={`cat-${c.id}`} className="rounded-[20px] bg-cream p-5 md:p-6">
           <h2 id={`cat-${c.id}`} className="font-display text-2xl font-extrabold text-red">
@@ -61,7 +61,7 @@ export default async function MenuAdmin() {
             </label>
           </ActionForm>
 
-          <ul className="mt-6 divide-y divide-mist/40">
+          <ul className="mt-6 divide-y divide-brown/15">
             {(products as Row[] | null)
               ?.filter((p) => p.line_id === c.id)
               .map((p) => (
@@ -103,7 +103,7 @@ export default async function MenuAdmin() {
                           <input type="checkbox" name="signature" defaultChecked={p.signature} className="size-4 accent-[var(--chut-red)]" /> Best-seller
                         </label>
                         <label className={check}>
-                          <input type="checkbox" name="visible" defaultChecked={p.visible} className="size-4 accent-[var(--chut-navy)]" /> Hiện trên web
+                          <input type="checkbox" name="visible" defaultChecked={p.visible} className="size-4 accent-[var(--chut-brown)]" /> Hiện trên web
                         </label>
                       </div>
                       <label className={label}>

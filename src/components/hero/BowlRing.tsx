@@ -8,9 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Product } from "@/data/menu";
-import { cart } from "@/components/cart/store";
 import { sound } from "@/lib/sound";
-import { IconArrow, IconDrag, IconPlus } from "@/components/ui/Icons";
+import { IconArrow, IconDrag } from "@/components/ui/Icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,7 +43,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
     flingVel: 0,
     moved: 0,
     interacted: false,
-    scrollSpin: 0,
+    scrollSteps: 0,
     reduced: false,
     mobile: false,
     running: false,
@@ -106,13 +105,12 @@ export default function BowlRing({ bowls, mascot }: Props) {
       const ry = rx * Math.sin((25 * Math.PI) / 180);
       const base = s.mobile ? Math.min(w * 0.3, 150) : Math.min(w * 0.115, 172);
       const step = TAU / n;
-      const spin = s.scrollSpin;
       let best = 0;
       let bestDepth = -1;
       for (let i = 0; i < n; i++) {
         const el = itemRefs.current[i];
         if (!el) continue;
-        const a = (i - s.pos) * step + spin;
+        const a = (i - s.pos) * step;
         const depth = (1 + Math.cos(a)) / 2;
         if (depth > bestDepth) {
           bestDepth = depth;
@@ -190,9 +188,13 @@ export default function BowlRing({ bowls, mascot }: Props) {
         start: "top top",
         end: "bottom top",
         scrub: true,
+        // quay theo từng nấc nguyên (không cộng góc lẻ) để chén phía trước luôn dừng đúng giữa, thẳng mũi tên dock
         onUpdate: (self) => {
-          s.scrollSpin = self.progress * Math.PI * 0.9;
-          layout();
+          const k = Math.round(self.progress * n * 0.45);
+          if (k === s.scrollSteps) return;
+          s.target += k - s.scrollSteps;
+          s.scrollSteps = k;
+          kick();
         },
       });
     }
@@ -278,11 +280,6 @@ export default function BowlRing({ bowls, mascot }: Props) {
 
   const activeBowl = list[active] ?? list[0];
 
-  const addActive = () => {
-    if (!activeBowl) return;
-    cart.addProduct(activeBowl);
-  };
-
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       goTo((active + 1) % n);
@@ -331,8 +328,8 @@ export default function BowlRing({ bowls, mascot }: Props) {
               onPointerLeave={() => setHoverIdx(null)}
               onClick={() => {
                 if (sim.current.moved > 6) return;
-                if (i === active) addActive();
-                else {
+                // Hero chỉ để giới thiệu tên món: bấm chén phía sau thì đưa ra trước, không thêm vào giỏ
+                if (i !== active) {
                   goTo(i);
                   kick();
                 }
@@ -345,7 +342,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
                 fill
                 sizes="(max-width: 767px) 40vw, 260px"
                 draggable={false}
-                className="object-contain drop-shadow-[0_18px_18px_rgb(39_68_96/0.28)]"
+                className="object-contain drop-shadow-[0_18px_18px_rgb(43_20_11/0.28)]"
               />
               {i === active && (
                 <span
@@ -370,7 +367,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
           ))}
         </div>
 
-        {/* Con trỏ theo chuột: vùng trống = mũi tên hai chiều (kéo để xoay); trên chén = dấu cộng (bấm để thêm vào giỏ) */}
+        {/* Con trỏ theo chuột: vùng trống = mũi tên hai chiều (kéo để xoay); trên chén = mắt "Xem" (đưa chén ra trước) */}
         <div
           ref={cursorRef}
           aria-hidden
@@ -380,25 +377,27 @@ export default function BowlRing({ bowls, mascot }: Props) {
           <span
             className={`grid place-items-center rounded-full bg-red text-cream shadow-[0_10px_24px_-10px_rgb(168_57_31/0.7)] transition-[width,height] duration-300 ${hoverIdx !== null ? "size-14" : "size-16"}`}
           >
-            {hoverIdx !== null ? <IconPlus size={24} /> : <IconDrag size={30} />}
+            {hoverIdx !== null ? <span className="font-label text-[15px] font-extrabold">Xem</span> : <IconDrag size={30} />}
           </span>
         </div>
       </div>
 
-      {/* Dock: tên chén + giá + nút */}
-      <div className="relative z-[90] mx-auto mb-5 flex w-[min(100%-2rem,560px)] items-center gap-3 min-h-[64px] rounded-full bg-navy py-2 pl-6 pr-2 text-cream shadow-[0_16px_40px_-18px_rgb(27_48_70/0.8)] md:mb-8">
+      {/* Dock: chỉ hiện tên chén đang ở trước (Hero để khách biết tên món, đặt món ở phần Menu) */}
+      <div className="relative z-[90] mx-auto mb-5 flex w-[min(100%-2rem,460px)] items-center gap-3 min-h-[64px] rounded-full bg-brown py-2 pl-7 pr-2 max-sm:pr-7 text-cream shadow-[0_16px_40px_-18px_rgb(43_20_11/0.8)] md:mb-8">
+        {/* chóp nhọn + mũi tên chỉ lên chén đang ở phía trước: tên trong dock là tên của chén đó */}
+        <span aria-hidden className="absolute -top-[18px] left-1/2 grid size-9 -translate-x-1/2 place-items-center rounded-full bg-yellow text-brown ring-[3px] ring-brown">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="dock-up">
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
+        </span>
         <div className="min-w-0 flex-1" aria-live="polite">
           <p
-            className="dock-name whitespace-nowrap font-sans font-bold leading-tight"
+            className="dock-name whitespace-nowrap font-display font-extrabold leading-tight max-sm:text-center"
             style={{ "--len": activeBowl?.name.length ?? 10 } as React.CSSProperties}
           >
             {activeBowl?.name}
           </p>
         </div>
-        <button type="button" onClick={addActive} className="btn btn-red shrink-0 !px-4 md:!px-5" aria-label={`Thêm ${activeBowl?.name} vào giỏ hàng`}>
-          <IconPlus size={18} />
-          Thêm vào giỏ
-        </button>
         <div className="hidden items-center gap-1 sm:flex">
           <button
             type="button"

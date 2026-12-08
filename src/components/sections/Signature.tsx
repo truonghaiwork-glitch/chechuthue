@@ -45,7 +45,7 @@ export default function Signature({ items, content }: { items: Product[]; conten
   }, []);
 
   return (
-    <section id="signature" ref={root} aria-labelledby="sig-title" className="on-dark relative overflow-hidden bg-moss-deep py-20 text-cream md:py-28">
+    <section id="signature" ref={root} aria-labelledby="sig-title" className="on-dark relative overflow-hidden bg-brown py-20 text-cream md:py-28">
       <div aria-hidden className="pattern-layer white opacity-[0.06]">
         <i />
       </div>
@@ -73,7 +73,7 @@ export default function Signature({ items, content }: { items: Product[]; conten
                   {p.image ? (
                     <Image src={p.image} alt={`Chén ${p.name}`} fill sizes="96px" className="object-contain drop-shadow-[0_10px_12px_rgb(0_0_0/0.35)]" />
                   ) : (
-                    <div className="grid size-full place-items-center rounded-full bg-moss text-moss-ink">
+                    <div className="grid size-full place-items-center rounded-full bg-yellow text-brown">
                       <IconBowl size={32} />
                     </div>
                   )}

@@ -45,9 +45,9 @@ export default function ChatBubble() {
       }`}
     >
       {hint && !dismissed && (
-        <div className="relative mb-2 flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-navy shadow-[0_12px_28px_-12px_rgb(27_48_70/0.55)] ring-1 ring-navy/10">
+        <div className="relative mb-2 flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-brown shadow-[0_12px_28px_-12px_rgb(43_20_11/0.55)] ring-1 ring-brown/10">
           <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
-          <button type="button" aria-label="Ẩn lời nhắn" onClick={() => setDismissed(true)} className="grid size-8 place-items-center rounded-full text-mist-ink hover:bg-paper hover:text-navy">
+          <button type="button" aria-label="Ẩn lời nhắn" onClick={() => setDismissed(true)} className="grid size-8 place-items-center rounded-full text-brown-soft hover:bg-paper hover:text-brown">
             <IconClose size={14} />
           </button>
         </div>
@@ -57,7 +57,7 @@ export default function ChatBubble() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Nhắn tin với Chè Chút qua Zalo"
-        className="grid size-14 shrink-0 place-items-center rounded-full bg-navy text-cream shadow-[0_14px_30px_-12px_rgb(27_48_70/0.75)] ring-2 ring-cream/90 transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-blue-deep active:scale-95"
+        className="grid size-14 shrink-0 place-items-center rounded-full bg-brown text-cream shadow-[0_14px_30px_-12px_rgb(43_20_11/0.75)] ring-2 ring-cream/90 transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-blue-deep active:scale-95"
       >
         <IconChat size={26} />
       </a>

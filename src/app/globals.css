@@ -1,24 +1,20 @@
 @import "tailwindcss";
 
-/* ───────── Design tokens Chè Chút (trích từ file SVG nhận diện) ───────── */
+/* ───────── Design tokens Chè Chút — bảng màu "Pop vỉa hè Huế" (12/2026) ─────────
+   Tỷ lệ: Kem 45% · Đỏ Đậu 22% · Nâu 13% · Men Lam 10% · Vàng 7% · Lá Dứa 3%.
+   Đỏ Đậu #CC532B chỉ cho chữ ≥ 24px (hoặc ≥ 19px đậm); chữ nhỏ dùng Đỏ Đậu Sẫm. */
 :root {
-  --chut-red: #cb4b33;
-  --chut-red-2: #cc532b;
-  --chut-red-deep: #a8391f; /* đỏ đậm cho chữ nhỏ trên nền kem (AA) */
-  --chut-blue: #126899;
-  --chut-blue-deep: #0e5777;
-  --chut-navy: #274460;
-  --chut-navy-ink: #1b3046;
-  --chut-cream: #fffef3;
-  --chut-cream-2: #fdfcf0;
-  --chut-paper: #f6f1dc; /* kem đậm hơn một chút cho mặt phân lớp */
-  --chut-yellow: #fcd470;
-  --chut-pink: #f2d2cc;
-  --chut-mist: #93a1af;
-  --chut-mist-ink: #5d6b79; /* chữ phụ đạt AA trên nền kem */
-  --chut-moss: #a39b55; /* lấy mẫu từ Poster chính */
-  --chut-moss-deep: #5b5726;
-  --chut-moss-ink: #3f3c18;
+  --chut-red: #cc532b;       /* Đỏ Đậu — lấy từ logo */
+  --chut-red-deep: #a8401f;  /* Đỏ Đậu Sẫm — chữ nhỏ, nút, hover (5.6:1 trên Kem) */
+  --chut-blue: #1f4e9e;      /* Xanh Men Lam — giá, link, nhãn Lạnh, Tích điểm */
+  --chut-blue-deep: #163a78;
+  --chut-brown: #2b140b;     /* Nâu Đường Thốt Nốt — chữ chính, viền, phần tối */
+  --chut-brown-deep: #1c0c06;
+  --chut-brown-soft: #6b4a3a; /* chữ phụ */
+  --chut-cream: #fff4dc;     /* Kem Nước Cốt Dừa — nền chính */
+  --chut-paper: #f6e3be;     /* Giấy Bánh Tráng — mặt phân lớp */
+  --chut-yellow: #ffc93c;    /* Vàng Hạt Kê — badge, sticker, số giỏ */
+  --chut-green: #2e7040;     /* Xanh Lá Dứa — nhãn Chút Mát, thành công; không làm nền lớn */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -30,22 +26,19 @@
   --color-red-deep: var(--chut-red-deep);
   --color-blue: var(--chut-blue);
   --color-blue-deep: var(--chut-blue-deep);
-  --color-navy: var(--chut-navy);
-  --color-ink: var(--chut-navy-ink);
+  --color-brown: var(--chut-brown);
+  --color-brown-deep: var(--chut-brown-deep);
+  --color-brown-soft: var(--chut-brown-soft);
   --color-cream: var(--chut-cream);
   --color-paper: var(--chut-paper);
   --color-yellow: var(--chut-yellow);
-  --color-pink: var(--chut-pink);
-  --color-mist: var(--chut-mist);
-  --color-mist-ink: var(--chut-mist-ink);
-  --color-moss: var(--chut-moss);
-  --color-moss-deep: var(--chut-moss-deep);
-  --color-moss-ink: var(--chut-moss-ink);
+  --color-green: var(--chut-green);
 
-  --font-display: var(--font-shantell), "Shantell Sans", var(--font-gilroy), system-ui, sans-serif;
-  --font-sans: var(--font-gilroy), "SVN-Gilroy", var(--font-alegreya), system-ui, sans-serif;
-  --font-bebas: var(--font-bebas-local), "UTM Bebas", var(--font-gilroy), sans-serif;
-  --font-label: var(--font-alegreya), "Alegreya Sans", var(--font-gilroy), system-ui, sans-serif;
+  --font-display: var(--font-baloo), "Baloo 2", var(--font-linotte), system-ui, sans-serif;
+  --font-sans: var(--font-linotte), "r0c0i Linotte", system-ui, sans-serif;
+  --font-label: var(--font-baloo), "Baloo 2", var(--font-linotte), system-ui, sans-serif;
+  --font-script: var(--font-bostly), "iCiel BC Bostly Script", cursive;
+  --font-bebas: var(--font-baloo), "Baloo 2", sans-serif;
 
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -53,7 +46,7 @@
 
 html {
   background: var(--chut-cream);
-  color: var(--chut-navy);
+  color: var(--chut-brown);
   -webkit-tap-highlight-color: transparent;
   scroll-padding-top: var(--header-h);
 }
@@ -79,7 +72,7 @@ body {
 
 ::selection {
   background: var(--chut-yellow);
-  color: var(--chut-navy-ink);
+  color: var(--chut-brown-deep);
 }
 :focus-visible {
   outline: 3px solid var(--chut-blue);
@@ -139,8 +132,8 @@ summary,
   min-height: 48px;
   padding: 0 1.4rem;
   border-radius: 999px;
-  font-weight: 700;
-  letter-spacing: 0.005em;
+  font-weight: 800; /* Linotte Heavy: số giá đọc rõ trên nền đỏ */
+  letter-spacing: 0.02em;
   transition:
     transform 0.35s var(--ease-spring),
     background-color 0.2s ease,
@@ -152,30 +145,38 @@ summary,
 .btn:active {
   transform: scale(0.96);
 }
+/* Nút chính kiểu sticker vỉa hè: Đỏ Đậu Sẫm + viền Nâu + bóng cứng Nâu */
 .btn-red {
-  background: var(--chut-red);
+  background: var(--chut-red-deep);
   color: var(--chut-cream);
-  box-shadow: 0 6px 18px -8px rgb(168 57 31 / 0.65);
+  border: 2px solid var(--chut-brown);
+  box-shadow: 0 4px 0 var(--chut-brown);
+}
+.btn-red:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 1px 0 var(--chut-brown);
 }
 @media (hover: hover) {
   .btn-red:hover {
-    background: var(--chut-red-deep);
     transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--chut-brown);
   }
   .btn-ghost:hover {
-    background: rgb(39 68 96 / 0.07);
+    background: rgb(43 20 11 / 0.07);
   }
   .btn-cream:hover {
-    background: var(--chut-yellow);
+    background: var(--chut-cream);
   }
 }
 .btn-ghost {
-  color: var(--chut-navy);
+  color: var(--chut-brown);
   box-shadow: inset 0 0 0 2px currentColor;
 }
 .btn-cream {
-  background: var(--chut-cream);
-  color: var(--chut-navy-ink);
+  background: var(--chut-yellow);
+  color: var(--chut-brown);
+  border: 2px solid var(--chut-brown);
+  box-shadow: 0 4px 0 var(--chut-brown);
 }
 .btn:disabled {
   opacity: 0.5;
@@ -288,17 +289,17 @@ summary,
   }
 }
 
-/* Tiêu đề phần: SVN-Gilroy Bold viết hoa */
+/* Tiêu đề phần: Baloo 2 ExtraBold, không chân (tên class giữ nguyên để khỏi đổi hàng loạt) */
 .title-gilroy {
-  font-family: var(--font-gilroy), "SVN-Gilroy", system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
 
 /* Bóng đổ cho mọi ảnh Bé Chút */
 .mascot-shadow {
-  filter: drop-shadow(0 18px 22px rgb(27 48 70 / 0.28)) drop-shadow(0 4px 6px rgb(27 48 70 / 0.18));
+  filter: drop-shadow(0 18px 22px rgb(43 20 11 / 0.28)) drop-shadow(0 4px 6px rgb(43 20 11 / 0.18));
 }
 .on-dark .mascot-shadow {
   filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.42)) drop-shadow(0 4px 8px rgb(0 0 0 / 0.25));
@@ -342,10 +343,10 @@ summary,
   }
 }
 
-/* Tiêu đề Hero: UTM Bebas, nhạt dần về phía dưới */
+/* Tiêu đề Hero: Baloo 2 ExtraBold, nhạt dần về phía dưới */
 .hero-wordmark {
   font-family: var(--font-bebas);
-  font-weight: 400;
+  font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 0.82;
   color: var(--chut-red);
@@ -375,9 +376,9 @@ summary,
 
 /* Tên chén ở dock Hero: luôn 1 dòng, cỡ chữ co theo độ dài tên */
 .dock-name {
-  --dock-w: min(100vw - 2rem, 560px);
+  --dock-w: min(100vw - 2rem, 460px);
   --dock-extra: 0px;
-  font-size: clamp(0.82rem, calc((var(--dock-w) - 230px - var(--dock-extra)) / (var(--len) * 0.6)), 1.35rem);
+  font-size: clamp(1rem, calc((var(--dock-w) - 64px - var(--dock-extra)) / (var(--len) * 0.58)), 1.6rem);
 }
 @media (min-width: 640px) {
   .dock-name {
@@ -570,4 +571,28 @@ summary,
 }
 @media (prefers-reduced-motion: reduce) {
   .video-play::after { animation: none; opacity: 0; }
+}
+
+/* Banner: mũi tên "cuộn xuống" nhún nhẹ */
+@keyframes banner-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+.banner-nudge {
+  animation: banner-nudge 1.4s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner-nudge { animation: none; }
+}
+
+/* Dock Hero: mũi tên chỉ lên chén phía trước, nhún nhẹ */
+@keyframes dock-up {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-3px); }
+}
+.dock-up {
+  animation: dock-up 1.3s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-up { animation: none; }
 }

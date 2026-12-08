@@ -4,7 +4,7 @@ import { cart } from "@/components/cart/store";
 
 export default function HeroCtas() {
   return (
-    <div className="hero-rise mt-5 flex flex-wrap gap-3" style={{ animationDelay: "620ms" }}>
+    <div className="hero-rise flex flex-wrap justify-center gap-3 lg:mt-5 lg:justify-start" style={{ animationDelay: "620ms" }}>
       <a
         href="#menu"
         className="btn btn-red"

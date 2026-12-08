@@ -1,6 +1,7 @@
 import { getContent, getMenu } from "@/lib/queries";
 import Header from "@/components/ui/Header";
 import SmoothScroll from "@/components/providers/SmoothScroll";
+import Banner from "@/components/sections/Banner";
 import Hero from "@/components/sections/Hero";
 import ChutVui from "@/components/sections/ChutVui";
 import Signature from "@/components/sections/Signature";
@@ -38,15 +39,23 @@ export default async function Home() {
       <SmoothScroll />
       <Header />
       <main>
+        {/* Thứ tự theo mục tiêu "xem menu → đặt món": món trước, câu chuyện sau.
+            Màu nền xen kẽ để không có hai khối đậm nằm sát nhau. */}
+        {/* 0. Banner */}
+        <Banner />
+        {/* 1. Món */}
         <Hero bowls={withPhoto} content={content.hero} />
-        <ChutVui />
-        <Signature items={signature} content={content.signature} />
-        <Story content={content.story} />
-        <TvcSection />
         <Menu lines={menu.lines} products={menu.products} content={content.menu} />
         <MetChut met={menu.met} content={content.met} />
-        <NgoiChut content={content.ngoiChut} />
+        <Signature items={signature} content={content.signature} />
         <KhachNoiChut />
+        {/* 2. Thương hiệu */}
+        <Story content={content.story} />
+        <TvcSection />
+        {/* 3. Trải nghiệm tại quán */}
+        <ChutVui />
+        <NgoiChut content={content.ngoiChut} />
+        {/* 4. Giữ chân + chốt đơn */}
         <Loyalty content={content.loyalty} />
         <OrderCta content={content.cta} />
       </main>

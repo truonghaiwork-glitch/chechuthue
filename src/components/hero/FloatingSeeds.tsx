@@ -1,5 +1,5 @@
 "use client";
-// Lớp 3D phía sau Hero: các viên tròn đỏ brand (#CB4B33) và trắng lơ lửng, to nhỏ khác nhau,
+// Lớp 3D phía sau Hero: các viên tròn Đỏ Đậu (#CC532B) và trắng lơ lửng, to nhỏ khác nhau,
 // có depth of field — viên càng xa mặt phẳng nét (gần camera hoặc ở rất xa) thì viền càng nhoè, kiểu bokeh.
 // Mỗi viên là một đĩa luôn quay mặt về camera, shader tự vẽ khối cầu (đổ sáng giả) + độ nhoè theo độ sâu,
 // nên không cần thư viện hậu kỳ nặng. Dừng render khi Hero ra khỏi viewport / tab ẩn; DPR ≤ 2.
@@ -8,10 +8,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 // Bảng màu dịu để hạt lùi về hậu cảnh, nhường spotlight cho Bé Chút và vòng chén:
-// chủ yếu hồng sen + kem (tông nền brand), điểm xuyết rất ít đỏ brand
-const PINK = new THREE.Color("#F2D2CC");
-const CREAM = new THREE.Color("#FDF6E6");
-const RED = new THREE.Color("#CB4B33");
+// chủ yếu Giấy Bánh Tráng + Kem (tông nền brand), điểm xuyết rất ít đỏ brand
+const PINK = new THREE.Color("#F6E3BE");
+const CREAM = new THREE.Color("#FFF4DC");
+const RED = new THREE.Color("#CC532B");
 const CAMERA_Z = 8;
 const FOV = 45;
 const FOCUS_Z = -1.2; // mặt phẳng nét

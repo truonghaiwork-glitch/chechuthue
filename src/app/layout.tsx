@@ -1,38 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Baloo_2 } from "next/font/google";
 import { SITE } from "@/data/content";
 import "./globals.css";
 
-const shantell = localFont({
+// Bộ font "Pop vỉa hè Huế" (12/2026) — subset Latin + tiếng Việt, tự host.
+const linotte = localFont({
   src: [
-    { path: "../fonts/shantell-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/shantell-800.woff2", weight: "800", style: "normal" },
+    { path: "../fonts/linotte-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/linotte-600.woff2", weight: "500 600", style: "normal" },
+    { path: "../fonts/linotte-700.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/linotte-900.woff2", weight: "800 900", style: "normal" },
   ],
-  variable: "--font-shantell",
+  variable: "--font-linotte",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
-const gilroy = localFont({
-  src: [
-    { path: "../fonts/gilroy-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/gilroy-500.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/gilroy-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-gilroy",
+const baloo = Baloo_2({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-baloo",
   display: "swap",
-  fallback: ["system-ui", "sans-serif"],
 });
-const bebas = localFont({
-  src: [{ path: "../fonts/bebas-400.woff2", weight: "400", style: "normal" }],
-  variable: "--font-bebas-local",
+const bostly = localFont({
+  src: [{ path: "../fonts/bostly.woff2", weight: "100 900", style: "normal" }],
+  variable: "--font-bostly",
   display: "swap",
-  fallback: ["Impact", "sans-serif"],
-});
-const alegreya = localFont({
-  src: [{ path: "../fonts/alegreya-400.woff2", weight: "400", style: "normal" }],
-  variable: "--font-alegreya",
-  display: "swap",
-  fallback: ["system-ui", "sans-serif"],
+  fallback: ["cursive"],
 });
 
 export const metadata: Metadata = {
@@ -51,13 +45,13 @@ export const metadata: Metadata = {
     siteName: "Chè Chút",
     title: "Chè Chút - Ẩm thực Chè Huế",
     description: "Làm một Chút, mát lòng nhau! Chè Huế chính gốc, đặt online, Mẹt Chút 14 món chỉ 189.000đ.",
-    images: [{ url: "/og-che-chut.jpg", width: 1200, height: 630, alt: "Chè Chút - Ẩm thực Chè Huế" }],
+    images: [{ url: "/og-che-chut.jpg?v=2", width: 1200, height: 630, alt: "Bé Chút cầm hai chén chè Hạt Sen và Khoai Tía — Chè Chút, chè Huế ở An Cựu" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og-che-chut.jpg"] },
+  twitter: { card: "summary_large_image", images: ["/og-che-chut.jpg?v=2"] },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFEF3",
+  themeColor: "#FFF4DC",
   width: "device-width",
   initialScale: 1,
 };
@@ -85,7 +79,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`${shantell.variable} ${gilroy.variable} ${alegreya.variable} ${bebas.variable}`}>
+    <html lang="vi" suppressHydrationWarning className={`${linotte.variable} ${baloo.variable} ${bostly.variable}`}>
       <head>
         {/* Màn hình chờ chỉ hiện 1 lần mỗi phiên: ẩn ngay trước khi vẽ nếu đã xem; nếu chưa, tạm dừng animation vào cảnh của Hero */}
         <script
@@ -99,7 +93,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </noscript>
       </head>
       <body>
-        <a href="#menu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-navy focus:px-5 focus:py-3 focus:text-cream">
+        <a href="#menu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-brown focus:px-5 focus:py-3 focus:text-cream">
           Bỏ qua, tới Menu
         </a>
         {children}

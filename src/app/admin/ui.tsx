@@ -39,5 +39,5 @@ export function ActionForm({
 }
 
 export const field =
-  "mt-1 block min-h-11 w-full rounded-[12px] border-2 border-navy/15 bg-cream px-3 text-[15px] text-navy focus:border-blue";
-export const label = "block font-label text-[15px] font-semibold text-navy";
+  "mt-1 block min-h-11 w-full rounded-[12px] border-2 border-brown/15 bg-cream px-3 text-[15px] text-brown focus:border-blue";
+export const label = "block font-label text-[15px] font-semibold text-brown";

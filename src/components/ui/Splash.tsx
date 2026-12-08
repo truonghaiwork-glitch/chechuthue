@@ -1,6 +1,6 @@
 "use client";
-// Màn hình chờ trước khi vào web: nền đỏ brand, logo Chè Chút bật lên + lắc nhẹ, "Đợi Chút nhé" với 3 chấm nhảy
-// và thanh tiến trình. Khi trang tải xong → một vòng tròn mở rộng từ giữa màn hình (lỗ khoét trên lớp đỏ) để lộ web chính.
+// Màn hình chờ trước khi vào web: nền Kem + hoạ tiết sóng, logo dương bản bật lên + lắc nhẹ, "Chờ Chút nhé" (chơi chữ tên quán)
+// với 3 chấm nhảy và thanh tải kiểu sticker. Khi trang tải xong → một vòng tròn mở rộng từ giữa màn hình (lỗ khoét trên lớp Kem) để lộ web chính.
 // Chỉ hiện lần đầu trong mỗi phiên trình duyệt (sessionStorage); không JS hoặc giảm chuyển động → bỏ qua/mờ nhanh.
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -79,17 +79,18 @@ export default function Splash() {
 
   return (
     <div
-      className={`splash fixed inset-0 z-[300] grid place-items-center bg-red text-cream ${phase === "opening" ? "is-opening" : ""}`}
+      className={`splash fixed inset-0 z-[300] grid place-items-center bg-cream text-brown ${phase === "opening" ? "is-opening" : ""}`}
       role="status"
       aria-live="polite"
       aria-label="Đang tải Chè Chút"
     >
-      <div className="splash-content flex flex-col items-center">
+      <div className="pattern-wave pointer-events-none absolute inset-0 opacity-[0.045]" aria-hidden />
+      <div className="splash-content relative flex flex-col items-center px-6 text-center">
         <div className="splash-logo relative">
-          <Image src="/brand/logo-chinh-am.svg" alt="Chè Chút" width={220} height={195} priority className="h-[clamp(120px,22vw,190px)] w-auto" />
+          <Image src="/brand/logo-chinh-duong.svg" alt="Chè Chút" width={220} height={195} priority className="h-[clamp(130px,24vw,200px)] w-auto" />
         </div>
-        <p className="mt-7 flex items-baseline gap-1 font-display text-[clamp(1.2rem,2.6vw,1.6rem)] font-bold">
-          Đợi Chút nhé
+        <p className="mt-6 flex items-baseline gap-0.5 font-display text-[clamp(1.5rem,3.2vw,2rem)] font-extrabold text-red">
+          Chờ Chút nhé
           <span className="splash-dot" aria-hidden>
             .
           </span>
@@ -100,8 +101,8 @@ export default function Splash() {
             .
           </span>
         </p>
-        <div className="mt-5 h-1.5 w-[min(220px,60vw)] overflow-hidden rounded-full bg-cream/25" aria-hidden>
-          <div className="splash-bar h-full w-full origin-left rounded-full bg-cream" />
+        <div className="mt-6 h-3.5 w-[min(240px,64vw)] overflow-hidden rounded-full border-2 border-brown bg-paper shadow-[0_3px_0_var(--chut-brown)]" aria-hidden>
+          <div className="splash-bar h-full w-full origin-left rounded-full bg-red" />
         </div>
       </div>
     </div>

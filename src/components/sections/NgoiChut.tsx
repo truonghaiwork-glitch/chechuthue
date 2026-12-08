@@ -39,35 +39,35 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
   }, []);
 
   return (
-    <section id="ngoi-chut" ref={root} aria-labelledby="ngoi-title" className="on-dark relative overflow-hidden bg-red py-20 text-cream md:py-0">
+    <section id="ngoi-chut" ref={root} aria-labelledby="ngoi-title" className="relative overflow-hidden bg-paper py-20 text-brown md:py-0">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:px-8">
         <div className="md:py-28">
-          <h2 id="ngoi-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)]">
+          <h2 id="ngoi-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)] text-red">
             {content.title}
           </h2>
           {/* Khung viền (chỉ stroke) giống phần Chuyện nhà Chút */}
-          <div className="mt-6 max-w-[560px] rounded-[24px] border-2 border-cream/70 p-5 md:p-8">
-          <p className="text-[17px] leading-relaxed text-cream/90 md:text-lg">{content.body}</p>
+          <div className="mt-6 max-w-[560px] rounded-[24px] border-2 border-brown p-5 bg-cream shadow-[6px_6px_0_var(--chut-brown)] md:p-8">
+          <p className="text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
           <ul className="mt-6 space-y-3 text-[17px]">
             <li className="flex gap-3">
-              <span className="mt-2 size-2 shrink-0 rounded-full bg-yellow" aria-hidden />
+              <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
               Mở cửa 8:00 – 22:00 mỗi ngày
             </li>
             <li className="flex gap-3">
-              <span className="mt-2 size-2 shrink-0 rounded-full bg-yellow" aria-hidden />
+              <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
               Gọi một mẹt, cả hội ngồi Chút cũng vừa
             </li>
             <li className="flex gap-3">
-              <span className="mt-2 size-2 shrink-0 rounded-full bg-yellow" aria-hidden />
+              <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
               Chọn “Ngồi Chút” khi đặt món để mình chuẩn bị bàn trước
             </li>
           </ul>
           </div>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href={SITE.zalo} target="_blank" rel="noopener noreferrer" className="btn btn-cream !min-h-14 !px-7 !text-lg">
+            <a href={SITE.zalo} target="_blank" rel="noopener noreferrer" className="btn btn-red !min-h-14 !px-7 !text-lg">
               Đặt bàn qua Zalo
             </a>
-            <a href={"tel:" + SITE.hotlineRaw} className="btn btn-ghost !text-cream">
+            <a href={"tel:" + SITE.hotlineRaw} className="btn btn-ghost">
               <IconPhone size={18} /> {SITE.hotline}
             </a>
           </div>

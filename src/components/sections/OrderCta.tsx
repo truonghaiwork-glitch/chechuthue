@@ -31,7 +31,7 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
   }, []);
 
   return (
-    <section id="dat-che" ref={root} aria-labelledby="cta-title" className="on-dark relative overflow-hidden bg-navy text-cream">
+    <section id="dat-che" ref={root} aria-labelledby="cta-title" className="on-dark relative overflow-hidden bg-red-deep text-cream">
       <div aria-hidden className="pattern-layer white fade-top-only !top-auto h-2/3 opacity-[0.07]">
         <i />
       </div>
@@ -42,19 +42,19 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
           </h2>
           <p className="text-justify-body mt-4 max-w-[42ch] text-[17px] leading-relaxed text-cream/85 md:text-lg">{content.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-red !min-h-14 !px-7 !text-lg" onClick={() => cart.open()}>
-              <IconBag /> Đặt Chè ngay
+            <button type="button" className="btn btn-cream !min-h-14 !px-7 !text-lg" onClick={() => cart.open()}>
+              <IconBag /> Đặt chè ngay
             </button>
             <a href={`tel:${SITE.hotlineRaw}`} className="btn btn-ghost !text-cream">
               <IconPhone size={18} /> {SITE.hotline}
             </a>
             {SITE.grab && (
-              <a href={SITE.grab} target="_blank" rel="noopener noreferrer" className="btn btn-cream">
+              <a href={SITE.grab} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !text-cream">
                 Grab
               </a>
             )}
             {SITE.shopeefood && (
-              <a href={SITE.shopeefood} target="_blank" rel="noopener noreferrer" className="btn btn-cream">
+              <a href={SITE.shopeefood} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !text-cream">
                 ShopeeFood
               </a>
             )}

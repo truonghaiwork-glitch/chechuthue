@@ -218,7 +218,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
   return (
     <div
       ref={wrap}
-      className={`group relative isolate aspect-video overflow-hidden rounded-[18px] bg-ink shadow-[0_30px_60px_-30px_rgb(39_68_96/0.6)] ring-1 ring-navy/10 md:rounded-[22px] ${className}`}
+      className={`group relative isolate aspect-video overflow-hidden rounded-[18px] bg-brown-deep shadow-[0_30px_60px_-30px_rgb(43_20_11/0.6)] ring-1 ring-brown/10 md:rounded-[22px] ${className}`}
     >
       {mounted && src && (
         <iframe
@@ -270,7 +270,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
         aria-pressed={!muted}
         aria-label={muted ? `Bật tiếng video ${clip.title}` : `Tắt tiếng video ${clip.title}`}
         title={muted ? "Bật tiếng" : "Tắt tiếng"}
-        className="absolute left-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-ink/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-ink/85 active:scale-95 md:left-4 md:top-4 md:size-12"
+        className="absolute left-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-brown-deep/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-brown-deep/85 active:scale-95 md:left-4 md:top-4 md:size-12"
       >
         {muted ? <IconSoundOff /> : <IconSoundOn />}
       </button>
@@ -281,13 +281,13 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
         rel="noopener noreferrer"
         aria-label={`Xem ${clip.title} trên YouTube (mở tab mới)`}
         title="Xem trên YouTube"
-        className="absolute right-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-ink/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-ink/85 active:scale-95 md:right-4 md:top-4 md:size-12"
+        className="absolute right-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-brown-deep/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-brown-deep/85 active:scale-95 md:right-4 md:top-4 md:size-12"
       >
         <IconExternal />
       </a>
 
       {muted && !playing && (
-        <span aria-hidden className="tabular pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-[14px] font-semibold text-cream">
+        <span aria-hidden className="tabular pointer-events-none absolute bottom-3 right-3 rounded-full bg-brown-deep/70 px-3 py-1 text-[14px] font-semibold text-cream">
           {clip.duration}
         </span>
       )}

@@ -18,7 +18,7 @@ export default function SoundToggle() {
       aria-pressed={on}
       aria-label={on ? "Tắt âm thanh" : "Bật âm thanh"}
       title={on ? "Tắt âm thanh" : "Bật âm thanh"}
-      className="grid size-11 place-items-center rounded-full text-navy transition-colors hover:bg-pink/60 hover:text-red-deep"
+      className="grid size-11 place-items-center rounded-full text-brown transition-colors hover:bg-red/10 hover:text-red-deep"
     >
       {on ? <IconSound size={22} /> : <IconMute size={22} />}
     </button>

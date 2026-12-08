@@ -93,7 +93,7 @@ export default function MascotBuddy() {
         {text && (
           <p
             key={text}
-            className="mb-[72px] w-max max-w-[calc(100vw-180px)] md:max-w-[min(300px,calc(100vw-120px))] text-left animate-[hero-rise_0.4s_var(--ease-out)_both] rounded-[18px] rounded-bl-[4px] bg-navy px-4 py-2.5 font-display text-[15px] font-semibold leading-snug text-cream shadow-[0_12px_24px_-12px_rgb(27_48_70/0.7)] md:mb-[96px]"
+            className="mb-[72px] w-max max-w-[calc(100vw-180px)] md:max-w-[min(300px,calc(100vw-120px))] text-left animate-[hero-rise_0.4s_var(--ease-out)_both] rounded-[18px] rounded-bl-[4px] bg-brown px-4 py-2.5 font-display text-[15px] font-semibold leading-snug text-cream shadow-[0_12px_24px_-12px_rgb(43_20_11/0.7)] md:mb-[96px]"
           >
             {reaction?.kind === "added" ? (
               <>

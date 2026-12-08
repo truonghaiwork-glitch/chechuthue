@@ -25,8 +25,8 @@ export default async function ContentAdmin() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-3xl font-extrabold text-navy">Nội dung các phần</h1>
-        <p className="mt-1 text-mist-ink">Sửa chữ trên trang. Bấm Lưu ở từng phần; trang chủ cập nhật trong vòng 1 phút.</p>
+        <h1 className="font-display text-3xl font-extrabold text-brown">Nội dung các phần</h1>
+        <p className="mt-1 text-brown-soft">Sửa chữ trên trang. Bấm Lưu ở từng phần; trang chủ cập nhật trong vòng 1 phút.</p>
       </div>
 
       {Object.entries(content).map(([key, value]) => (

@@ -20,14 +20,19 @@ export default function Hero({ bowls, content }: { bowls: Product[]; content: Si
 
       {/* Lời giới thiệu + CTA (desktop: bên trái) */}
       <div className="absolute left-8 top-[calc(var(--header-h)+19vh)] z-[60] hidden max-w-[360px] xl:left-[max(2rem,calc((100vw-1320px)/2+2rem))] lg:block">
-        <p className="hero-rise max-w-[280px] text-[17px] leading-relaxed text-navy" style={{ animationDelay: "520ms" }}>
+        <p className="hero-rise max-w-[280px] text-[17px] leading-relaxed text-brown" style={{ animationDelay: "520ms" }}>
           {content.intro}
         </p>
         <HeroCtas />
       </div>
 
+      {/* Mobile/tablet: CTA xem menu ngay dưới header — mục tiêu chính của web là xem menu */}
+      <div className="absolute inset-x-0 top-[calc(var(--header-h)+0.75rem)] z-[60] flex justify-center px-4 lg:hidden">
+        <HeroCtas />
+      </div>
+
       <div className="absolute right-8 top-[calc(var(--header-h)+21vh)] z-[60] hidden max-w-[300px] text-right xl:right-[max(2rem,calc((100vw-1320px)/2+2rem))] lg:block">
-        <p className="hero-rise ml-auto max-w-[230px] font-label text-[16px] leading-snug text-mist-ink" style={{ animationDelay: "620ms" }}>
+        <p className="hero-rise ml-auto max-w-[230px] font-label text-[16px] leading-snug text-brown-soft" style={{ animationDelay: "620ms" }}>
           Rê chuột vào chén để xem cận cảnh,
           <br />
           kéo vòng để đổi món
@@ -43,13 +48,12 @@ export default function Hero({ bowls, content }: { bowls: Product[]; content: Si
         <BowlRing
           bowls={bowls}
           mascot={
-            <div className="hero-mascot absolute bottom-0 left-1/2 h-[82%] w-[min(100vw,600px)] -translate-x-1/2 md:h-[80%]">
+            <div className="hero-mascot absolute bottom-0 left-1/2 h-[74%] w-[min(100vw,600px)] -translate-x-1/2 md:h-[76%] lg:h-[80%]">
               <div className="hero-wiggle absolute inset-0">
               <Image
                 src="/images/hero/be-chut-1280.webp"
                 alt="Bé Chút đội nón lá, quàng khăn đỏ, dang tay chào bạn"
                 fill
-                priority
                 sizes="(max-width: 767px) 86vw, 560px"
                 className="mascot-shadow object-contain object-bottom"
               />

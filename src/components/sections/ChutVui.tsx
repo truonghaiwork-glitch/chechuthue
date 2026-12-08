@@ -21,16 +21,16 @@ export default function ChutVui() {
   }, []);
 
   return (
-    <section id="chut-vui" aria-labelledby="vui-title" className="relative overflow-hidden bg-pink/40 py-20 md:py-28">
-      <div aria-hidden className="pattern-layer red opacity-[0.04]">
+    <section id="chut-vui" aria-labelledby="vui-title" className="on-dark relative overflow-hidden bg-red-deep py-20 text-cream md:py-28">
+      <div aria-hidden className="pattern-layer white opacity-[0.06]">
         <i />
       </div>
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 id="vui-title" className="title-gilroy text-[clamp(2.4rem,5.6vw,4.6rem)] text-red">
+          <h2 id="vui-title" className="title-gilroy text-[clamp(2.4rem,5.6vw,4.6rem)] text-yellow">
             MỘT CHÚT VUI
           </h2>
-          <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-navy md:text-lg">
+          <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-cream/90 md:text-lg">
             Ghé quán, gọi một mẹt, bấm vài tấm hình — ở nhà Chút, ăn chè là phải vui{" "}một{" "}Chút.
           </p>
         </div>
@@ -39,7 +39,7 @@ export default function ChutVui() {
           {CLIPS.map((c, i) => (
             <figure
               key={c.src}
-              className={`group w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(39_68_96/0.6)] transition-transform duration-500 ease-[var(--ease-spring)] hover:rotate-0 hover:-translate-y-2 sm:p-3 sm:pb-4 ${i === 1 ? "mt-10" : ""}`}
+              className={`group w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(43_20_11/0.6)] transition-transform duration-500 ease-[var(--ease-spring)] hover:rotate-0 hover:-translate-y-2 sm:p-3 sm:pb-4 ${i === 1 ? "mt-10" : ""}`}
             >
               <div className="relative aspect-[354/720] overflow-hidden rounded-[12px] bg-paper">
                 {reduced ? (
@@ -58,7 +58,7 @@ export default function ChutVui() {
                   />
                 )}
               </div>
-              <figcaption className="mt-2.5 text-center font-display text-[clamp(0.95rem,1.6vw,1.15rem)] font-bold text-navy">{c.caption}</figcaption>
+              <figcaption className="mt-2.5 text-center font-display text-[clamp(0.95rem,1.6vw,1.15rem)] font-bold text-brown">{c.caption}</figcaption>
             </figure>
           ))}
         </div>

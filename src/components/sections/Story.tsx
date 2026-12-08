@@ -91,10 +91,10 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
   }, [animated]);
 
   return (
-    <section id="cau-chuyen" ref={root} aria-labelledby="story-title" className="on-dark relative isolate overflow-hidden bg-ink text-cream lg:h-[100svh]">
-      {/* ảnh gốc chỉ rộng 735px: làm mờ mạnh có chủ đích + phủ màu navy để không lộ vỡ hạt khi phóng full màn hình */}
+    <section id="cau-chuyen" ref={root} aria-labelledby="story-title" className="on-dark relative isolate overflow-hidden bg-brown-deep text-cream lg:h-[100svh]">
+      {/* ảnh gốc chỉ rộng 735px: làm mờ mạnh có chủ đích + phủ màu Nâu ấm để không lộ vỡ hạt khi phóng full màn hình */}
       <Image src="/images/story/song-huong.webp" alt="" fill sizes="735px" quality={90} className="-z-20 scale-110 object-cover opacity-55 blur-[10px] saturate-[0.9]" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(27_48_70/0.96)_0%,rgb(27_48_70/0.82)_45%,rgb(27_48_70/0.35)_100%)]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(28_12_6/0.96)_0%,rgb(43_20_11/0.85)_50%,rgb(168_64_31/0.35)_100%)]" />
 
       <div className={`mx-auto grid h-full max-w-[1320px] items-center gap-8 px-4 md:px-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] ${animated ? "min-h-[100svh] py-[calc(var(--header-h)+1rem)] max-md:flex max-md:h-[100svh] max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:pb-3" : "py-20 md:py-28"}`}>
         <div>

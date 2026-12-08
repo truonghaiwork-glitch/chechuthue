@@ -8,8 +8,8 @@ import SoundToggle from "./SoundToggle";
 
 export const NAV = [
   { id: "top", label: "Bé Chút" },
-  { id: "cau-chuyen", label: "Câu chuyện" },
   { id: "menu", label: "Menu" },
+  { id: "cau-chuyen", label: "Câu chuyện" },
   { id: "ngoi-chut", label: "Không gian" },
   { id: "lien-he", label: "Liên hệ" },
 ];
@@ -52,11 +52,11 @@ export default function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-[80] transition-[background-color,box-shadow] duration-300 ${
-        scrolled || open ? "bg-cream/95 shadow-[0_8px_24px_-18px_rgb(39_68_96/0.5)] backdrop-blur-sm" : "bg-transparent"
+        scrolled || open ? "bg-cream/95 shadow-[0_8px_24px_-18px_rgb(43_20_11/0.5)] backdrop-blur-sm" : "bg-cream/95 backdrop-blur-sm"
       }`}
     >
       <div className="mx-auto flex h-[var(--header-h)] max-w-[1320px] items-center gap-4 px-4 md:px-8">
-        <a href="#top" onClick={go("top")} className="flex min-h-11 items-center" aria-label="Chè Chút — về đầu trang" translate="no">
+        <a href="#banner" onClick={go("banner")} className="flex min-h-11 items-center" aria-label="Chè Chút — về đầu trang" translate="no">
           <Image src="/brand/logo-chinh-duong.svg" alt="Chè Chút" width={64} height={57} priority className="h-[50px] w-auto" />
         </a>
         <nav aria-label="Điều hướng chính" className="ml-auto hidden lg:block">
@@ -66,7 +66,7 @@ export default function Header() {
                 <a
                   href={`#${n.id}`}
                   onClick={go(n.id)}
-                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-medium text-navy transition-colors hover:bg-pink/60 hover:text-red-deep"
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-medium text-brown transition-colors hover:bg-red/10 hover:text-red-deep"
                 >
                   {n.label}
                 </a>
@@ -93,7 +93,7 @@ export default function Header() {
           </button>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full text-navy lg:hidden"
+            className="grid size-11 place-items-center rounded-full text-brown lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -110,8 +110,8 @@ export default function Header() {
       >
         <ul className="min-h-0 px-4 pb-1" inert={!open}>
           {NAV.map((n) => (
-            <li key={n.id} className="border-t border-mist/30 first:border-t-0">
-              <a href={`#${n.id}`} onClick={go(n.id)} className="flex min-h-12 items-center font-display text-xl font-semibold text-navy">
+            <li key={n.id} className="border-t border-brown/12 first:border-t-0">
+              <a href={`#${n.id}`} onClick={go(n.id)} className="flex min-h-12 items-center font-display text-xl font-semibold text-brown">
                 {n.label}
               </a>
             </li>

@@ -23,7 +23,7 @@ export const SITE = {
 export const DEFAULT_CONTENT = {
   hero: {
     title: "CHỜ CHÚTTTT!",
-    greeting: "Chào cậu! Tớ là Bé Chút.",
+    greeting: "Chào bạn! Mình là Bé Chút.",
     slogan: "Làm một Chút, mát lòng nhau!",
     intro: "Chè Huế chính gốc, kể lại theo kiểu tụi mình. Kéo vòng chén để chọn, ưng chén nào thì ghé Chút nhé!",
   },
