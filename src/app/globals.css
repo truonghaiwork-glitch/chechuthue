@@ -603,7 +603,7 @@ summary,
 }
 
 /* ───────── Banner động "Tưng bừng khai trương" ─────────
-   Desktop: khung 16:9 (12598×7087) vừa khít vùng dưới header, căn giữa; nền phủ kín phần còn lại.
+   Desktop: khung 16:9 (12598×7087) vừa khít vùng dưới header; cụm hình bám mép phải để kéo sát màn hình.
    Mobile: các cụm xếp dọc theo đúng tỷ lệ của chúng. */
 .kt-cluster,
 .kt-free > div {
@@ -615,13 +615,29 @@ summary,
   z-index: 5;
 }
 @media (min-width: 768px) {
+  /* Khung phủ kín vùng dưới header. --u = 1 đơn vị khung gốc (vừa khít chiều cao hoặc chiều ngang).
+     Màn rộng hơn 16:9: cụm Bé Chút + mâm chè bám mép phải (kt-right), mảnh trang trí bám mép trái (kt-left),
+     chữ + menu giữ ở giữa → banner luôn kéo sát hai mép, không lộ khoảng nền trống. */
   .kt-stage {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(100%, calc((100svh - var(--header-h)) * 12598 / 7087));
-    aspect-ratio: 12598 / 7087;
-    transform: translate(-50%, -50%);
+    inset: 0;
+    container-type: size;
+  }
+  .kt-stage > .kt-cluster,
+  .kt-free > div {
+    --u: min(100cqw / 12598, 100cqh / 7087);
+    --ox: calc((100cqw - 12598 * var(--u)) / 2);
+    --oy: calc((100cqh - 7087 * var(--u)) / 2);
+    left: calc(var(--ox) + var(--bx) * var(--u)) !important;
+    top: calc(var(--oy) + var(--by) * var(--u)) !important;
+    width: calc(var(--bw) * var(--u)) !important;
+  }
+  .kt-stage > .kt-cluster.kt-right,
+  .kt-free > .kt-right {
+    left: calc(100cqw - (12598 - var(--bx)) * var(--u)) !important;
+  }
+  .kt-free > .kt-left {
+    left: calc(var(--bx) * var(--u)) !important;
   }
   .kt-cta {
     position: absolute;

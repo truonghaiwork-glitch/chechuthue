@@ -77,22 +77,27 @@ const FREE: Layer[] = [
 // Ảnh xuất ở 25% khung gốc; bàn + chén xuất 50% cho nét
 const SCALE: Record<string, number> = { table: 2, bowls: 2 };
 
-const pos = (b: Box, p: Box): React.CSSProperties => ({
-  left: `${((b[0] - p[0]) / (p[2] - p[0])) * 100}%`,
-  top: `${((b[1] - p[1]) / (p[3] - p[1])) * 100}%`,
-  width: `${((b[2] - b[0]) / (p[2] - p[0])) * 100}%`,
-});
+const pos = (b: Box, p: Box): React.CSSProperties =>
+  ({
+    left: `${((b[0] - p[0]) / (p[2] - p[0])) * 100}%`,
+    top: `${((b[1] - p[1]) / (p[3] - p[1])) * 100}%`,
+    width: `${((b[2] - b[0]) / (p[2] - p[0])) * 100}%`,
+    // toạ độ gốc trên khung 12598×7087 — desktop dùng để đặt cụm theo đơn vị --u (xem .kt-stage trong globals.css)
+    "--bx": b[0],
+    "--by": b[1],
+    "--bw": b[2] - b[0],
+  }) as React.CSSProperties;
 const ratio = (b: Box) => `${b[2] - b[0]} / ${b[3] - b[1]}`;
 
 // Hình cái ly trên tay Bé Chút (% theo khung lớp mascot) — dùng cắt dải sáng quét cho đúng thân ly
 const CUP_CLIP = "polygon(55.3% 13.8%, 71.6% 0%, 78.4% 2.9%, 95.8% 43.6%, 88.4% 51.6%, 77.9% 53.9%, 57.9% 21.8%)";
 
-function LayerImg({ l, parent, sizes, priority, children }: { l: Layer; parent: Box; sizes: string; priority?: boolean; children?: React.ReactNode }) {
+function LayerImg({ l, parent, sizes, priority, edge = "", children }: { l: Layer; parent: Box; sizes: string; priority?: boolean; edge?: string; children?: React.ReactNode }) {
   const k = (SCALE[l.id] ?? 1) / 4;
   const w = Math.round((l.box[2] - l.box[0]) * k);
   const h = Math.max(1, Math.round((l.box[3] - l.box[1]) * k));
   return (
-    <div data-kt={l.t} data-id={l.id} className={`absolute ${l.t === "line" ? "kt-line" : ""}`} style={{ ...pos(l.box, parent), aspectRatio: ratio(l.box) }}>
+    <div data-kt={l.t} data-id={l.id} className={`absolute ${l.t === "line" ? "kt-line" : ""} ${edge}`} style={{ ...pos(l.box, parent), aspectRatio: ratio(l.box) }}>
       <Image src={`${DIR}${l.id}.webp`} alt="" width={w} height={h} sizes={sizes} priority={priority} draggable={false} className="block size-full select-none" />
       {children}
     </div>
@@ -237,7 +242,7 @@ export default function Banner() {
               <Image src="/brand/logo-chinh-am.svg" alt="" width={887} height={784} className="size-full" />
             </div>
             {FREE.map((l) => (
-              <LayerImg key={l.id} l={l} parent={CANVAS} sizes="30vw">
+              <LayerImg key={l.id} l={l} parent={CANVAS} sizes="30vw" edge={l.id === "chuan-vi" ? "kt-right" : "kt-left"}>
                 {l.id === "chuan-vi" && (
                   // Vệt sáng vàng chạy dọc nét chữ: mặt nạ là chính ảnh chữ nên sáng chỉ nằm trên nét
                   <div aria-hidden className="kt-text-shine" style={{ ["--shine-mask" as string]: `url(${DIR}chuan-vi.webp)` }}>
@@ -260,7 +265,7 @@ export default function Banner() {
             ))}
           </div>
 
-          <div className="kt-c-stage kt-cluster" style={{ ...pos(CLUSTER.stage, CANVAS), aspectRatio: ratio(CLUSTER.stage) }}>
+          <div className="kt-c-stage kt-cluster kt-right" style={{ ...pos(CLUSTER.stage, CANVAS), aspectRatio: ratio(CLUSTER.stage) }}>
             {STAGE.map((l) => (
               <LayerImg key={l.id} l={l} parent={CLUSTER.stage} sizes="(max-width: 767px) 100vw, 46vw" priority={l.id === "mascot" || l.id === "bowls"}>
                 {l.id === "mascot" && (
