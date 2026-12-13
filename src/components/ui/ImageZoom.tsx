@@ -57,7 +57,9 @@ export default function ImageZoom({ src, alt, width, height, children, caption, 
             width={width}
             height={height}
             sizes="(max-width: 640px) 92vw, 560px"
-            className="block h-auto max-h-[86svh] w-auto max-w-[92vw] rounded-[18px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]"
+            className="block h-auto w-[var(--zw)] rounded-[18px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]"
+            // rộng tối đa 94vw, nhưng không cao quá 84svh (chừa chỗ cho chú thích)
+            style={{ ["--zw" as string]: `min(94vw, calc(84svh * ${width} / ${height}))` }}
           />
           {caption && <figcaption className="mt-3 text-center font-label text-[16px] font-bold text-cream">{caption}</figcaption>}
           <button
