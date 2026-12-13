@@ -35,7 +35,10 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
 
   return (
     <section id="met-chut" ref={root} aria-labelledby="met-title" className="on-dark relative overflow-hidden bg-red-deep py-20 md:py-28">
-      <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+      <div aria-hidden className="pattern-layer edges white opacity-[0.09]">
+        <i />
+      </div>
+      <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
         <div className="relative mx-auto aspect-square w-full max-w-[620px]">
           <div data-met-tray className="absolute inset-0 will-change-transform">
             <Image src={met.image} alt="Mẹt Chút: mẹt tre với 14 chén chè Huế đủ màu" fill sizes="(max-width: 1023px) 92vw, 620px" className="object-contain drop-shadow-[0_40px_50px_rgb(43_20_11/0.3)]" />

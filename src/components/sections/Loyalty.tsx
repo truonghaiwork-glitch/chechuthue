@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { SiteContent } from "@/data/content";
 import { normalizePhone } from "@/lib/format";
 import { IconBowl, IconCheck, IconGift } from "@/components/ui/Icons";
+import ArchOverlay from "@/components/ui/ArchOverlay";
 
 const GOAL = 5;
 type Result = { cups: number; need: number; demo?: boolean };
@@ -40,7 +41,12 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
 
   return (
     <section id="tich-diem" aria-labelledby="loyalty-title" className="relative overflow-hidden bg-cream py-20 text-brown md:py-28">
-      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 md:px-8 lg:grid-cols-2 lg:gap-20">
+      <div aria-hidden className="pattern-layer edges red opacity-[0.08]">
+        <i />
+      </div>
+      {/* lầu góc Hoàng thành: mái nhô sau thẻ tích điểm, chân tường tan dần */}
+      <ArchOverlay name="lau-goc" className="right-0 top-[4%] w-[min(80vw,640px)] text-brown opacity-[0.16] [--arch-fade:radial-gradient(120%_95%_at_100%_20%,#000_45%,transparent_88%)]" />
+      <div className="relative mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 md:px-8 lg:grid-cols-2 lg:gap-20">
         <div>
           <h2 id="loyalty-title" className="text-balance font-display text-[clamp(2.2rem,4.4vw,3.4rem)] font-extrabold leading-[0.95] text-red lg:whitespace-nowrap">
             {content.title}

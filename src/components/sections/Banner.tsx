@@ -13,7 +13,6 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { scrollToId } from "@/components/providers/SmoothScroll";
-import { cart } from "@/components/cart/store";
 
 type Box = readonly [number, number, number, number]; // x1, y1, x2, y2 trên khung 12598×7087
 const CANVAS: Box = [0, 0, 12598, 7087];
@@ -114,7 +113,6 @@ export default function Banner() {
       intro
         .from(q(".kt-backdrop"), { autoAlpha: 0, duration: 0.9, ease: "power1.out" }, 0)
         .from(q(".kt-c-head [data-kt], .kt-free [data-kt]"), { autoAlpha: 0, y: 16, stagger: 0.08 }, 0.1)
-        .from(q(".kt-cta > *"), { autoAlpha: 0, y: 16, stagger: 0.08 }, 0.45)
         .from(q(".kt-c-stage [data-kt]"), { autoAlpha: 0, y: 16, stagger: 0.06 }, 0.35)
         .from(q(".kt-c-menu [data-kt]"), { autoAlpha: 0, y: 16, stagger: 0.04 }, 0.6);
 
@@ -254,18 +252,6 @@ export default function Banner() {
             ))}
           </div>
 
-          {/* Nút điều hướng: desktop nằm dưới "Chuẩn vị Cố đô", mobile nằm giữa tiêu đề và Bé Chút */}
-          <div className="kt-cta">
-            <a href="#menu" onClick={go("menu")} className="btn btn-cream kt-wiggle !min-h-12 whitespace-nowrap !px-4 !text-[15px] md:!px-6 md:!text-[17px]">
-              Xem Menu Chút
-              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
-            <button type="button" onClick={() => cart.open()} className="btn btn-red kt-wiggle kt-wiggle-2 !min-h-12 whitespace-nowrap !px-4 !text-[15px] md:!px-6 md:!text-[17px]">
-              Đặt chè ngay!
-            </button>
-          </div>
         </div>
       </div>
 

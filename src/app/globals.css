@@ -754,3 +754,63 @@ summary,
     color-mix(in oklab, var(--fade-to), transparent 100%) 100%
   );
 }
+
+/* Popup khuyến mãi: nền mờ dần, poster nảy nhẹ vào */
+.promo-pop {
+  animation: promo-fade 0.35s var(--ease-out) both;
+}
+.promo-card {
+  animation: promo-in 0.6s var(--ease-spring) both;
+}
+@keyframes promo-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes promo-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92) rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-pop,
+  .promo-card {
+    animation: none;
+  }
+}
+
+/* Hoạ tiết sóng chỉ hiện quanh mép khối màu, mờ dần vào giữa (giữ vùng nội dung sạch) */
+.pattern-layer.edges {
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, transparent 30%, rgb(0 0 0 / 0.55) 62%, #000 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, transparent 30%, rgb(0 0 0 / 0.55) 62%, #000 100%);
+}
+
+/* Overlay nét vẽ kiến trúc Huế — xem ArchOverlay.tsx */
+.arch-overlay {
+  position: absolute;
+  pointer-events: none;
+  background-color: currentColor;
+  -webkit-mask-image: var(--arch-img), var(--arch-fade);
+  mask-image: var(--arch-img), var(--arch-fade);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain, 100% 100%;
+  mask-size: contain, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.arch-ngo-mon {
+  --arch-img: url("/images/overlay/ngo-mon.webp");
+  --arch-fade: linear-gradient(to top, #000 45%, transparent 100%);
+  aspect-ratio: 1125 / 520;
+  -webkit-mask-position: bottom center, 0 0;
+  mask-position: bottom center, 0 0;
+}
+.arch-lau-goc {
+  --arch-img: url("/images/overlay/lau-goc.webp");
+  --arch-fade: linear-gradient(to left, #000 55%, transparent 100%);
+  aspect-ratio: 900 / 956;
+  -webkit-mask-position: bottom right, 0 0;
+  mask-position: bottom right, 0 0;
+}

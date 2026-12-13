@@ -46,13 +46,13 @@ export default function Signature({ items, content }: { items: Product[]; conten
 
   return (
     <section id="signature" ref={root} aria-labelledby="sig-title" className="on-dark relative overflow-hidden bg-brown py-20 text-cream md:py-28">
-      <div aria-hidden className="pattern-layer white opacity-[0.06]">
+      <div aria-hidden className="pattern-layer edges white opacity-[0.09]">
         <i />
       </div>
       <div className="relative mx-auto grid max-w-[1320px] gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
         <div className="relative mx-auto w-full max-w-[460px] lg:mx-0">
-          <figure data-sig-poster className="relative aspect-[2339/3583] overflow-hidden rounded-[18px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)]">
-            <Image src="/images/posters/p1-main.webp" alt="Poster chính: Tinh tuyển vị Huế — Vị ngọt trong nét xưa, năm món Signature" fill sizes="(max-width: 1023px) 92vw, 460px" className="object-cover" />
+          <figure data-sig-poster className="relative aspect-[1632/2501] overflow-hidden rounded-[18px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)]">
+            <Image src="/images/posters/sig-main.webp" alt="Poster chính: Tinh tuyển vị Huế — Vị ngọt trong nét xưa, năm món Signature" fill sizes="(max-width: 1023px) 92vw, 460px" className="object-cover" />
           </figure>
           <div data-sig-mascot className="mascot-shadow absolute -bottom-8 -right-4 w-[46%] md:-right-16">
             <Image src="/images/mascot/an-che.webp" alt="Bé Chút đang thưởng thức chè, mặt mãn nguyện" width={960} height={832} sizes="240px" className="fade-foot h-auto w-full" />

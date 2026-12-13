@@ -22,7 +22,7 @@ export default function ChutVui() {
 
   return (
     <section id="chut-vui" aria-labelledby="vui-title" className="on-dark relative overflow-hidden bg-red-deep py-20 text-cream md:py-28">
-      <div aria-hidden className="pattern-layer white opacity-[0.06]">
+      <div aria-hidden className="pattern-layer edges white opacity-[0.09]">
         <i />
       </div>
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">

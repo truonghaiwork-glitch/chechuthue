@@ -207,7 +207,10 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
 
   return (
     <section id="menu" aria-labelledby="menu-title" className="relative bg-cream py-20 md:py-28">
-      <div className="mx-auto max-w-[1320px] px-4 md:px-8">
+      <div aria-hidden className="pattern-layer edges red opacity-[0.08]">
+        <i />
+      </div>
+      <div className="relative mx-auto max-w-[1320px] px-4 md:px-8">
         <div className="relative grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <h2 id="menu-title" className="title-gilroy whitespace-nowrap text-[clamp(2.4rem,6.4vw,5.2rem)] text-red">

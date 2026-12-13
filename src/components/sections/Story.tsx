@@ -93,13 +93,13 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
   return (
     <section id="cau-chuyen" ref={root} aria-labelledby="story-title" className="on-dark relative isolate overflow-hidden bg-brown-deep text-cream lg:h-[100svh]">
       {/* ảnh gốc chỉ rộng 735px: làm mờ mạnh có chủ đích + phủ màu Nâu ấm để không lộ vỡ hạt khi phóng full màn hình */}
-      <Image src="/images/story/song-huong.webp" alt="" fill sizes="100vw" quality={90} className="-z-20 object-cover object-[50%_60%]" />
+      <Image src="/images/story/cau-truong-tien.webp" alt="" fill sizes="100vw" quality={90} className="-z-20 object-cover object-[50%_55%]" />
       {/* Lớp ảnh mờ phủ lên, mờ đậm bên trái và tan dần sang phải để ảnh rõ dần về bên phải */}
       <div
         aria-hidden
         className="absolute inset-0 -z-20 overflow-hidden [mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)] [-webkit-mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)]"
       >
-        <Image src="/images/story/song-huong.webp" alt="" fill sizes="100vw" quality={90} className="object-cover object-[50%_60%] blur-[14px]" />
+        <Image src="/images/story/cau-truong-tien.webp" alt="" fill sizes="100vw" quality={90} className="object-cover object-[50%_55%] blur-[14px]" />
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(28_12_6/0.75)_0%,rgb(42_15_8/0.35)_45%,rgb(42_15_8/0.15)_75%,rgb(42_15_8/0.45)_100%)]" />
 

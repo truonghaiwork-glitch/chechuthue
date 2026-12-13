@@ -1,15 +1,18 @@
 import Image from "next/image";
 import { SITE } from "@/data/content";
 import PopBubble from "@/components/ui/PopBubble";
+import ArchOverlay from "@/components/ui/ArchOverlay";
 import { IconClock, IconFacebook, IconInstagram, IconPhone, IconPin } from "@/components/ui/Icons";
 
 export default function Footer() {
   return (
     <footer id="lien-he" aria-labelledby="footer-title" className="relative overflow-hidden bg-cream pt-20 text-brown">
       {/* cùng tông với Hero: nền kem + hoạ tiết sóng đỏ rất nhạt */}
-      <div aria-hidden className="pattern-layer red opacity-[0.035]">
+      <div aria-hidden className="pattern-layer edges red opacity-[0.08]">
         <i />
       </div>
+      {/* Ngọ Môn sau hàng thông tin, phần sân trước tan dần trước bản đồ */}
+      <ArchOverlay name="ngo-mon" className="inset-x-0 top-0 mx-auto w-[min(100%,1400px)] text-brown opacity-[0.09] [--arch-fade:linear-gradient(to_bottom,#000_45%,transparent_80%)]" />
       <div className="relative mx-auto max-w-[1320px] px-4 md:px-8">
         {/* Hàng trên: thông tin quán (trái) — "Ghé Chút Nhé!" + Bé Chút (phải) */}
         <div className="grid items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

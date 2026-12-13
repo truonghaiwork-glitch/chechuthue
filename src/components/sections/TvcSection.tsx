@@ -3,16 +3,16 @@ import AutoVideo from "@/components/video/AutoVideo";
 
 export default function TvcSection() {
   return (
-    <section id="tvc" aria-labelledby="tvc-title" className="relative overflow-hidden bg-cream py-20 md:py-28">
-      <div aria-hidden className="pattern-layer red opacity-[0.035]">
+    <section id="tvc" aria-labelledby="tvc-title" className="on-dark relative overflow-hidden bg-brown-deep py-20 text-cream md:py-28">
+      <div aria-hidden className="pattern-layer edges white opacity-[0.09]">
         <i />
       </div>
       <div className="relative mx-auto max-w-[1320px] px-4 md:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h2 id="tvc-title" className="title-gilroy text-[clamp(2.4rem,5.6vw,4.6rem)] text-red">
+          <h2 id="tvc-title" className="title-gilroy text-[clamp(2.4rem,5.6vw,4.6rem)] text-yellow">
             XEM CHÚT
           </h2>
-          <p className="max-w-[44ch] text-[17px] leading-relaxed text-brown md:text-lg">
+          <p className="max-w-[44ch] text-[17px] leading-relaxed text-cream/90 md:text-lg">
             Một phút rưỡi để biết vì sao nhà Chút hay nói “Chờ{"\u00A0"}Chút!”.
           </p>
         </div>
