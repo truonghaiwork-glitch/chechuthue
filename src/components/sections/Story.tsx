@@ -93,15 +93,22 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
   return (
     <section id="cau-chuyen" ref={root} aria-labelledby="story-title" className="on-dark relative isolate overflow-hidden bg-brown-deep text-cream lg:h-[100svh]">
       {/* ảnh gốc chỉ rộng 735px: làm mờ mạnh có chủ đích + phủ màu Nâu ấm để không lộ vỡ hạt khi phóng full màn hình */}
-      <Image src="/images/story/song-huong.webp" alt="" fill sizes="735px" quality={90} className="-z-20 scale-110 object-cover opacity-55 blur-[10px] saturate-[0.9]" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(28_12_6/0.96)_0%,rgb(43_20_11/0.85)_50%,rgb(168_64_31/0.35)_100%)]" />
+      <Image src="/images/story/song-huong.webp" alt="" fill sizes="100vw" quality={90} className="-z-20 object-cover object-[50%_60%]" />
+      {/* Lớp ảnh mờ phủ lên, mờ đậm bên trái và tan dần sang phải để ảnh rõ dần về bên phải */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-20 overflow-hidden [mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)] [-webkit-mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)]"
+      >
+        <Image src="/images/story/song-huong.webp" alt="" fill sizes="100vw" quality={90} className="object-cover object-[50%_60%] blur-[14px]" />
+      </div>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(28_12_6/0.75)_0%,rgb(42_15_8/0.35)_45%,rgb(42_15_8/0.15)_75%,rgb(42_15_8/0.45)_100%)]" />
 
       <div className={`mx-auto grid h-full max-w-[1320px] items-center gap-8 px-4 md:px-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] ${animated ? "min-h-[100svh] py-[calc(var(--header-h)+1rem)] max-md:flex max-md:h-[100svh] max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:pb-3" : "py-20 md:py-28"}`}>
         <div>
-          <h2 id="story-title" className="title-gilroy text-[clamp(2.2rem,4.6vw,4rem)] text-yellow">
+          <h2 id="story-title" className="title-gilroy text-[clamp(2.2rem,4.6vw,4rem)] text-yellow [text-shadow:0_2px_18px_rgb(28_12_6/0.7)]">
             {content.title}
           </h2>
-          <p className="mt-3 font-label text-[17px] text-cream/75">Bên dòng Hương, dưới bóng cầu Trường Tiền</p>
+          <p className="mt-3 font-label text-[17px] text-cream [text-shadow:0_1px_8px_rgb(28_12_6/0.9)]">Bên dòng Hương, dưới bóng cầu Trường Tiền</p>
 
           {animated ? (
             <div className="relative mt-5 min-h-[230px] max-w-[620px] md:mt-10 md:min-h-[270px]" aria-live="polite">
@@ -109,19 +116,19 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
                 <article
                   key={ch.heading}
                   aria-hidden={i !== chapter}
-                  className={`absolute inset-x-0 top-0 rounded-[24px] border-2 border-yellow/70 p-5 transition-[opacity,transform,filter] md:p-8 duration-700 ease-[var(--ease-out)] ${
+                  className={`absolute inset-x-0 top-0 rounded-[24px] border-2 border-yellow/70 bg-brown-deep/70 p-5 backdrop-blur-[3px] transition-[opacity,transform,filter] md:p-8 duration-700 ease-[var(--ease-out)] ${
                     i === chapter ? "opacity-100 blur-0" : i < chapter ? "-translate-y-6 opacity-0 blur-[3px]" : "translate-y-6 opacity-0 blur-[3px]"
                   }`}
                 >
                   <h3 className="whitespace-nowrap font-display text-[clamp(1.1rem,5vw,2.1rem)] font-bold leading-tight md:text-[clamp(1.25rem,2.6vw,2.1rem)]">{ch.heading}</h3>
-                  <p className="text-justify-body mt-3 max-w-[52ch] text-[17px] leading-relaxed text-cream/85 md:text-lg">{ch.body}</p>
+                  <p className="text-justify-body mt-3 max-w-[52ch] text-[17px] leading-relaxed text-cream md:text-lg">{ch.body}</p>
                 </article>
               ))}
             </div>
           ) : (
             <div className="mt-10 max-w-[620px] space-y-5">
               {chapters.map((ch) => (
-                <article key={ch.heading} className="rounded-[24px] border-2 border-yellow/70 p-5 md:p-8">
+                <article key={ch.heading} className="rounded-[24px] border-2 border-yellow/70 bg-brown-deep/70 p-5 backdrop-blur-[3px] md:p-8">
                   <h3 className="whitespace-nowrap font-display text-[clamp(1.1rem,5vw,1.5rem)] font-bold">{ch.heading}</h3>
                   <p className="text-justify-body mt-3 max-w-[60ch] text-[17px] leading-relaxed text-cream/85">{ch.body}</p>
                 </article>
