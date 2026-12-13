@@ -72,6 +72,7 @@ export default async function Home() {
         <Loyalty content={content.loyalty} />
         <SectionFade from="var(--chut-cream)" to="var(--chut-red-deep)" />
         <OrderCta content={content.cta} />
+        <SectionFade from="var(--chut-red-deep)" to="var(--chut-brown-deep)" />
       </main>
       <Footer />
       <CartDrawer />
