@@ -1,15 +1,17 @@
 "use client";
 // Nhạc nền nhẹ chạy xuyên suốt trang.
-// - Trình duyệt chặn tự phát có tiếng → nhạc bắt đầu ở lần chạm / bấm phím / cuộn bằng bánh xe đầu tiên, tăng âm từ từ.
+// - Thử phát ngay khi vào trang. Chrome/Safari/Firefox thường chặn tự phát có tiếng với khách mới
+//   (cho phép khi khách đã từng tương tác nhiều với trang) → bị chặn thì phát ở lần chạm / bấm phím đầu tiên.
+//   Cuộn bánh xe hay rê chuột KHÔNG được trình duyệt tính là tương tác, nên không dùng làm mốc.
 // - Dùng chung nút loa trên header (lib/sound): tắt loa = dừng nhạc, bật lại = phát tiếp; lựa chọn được nhớ.
 // - Tạm lặng khi tab bị ẩn và khi khách bật tiếng một video trên trang, rồi quay lại sau đó.
-// - File chỉ tải sau lần tương tác đầu (preload="none") để không làm chậm lần tải trang.
+// - File đã cắt đoạn lặng cuối bài theo sóng âm (141s), vào/ra nhẹ để vòng lặp liền mạch.
 import { useEffect, useRef } from "react";
 import { sound } from "@/lib/sound";
 
-const SRC = "/audio/nhac-nen.mp3";
-const VOLUME = 0.22; // nhẹ, nằm dưới tiếng hiệu ứng và tiếng video
-const FADE_IN = 2500;
+const SRC = "/audio/nhac-nen-v2.mp3";
+const VOLUME = 0.1; // rất nhẹ, chỉ làm nền
+const FADE_IN = 2000;
 const FADE_OUT = 700;
 
 export default function BgMusic() {
@@ -52,15 +54,28 @@ export default function BgMusic() {
       }
     };
 
-    const start = () => {
-      if (started) return;
-      started = true;
+    // Lần chạm / bấm phím đầu tiên: mở khoá nếu lần thử tự phát bị chặn
+    const evs = ["pointerdown", "keydown", "touchend", "click"] as const;
+    const off = () => evs.forEach((e) => window.removeEventListener(e, unlock));
+    const unlock = () => {
       off();
       sync();
     };
-    const evs = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
-    const off = () => evs.forEach((e) => window.removeEventListener(e, start));
-    evs.forEach((e) => window.addEventListener(e, start, { passive: true }));
+    evs.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
+
+    // Thử phát ngay khi vào trang
+    started = true;
+    if (sound.isOn()) {
+      el.volume = 0;
+      el.play()
+        .then(() => {
+          off();
+          fadeTo(VOLUME, FADE_IN);
+        })
+        .catch(() => {
+          /* bị chặn tự phát → chờ lần tương tác đầu */
+        });
+    }
 
     // Video trên trang bật tiếng → nhạc nền nhường chỗ
     const onMedia = (e: Event) => {
@@ -85,5 +100,5 @@ export default function BgMusic() {
     };
   }, []);
 
-  return <audio ref={ref} src={SRC} loop preload="none" aria-hidden className="hidden" />;
+  return <audio ref={ref} src={SRC} loop preload="auto" aria-hidden className="hidden" />;
 }
