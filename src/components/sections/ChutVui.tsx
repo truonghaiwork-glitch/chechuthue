@@ -1,6 +1,6 @@
 "use client";
 // Phần ngay sau Hero: 2 ảnh động (Ảnh động/2.gif, 5.gif) đã chuyển sang MP4 lặp vòng cho nhẹ.
-// Trình bày như 2 tấm ảnh lấy liền viền trắng, nghiêng nhẹ; rê chuột thì thẳng lại.
+// Trình bày như 2 tấm ảnh lấy liền viền trắng, nghiêng nhẹ; rê chuột (hoặc Tab tới) thì thẳng lại và phóng to để xem rõ.
 // Giảm chuyển động → hiện ảnh tĩnh, không tự chạy.
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -39,11 +39,12 @@ export default function ChutVui() {
           {CLIPS.map((c, i) => (
             <figure
               key={c.src}
-              className={`group w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(43_20_11/0.6)] transition-transform duration-500 ease-[var(--ease-spring)] hover:rotate-0 hover:-translate-y-2 sm:p-3 sm:pb-4 ${i === 1 ? "mt-10" : ""}`}
+              tabIndex={0}
+              className={`group relative w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(43_20_11/0.6)] transition-[transform,box-shadow] duration-[700ms] ease-[cubic-bezier(.16,1,.3,1)] will-change-transform hover:z-10 hover:-translate-y-2 hover:rotate-0 hover:scale-[1.22] hover:shadow-[0_44px_70px_-26px_rgb(43_20_11/0.75)] focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-[1.22] motion-reduce:transition-none sm:p-3 sm:pb-4 ${i === 0 ? "origin-right" : "mt-10 origin-left"}`}
             >
               <div className="relative aspect-[354/720] overflow-hidden rounded-[12px] bg-paper">
                 {reduced ? (
-                  <Image src={c.poster} alt={c.alt} fill sizes="260px" className="object-cover" />
+                  <Image src={c.poster} alt={c.alt} fill sizes="(max-width: 640px) 52vw, 320px" className="object-cover" />
                 ) : (
                   <video
                     className="absolute inset-0 size-full object-cover"

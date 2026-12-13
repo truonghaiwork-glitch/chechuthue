@@ -5,8 +5,10 @@ import ArchOverlay from "@/components/ui/ArchOverlay";
 export default function KhachNoiChut() {
   return (
     <section id="khach-noi" aria-labelledby="khach-title" className="on-dark relative overflow-hidden bg-brown-deep py-20 text-cream md:py-28">
-      <div aria-hidden className="pattern-layer edges white opacity-[0.09]">
-        <i />
+      <div aria-hidden className="arch-hole ngo-mon-bottom">
+        <div className="pattern-layer edges white opacity-[0.09]">
+          <i />
+        </div>
       </div>
       {/* Ngọ Môn nét vẽ chạy dọc chân khối */}
       <ArchOverlay name="ngo-mon" className="inset-x-0 bottom-0 mx-auto w-[min(100%,1500px)] text-cream opacity-[0.09]" />

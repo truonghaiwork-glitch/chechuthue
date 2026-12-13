@@ -8,8 +8,10 @@ export default function Footer() {
   return (
     <footer id="lien-he" aria-labelledby="footer-title" className="relative overflow-hidden bg-cream pt-20 text-brown">
       {/* cùng tông với Hero: nền kem + hoạ tiết sóng đỏ rất nhạt */}
-      <div aria-hidden className="pattern-layer edges red opacity-[0.08]">
-        <i />
+      <div aria-hidden className="arch-hole ngo-mon-top">
+        <div className="pattern-layer edges red opacity-[0.08]">
+          <i />
+        </div>
       </div>
       {/* Ngọ Môn sau hàng thông tin, phần sân trước tan dần trước bản đồ */}
       <ArchOverlay name="ngo-mon" className="inset-x-0 top-0 mx-auto w-[min(100%,1400px)] text-brown opacity-[0.09] [--arch-fade:linear-gradient(to_bottom,#000_45%,transparent_80%)]" />
