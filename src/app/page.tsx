@@ -21,6 +21,7 @@ import Splash from "@/components/ui/Splash";
 import SectionFade from "@/components/ui/SectionFade";
 import PromoPopup from "@/components/ui/PromoPopup";
 import SoundManager from "@/components/ui/SoundManager";
+import BgMusic from "@/components/ui/BgMusic";
 import { HERO_ORDER } from "@/data/menu";
 import { tie, tieAll } from "@/lib/typo";
 
@@ -73,6 +74,7 @@ export default async function Home() {
       <ChatBubble />
       <PromoPopup />
       <SoundManager />
+      <BgMusic />
     </>
   );
 }

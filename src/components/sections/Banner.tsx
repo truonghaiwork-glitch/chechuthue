@@ -148,6 +148,19 @@ export default function Banner() {
         0.8,
       );
 
+      // "Chuẩn vị Cố đô — Chè 20 món đặc trưng": nhịp phồng nhẹ + vệt sáng chạy qua chữ, lặp đều
+      loops.to(
+        q('[data-id="chuan-vi"]'),
+        { scale: 1.045, rotation: -1.2, transformOrigin: "50% 60%", duration: 1.7, ease: "sine.inOut", yoyo: true, repeat: -1 },
+        0,
+      );
+      loops.fromTo(
+        q(".kt-text-sweep"),
+        { xPercent: -150 },
+        { xPercent: 950, duration: 1.5, ease: "power2.inOut", repeat: -1, repeatDelay: 1.6 },
+        0.5,
+      );
+
       el.dataset.anim = "ready";
       const start = () => intro.play().then(() => loops.play());
       let mo: MutationObserver | undefined;
@@ -193,7 +206,7 @@ export default function Banner() {
     >
       {/* Nội dung chữ của banner cho trình đọc màn hình / SEO (chữ trên banner là ảnh) */}
       <div className="sr-only">
-        <h2 id="banner-title">Tưng bừng khai trương Chè Chút — Ẩm thực Chè Huế</h2>
+        <h1 id="banner-title">Tưng bừng khai trương Chè Chút — Ẩm thực Chè Huế</h1>
         <p>Chuẩn vị Cố đô, chè 20 món đặc trưng. 75 Võ Nguyên Giáp, An Cựu, Huế · 086 550 7760.</p>
         <p>
           Chút Huế: Chè Đậu Ván, Chè Đậu Ngự, Chè Bột Lọc Heo Quay, Chè Hạt Kê, Chè Bột Lọc Dừa. Chút Bùi: Chè Đậu Đỏ, Chè Đậu Đen, Chè Đậu Xanh, Chè
@@ -224,7 +237,14 @@ export default function Banner() {
               <Image src="/brand/logo-chinh-am.svg" alt="" width={887} height={784} className="size-full" />
             </div>
             {FREE.map((l) => (
-              <LayerImg key={l.id} l={l} parent={CANVAS} sizes="30vw" />
+              <LayerImg key={l.id} l={l} parent={CANVAS} sizes="30vw">
+                {l.id === "chuan-vi" && (
+                  // Vệt sáng vàng chạy dọc nét chữ: mặt nạ là chính ảnh chữ nên sáng chỉ nằm trên nét
+                  <div aria-hidden className="kt-text-shine" style={{ ["--shine-mask" as string]: `url(${DIR}chuan-vi.webp)` }}>
+                    <span className="kt-text-sweep" />
+                  </div>
+                )}
+              </LayerImg>
             ))}
           </div>
 

@@ -854,3 +854,27 @@ summary,
   --ah: calc(min(100vw, 1400px) * 0.462);
   --hole: linear-gradient(to bottom, transparent 0, transparent calc(var(--ah) * 0.35), rgb(0 0 0 / 0.4) calc(var(--ah) * 0.6), #000 calc(var(--ah) * 0.85));
 }
+
+/* Banner — vệt sáng chạy qua dòng "Chuẩn vị Cố đô" (xem Banner.tsx) */
+.kt-text-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: var(--shine-mask) center / 100% 100% no-repeat;
+  mask: var(--shine-mask) center / 100% 100% no-repeat;
+}
+.kt-text-sweep {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 12%;
+  height: 140%;
+  rotate: 18deg;
+  transform: translateX(-150%);
+  background: linear-gradient(90deg, rgb(255 201 60 / 0), rgb(255 228 140 / 0.95) 50%, rgb(255 201 60 / 0));
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kt-text-shine { display: none; }
+}

@@ -86,7 +86,7 @@ export default function Signature({ items, content }: { items: Product[]; conten
                   type="button"
                   onClick={() => cart.addProduct(p)}
                   className="btn btn-cream !min-h-11 !min-w-11 shrink-0 !px-3 md:!px-4"
-                  aria-label={`Thêm ${p.name} size M vào giỏ`}
+                  aria-label={`${vnd(p.priceM)}, thêm ${p.name} size M vào giỏ`}
                 >
                   <IconPlus size={18} />
                   <span className="tabular hidden sm:inline">{vnd(p.priceM)}</span>

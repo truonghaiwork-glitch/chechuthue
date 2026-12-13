@@ -182,7 +182,7 @@ export default function CartDrawer() {
 
   return (
     <div className={`fixed inset-0 z-[100] ${s.open ? "" : "pointer-events-none"}`} aria-hidden={!s.open}>
-      <div onClick={close} className={`absolute inset-0 bg-brown-deep/45 transition-opacity duration-500 ${s.open ? "opacity-100" : "opacity-0"}`} />
+      <div aria-hidden onClick={close} className={`absolute inset-0 bg-brown-deep/45 transition-opacity duration-500 ${s.open ? "opacity-100" : "opacity-0"}`} />
       <div
         ref={panel}
         role="dialog"

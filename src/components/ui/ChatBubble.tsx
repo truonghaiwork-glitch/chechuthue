@@ -39,7 +39,8 @@ export default function ChatBubble() {
   }, []);
 
   return (
-    <div
+    <aside
+      aria-label="Nhắn tin tư vấn"
       className={`fixed bottom-[96px] right-4 z-[75] flex items-end gap-2 transition-[transform,opacity] duration-500 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 ${
         away ? "max-md:pointer-events-none max-md:translate-y-[140%] max-md:opacity-0" : ""
       }`}
@@ -61,6 +62,6 @@ export default function ChatBubble() {
       >
         <IconChat size={26} />
       </a>
-    </div>
+    </aside>
   );
 }

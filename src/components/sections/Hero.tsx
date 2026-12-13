@@ -14,9 +14,9 @@ export default function Hero({ bowls, content }: { bowls: Product[]; content: Si
       </div>
       <FloatingSeeds />
 
-      <h1 id="hero-title" className="sr-only">
+      <h2 id="hero-title" className="sr-only">
         Chè Chút - Ẩm thực Chè Huế
-      </h1>
+      </h2>
 
       {/* Lời giới thiệu + CTA (desktop: bên trái) */}
       <div className="absolute left-8 top-[calc(var(--header-h)+19vh)] z-[60] hidden max-w-[360px] xl:left-[max(2rem,calc((100vw-1320px)/2+2rem))] lg:block">

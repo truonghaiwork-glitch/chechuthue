@@ -80,16 +80,16 @@ export default function Header() {
             type="button"
             onClick={() => cart.open()}
             className="btn relative !min-h-11 !px-4 bg-yellow text-brown shadow-[0_4px_0_var(--chut-brown)] hover:bg-cream"
-            aria-label={`Giỏ hàng, ${count} món`}
           >
             <IconBag />
-            <span className="hidden sm:inline">Giỏ hàng</span>
+            {/* tên đọc được = chữ đang hiện: "Giỏ hàng 2 món" (mobile ẩn chữ nhưng vẫn đọc) */}
+            <span className="sr-only sm:not-sr-only">Giỏ hàng </span>
             <span
               className={`tabular grid min-w-6 place-items-center rounded-full bg-brown px-1.5 text-sm font-bold text-yellow ${bumping ? "animate-bump" : ""}`}
-              aria-hidden
             >
               {count}
             </span>
+            <span className="sr-only"> món</span>
           </button>
           <button
             type="button"

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { sound } from "@/lib/sound";
 import { IconMute, IconSound } from "./Icons";
 
-/** Nút loa trên header: bật/tắt hiệu ứng âm thanh (nhớ lựa chọn) */
+/** Nút loa trên header: bật/tắt cả nhạc nền lẫn hiệu ứng âm thanh (nhớ lựa chọn) */
 export default function SoundToggle() {
   const [on, setOn] = useState(true);
   useEffect(() => {

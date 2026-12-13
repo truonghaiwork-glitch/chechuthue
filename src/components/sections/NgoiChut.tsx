@@ -87,7 +87,7 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
         </div>
 
         {/* Mobile: vuốt ngang */}
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden">
+        <div tabIndex={0} role="region" aria-label="Album ảnh quán, vuốt ngang để xem thêm" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden">
           {ALBUM.slice(0, 9).map((src) => (
             <div key={src} className="relative aspect-[2/3] w-[62vw] shrink-0 snap-center overflow-hidden rounded-[16px]">
               <Image src={src} alt={ALTS} fill sizes="62vw" className="object-cover" />
