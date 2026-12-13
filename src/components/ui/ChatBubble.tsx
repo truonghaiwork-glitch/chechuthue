@@ -76,7 +76,8 @@ export default function ChatBubble() {
           </button>
         </div>
       )}
-      <div className="flex flex-col items-center gap-3">
+      {/* mobile: hai nút nằm ngang để cụm nút chỉ cao bằng một nút, ít che nút "+" ở mép phải; desktop: chồng dọc */}
+      <div className="flex items-center gap-2 md:flex-col md:gap-3">
         <button
           type="button"
           onClick={toTop}
@@ -84,7 +85,7 @@ export default function ChatBubble() {
           tabIndex={deep ? 0 : -1}
           aria-hidden={!deep}
           className={`grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 ${
-            deep ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+            deep ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0 max-md:hidden"
           }`}
         >
           <svg
