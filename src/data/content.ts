@@ -25,53 +25,53 @@ export const DEFAULT_CONTENT = {
     title: "CHỜ CHÚTTTT!",
     greeting: "Chào bạn! Mình là Bé Chút.",
     slogan: "Làm một Chút, mát lòng nhau!",
-    intro: "Chè Huế chính gốc, kể lại theo kiểu tụi mình. Kéo vòng chén để chọn, ưng chén nào thì ghé Chút nhé!",
+    intro: "Chè Huế chính gốc, kể lại kiểu tụi mình. Kéo vòng chén để chọn món nhé!",
   },
   signature: {
     title: "TINH TUYỂN VỊ HUẾ",
     subtitle: "Vị ngọt trong nét xưa",
-    body: "Năm chén làm nên tên tuổi nhà Chút.\nAi mới ghé lần đầu, mình gợi ý bắt đầu từ đây.",
+    body: "Năm chén làm nên tên tuổi nhà Chút.\nMới ghé lần đầu? Bắt đầu từ đây.",
   },
   story: {
     title: "CHUYỆN NHÀ CHÚT",
     chapters: [
       {
         heading: "Ra đời bên dòng Hương",
-        body: "Tháng 10/2026, giữa An Cựu, quầy chè nhỏ nhà Chút mở cửa. Mục tiêu đơn giản thôi: giữ vị chè Huế xưa, nhưng ăn theo kiểu của tụi mình bây giờ.",
+        body: "Tháng 10/2026, quầy chè nhỏ nhà Chút mở cửa ở An Cựu: giữ vị chè Huế xưa, ăn theo kiểu bây giờ.",
       },
       {
         heading: "Vì sao là “Chút”?",
-        body: "Nghĩa đen là “một chút” — chè trong chén nhỏ, vừa vặn, thanh tao như cách người Huế thưởng thức. Đọc lướt thì nghe như “Chờ chút!”, câu cửa miệng mỗi khi món ngon sắp dọn ra.",
+        body: "“Một chút” — chè chén nhỏ, vừa vặn, thanh tao kiểu Huế. Đọc lướt lại nghe như “Chờ chút!”, câu cửa miệng khi món ngon sắp ra.",
       },
       {
         heading: "Cả nhà đều là Chút",
-        body: "Chút Huế, Chút Bùi, Chút Mát, Chút Thanh, Mẹt Chút, Ngồi Chút — chữ “Chút” dẫn đường cho mọi thứ trong quán.",
+        body: "Chút Huế, Chút Bùi, Chút Mát, Chút Thanh, Mẹt Chút, Ngồi Chút — mọi thứ trong quán đều là Chút.",
       },
       {
         heading: "Hai người nấu chè",
-        body: "Đoàn Phước Trường Hải và Trần Văn Mận — hai đứa mê chè Huế, quyết định đem vị nhà mình kể lại cho thế hệ mình nghe.",
+        body: "Đoàn Phước Trường Hải và Trần Văn Mận — hai đứa mê chè Huế, kể lại vị nhà mình cho thế hệ mình.",
       },
     ],
   },
   menu: {
     title: "MENU CHÚT NÈ!",
-    body: "Mọi chén đều 17.000đ size M, 23.000đ size L.\nMỗi dòng còn có một set 89.000đ để ăn thử cả dòng.",
+    body: "Mọi chén 17.000đ (M) · 23.000đ (L).\nMỗi dòng có set 89.000đ để ăn thử cả dòng.",
   },
   met: {
     title: "MẸT CHÚT",
-    body: "Không biết chọn gì thì chọn hết! Mẹt Chút gom 14 món chè Huế vào một chiếc mẹt tre, mỗi chén một Chút: bùi có, mát có, thanh có, ngọt đậm cũng có. Đủ cho 3–4 người cùng nếm, cùng chấm điểm, cùng cãi nhau xem chén nào ngon nhất — rồi ngồi tám chuyện tới khuya.",
+    body: "Không biết chọn gì? Chọn hết! 14 chén chè Huế trên một mẹt tre — bùi, mát, thanh, ngọt đủ cả. Vừa cho 3–4 người cùng nếm, cùng cãi xem chén nào ngon nhất.",
   },
   ngoiChut: {
     title: "NGỒI CHÚT",
-    body: "Ghé quán, chọn một góc, gọi một mẹt. Ngồi Chút là ngồi tới khi hết chuyện để kể — mà chuyện thì chưa bao giờ hết.",
+    body: "Ghé quán, chọn một góc, gọi một mẹt. Ngồi Chút là ngồi tới khi hết chuyện — mà chuyện thì chưa bao giờ hết.",
   },
   loyalty: {
     title: "Mua 5 chén tặng 1 chén",
-    body: "Mỗi chén bạn mua, nhân viên cộng một dấu theo số điện thoại. Đủ 5 dấu, chén thứ 6 nhà Chút mời.",
+    body: "Mỗi chén mua được cộng một dấu theo số điện thoại. Đủ 5 dấu, chén thứ 6 nhà Chút mời.",
   },
   cta: {
     title: "Thèm rồi\nđúng không?",
-    body: "Đặt chè online, nhà Chút giao tận nơi — hoặc ghé quán ngồi Chút cho vui.",
+    body: "Đặt online, nhà Chút giao tận nơi — hoặc ghé quán Ngồi Chút.",
   },
 };
 

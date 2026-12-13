@@ -61,7 +61,7 @@ export default function Hero({ bowls, content }: { bowls: Product[]; content: Si
               {/* Bong bóng thoại bật lên */}
               <p
                 role="status"
-                className="bubble-loop text-left absolute left-[50%] top-[2%] w-max max-w-[44vw] rounded-[20px] rounded-bl-[4px] bg-red px-4 py-2.5 font-display text-[clamp(0.95rem,1.6vw,1.2rem)] font-semibold leading-snug text-cream shadow-[0_14px_30px_-14px_rgb(168_57_31/0.8)] md:left-[64%] md:top-[10%] md:px-5 md:py-3"
+                className="bubble-loop text-left absolute left-[50%] top-[2%] w-max max-w-[44vw] rounded-[20px] rounded-bl-[4px] bg-red-deep px-4 py-2.5 font-display text-[clamp(0.95rem,1.6vw,1.2rem)] font-semibold leading-snug text-cream shadow-[0_14px_30px_-14px_rgb(168_57_31/0.8)] md:left-[64%] md:top-[10%] md:px-5 md:py-3"
               >
                 <span className="bubble-loop-text block">
                   {content.greeting.split(/(?<=[!?.])\s+/).map((part, i) => (

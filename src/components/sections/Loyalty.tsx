@@ -93,7 +93,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
                   <li
                     key={i}
                     className={`grid aspect-square place-items-center rounded-full border-2 transition-[background-color,transform] duration-500 ease-[var(--ease-spring)] ${
-                      gift ? "border-yellow bg-yellow text-brown-deep" : on ? "scale-100 border-brown bg-red text-cream" : "scale-95 border-dashed border-brown/30 text-brown/50"
+                      gift ? "border-yellow bg-yellow text-brown-deep" : on ? "scale-100 border-brown bg-red-deep text-cream" : "scale-95 border-dashed border-brown/30 text-brown/50"
                     }`}
                     style={{ transitionDelay: `${i * 70}ms` }}
                   >

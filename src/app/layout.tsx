@@ -1,30 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Baloo_2 } from "next/font/google";
 import { SITE } from "@/data/content";
 import "./globals.css";
 
-// Bộ font "Pop vỉa hè Huế" (12/2026) — subset Latin + tiếng Việt, tự host.
-const linotte = localFont({
+// Bộ font theo banner "Tưng bừng khai trương" (12/2026) — subset Latin + tiếng Việt, tự host.
+// SVN-Gilroy: nội dung + tiêu đề (Heavy cho chữ lớn như "CHÈ CHÚT"); VL Sauber Script: câu viết tay ("Ẩm thực Chè Huế").
+const gilroy = localFont({
   src: [
-    { path: "../fonts/linotte-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/linotte-600.woff2", weight: "500 600", style: "normal" },
-    { path: "../fonts/linotte-700.woff2", weight: "700", style: "normal" },
-    { path: "../fonts/linotte-900.woff2", weight: "800 900", style: "normal" },
+    { path: "../fonts/gilroy-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/gilroy-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/gilroy-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/gilroy-700.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/gilroy-800.woff2", weight: "800", style: "normal" },
+    { path: "../fonts/gilroy-900.woff2", weight: "900", style: "normal" },
   ],
-  variable: "--font-linotte",
+  variable: "--font-gilroy",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
-const baloo = Baloo_2({
-  subsets: ["latin", "vietnamese"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-baloo",
-  display: "swap",
-});
-const bostly = localFont({
-  src: [{ path: "../fonts/bostly.woff2", weight: "100 900", style: "normal" }],
-  variable: "--font-bostly",
+const sauber = localFont({
+  src: [{ path: "../fonts/sauber-script.woff2", weight: "400", style: "normal" }],
+  variable: "--font-sauber",
   display: "swap",
   fallback: ["cursive"],
 });
@@ -79,7 +75,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`${linotte.variable} ${baloo.variable} ${bostly.variable}`}>
+    <html lang="vi" suppressHydrationWarning className={`${gilroy.variable} ${sauber.variable}`}>
       <head>
         {/* Màn hình chờ chỉ hiện 1 lần mỗi phiên: ẩn ngay trước khi vẽ nếu đã xem; nếu chưa, tạm dừng animation vào cảnh của Hero */}
         <script

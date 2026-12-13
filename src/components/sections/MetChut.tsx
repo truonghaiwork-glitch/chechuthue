@@ -34,7 +34,7 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
   const add = () => cart.addSet(met.id, met.name, met.image, met.price);
 
   return (
-    <section id="met-chut" ref={root} aria-labelledby="met-title" className="relative overflow-hidden bg-yellow py-20 md:py-28">
+    <section id="met-chut" ref={root} aria-labelledby="met-title" className="on-dark relative overflow-hidden bg-red-deep py-20 md:py-28">
       <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
         <div className="relative mx-auto aspect-square w-full max-w-[620px]">
           <div data-met-tray className="absolute inset-0 will-change-transform">
@@ -47,23 +47,23 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
                 <Image src={item.topshot} alt={`Chén ${item.name} nhìn từ trên xuống`} fill sizes="240px" className="object-contain" />
               </div>
             </div>
-            <p className="mt-2 text-center font-sans text-lg font-bold text-brown">{item.name}</p>
+            <p className="mt-2 text-center font-sans text-lg font-bold text-cream">{item.name}</p>
           </div>
         </div>
 
         <div>
-          <h2 id="met-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)] text-brown">
+          <h2 id="met-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)] text-cream">
             {content.title}
           </h2>
-          <p className="text-justify-body mt-4 max-w-[56ch] text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
+          <p className="text-justify-body mt-4 max-w-[56ch] text-[17px] leading-relaxed text-cream md:text-lg">{content.body}</p>
 
           <div className="mt-7 flex flex-wrap items-end gap-x-5 gap-y-2">
-            <p className="tabular font-sans text-[clamp(2.6rem,5vw,3.6rem)] font-bold leading-none tracking-[-0.02em] text-blue">{vnd(met.price)}</p>
-            <p className="tabular pb-1 text-lg text-brown/75 line-through decoration-red decoration-2">{vnd(met.originalPrice)}</p>
+            <p className="tabular font-sans text-[clamp(2.6rem,5vw,3.6rem)] font-bold leading-none tracking-[-0.02em] text-yellow">{vnd(met.price)}</p>
+            <p className="tabular pb-1 text-lg text-cream line-through decoration-yellow decoration-2">{vnd(met.originalPrice)}</p>
             <p className="tabular mb-1 rounded-full bg-brown px-3 py-1 text-[15px] font-bold text-yellow">Tiết kiệm {vnd(saving)}</p>
           </div>
 
-          <button type="button" onClick={add} className="btn btn-red mt-6">
+          <button type="button" onClick={add} className="btn btn-cream mt-6">
             <IconPlus size={18} /> Thêm Mẹt Chút vào giỏ
           </button>
 
@@ -76,9 +76,9 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
                   onFocus={() => setFocus(i)}
                   onClick={() => setFocus(i)}
                   aria-pressed={focus === i}
-                  className={`flex min-h-11 w-full items-center gap-2 border-b border-brown/15 text-left text-[15px] font-bold leading-tight transition-colors md:text-[16px] ${focus === i ? "font-bold text-blue-deep" : "text-brown hover:text-blue-deep-deep"}`}
+                  className={`flex min-h-11 w-full items-center gap-2 border-b border-cream/20 text-left text-[15px] font-bold leading-tight transition-colors md:text-[16px] text-cream underline-offset-4 ${focus === i ? "underline decoration-yellow decoration-2" : "hover:underline hover:decoration-cream/50"}`}
                 >
-                  <span className={`size-2 shrink-0 rounded-full transition-colors ${focus === i ? "bg-blue" : "bg-brown/25"}`} aria-hidden />
+                  <span className={`size-2 shrink-0 rounded-full transition-colors ${focus === i ? "bg-yellow" : "bg-cream/35"}`} aria-hidden />
                   {it.name}
                 </button>
               </li>

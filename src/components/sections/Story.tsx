@@ -150,7 +150,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
               className={`fade-foot-long relative mx-auto block h-auto w-full ${animated ? "max-md:h-full max-md:w-auto" : ""}`}
             />
             {/* Bảng tên ngay dưới phần thân Bé Chút */}
-            <p className="absolute left-1/2 top-[86%] -translate-x-1/2 -rotate-3 whitespace-nowrap rounded-full border-2 border-cream bg-red px-6 py-2 font-display text-[clamp(1.1rem,2vw,1.5rem)] font-extrabold leading-none text-cream shadow-[0_14px_30px_-12px_rgb(0_0_0/0.6)] md:px-8 md:py-3">
+            <p className="absolute left-1/2 top-[86%] -translate-x-1/2 -rotate-3 whitespace-nowrap rounded-full border-2 border-cream bg-red-deep px-6 py-2 font-display text-[clamp(1.1rem,2vw,1.5rem)] font-extrabold leading-none text-cream shadow-[0_14px_30px_-12px_rgb(0_0_0/0.6)] md:px-8 md:py-3">
               Bé Chút
             </p>
           </div>

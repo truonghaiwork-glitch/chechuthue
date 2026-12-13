@@ -47,7 +47,7 @@ export default function ChatBubble() {
       {hint && !dismissed && (
         <div className="relative mb-2 flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-brown shadow-[0_12px_28px_-12px_rgb(43_20_11/0.55)] ring-1 ring-brown/10">
           <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
-          <button type="button" aria-label="Ẩn lời nhắn" onClick={() => setDismissed(true)} className="grid size-8 place-items-center rounded-full text-brown-soft hover:bg-paper hover:text-brown">
+          <button type="button" aria-label="Ẩn lời nhắn" onClick={() => setDismissed(true)} className="relative grid size-8 place-items-center rounded-full after:absolute after:-inset-1.5 after:content-[''] text-brown-soft hover:bg-paper hover:text-brown">
             <IconClose size={14} />
           </button>
         </div>

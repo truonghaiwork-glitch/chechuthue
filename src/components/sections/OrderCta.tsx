@@ -40,7 +40,7 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
           <h2 id="cta-title" className="whitespace-pre-line font-display text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.95] text-yellow">
             {content.title}
           </h2>
-          <p className="text-justify-body mt-4 max-w-[42ch] text-[17px] leading-relaxed text-cream/85 md:text-lg">{content.body}</p>
+          <p className="text-justify-body mt-4 max-w-[42ch] text-[17px] leading-relaxed text-cream md:text-lg">{content.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" className="btn btn-cream !min-h-14 !px-7 !text-lg" onClick={() => cart.open()}>
               <IconBag /> Đặt chè ngay

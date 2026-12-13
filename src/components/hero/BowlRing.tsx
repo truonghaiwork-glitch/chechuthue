@@ -375,7 +375,7 @@ export default function BowlRing({ bowls, mascot }: Props) {
         >
 
           <span
-            className={`grid place-items-center rounded-full bg-red text-cream shadow-[0_10px_24px_-10px_rgb(168_57_31/0.7)] transition-[width,height] duration-300 ${hoverIdx !== null ? "size-14" : "size-16"}`}
+            className={`grid place-items-center rounded-full bg-red-deep text-cream shadow-[0_10px_24px_-10px_rgb(168_57_31/0.7)] transition-[width,height] duration-300 ${hoverIdx !== null ? "size-14" : "size-16"}`}
           >
             {hoverIdx !== null ? <span className="font-label text-[15px] font-extrabold">Xem</span> : <IconDrag size={30} />}
           </span>

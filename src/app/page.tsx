@@ -18,6 +18,7 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import MascotBuddy from "@/components/mascot/MascotBuddy";
 import ChatBubble from "@/components/ui/ChatBubble";
 import Splash from "@/components/ui/Splash";
+import SectionFade from "@/components/ui/SectionFade";
 import SoundManager from "@/components/ui/SoundManager";
 import { HERO_ORDER } from "@/data/menu";
 import { tie, tieAll } from "@/lib/typo";
@@ -44,21 +45,31 @@ export default async function Home() {
         {/* 0. Banner */}
         <Banner />
         {/* 1. Món */}
+        <SectionFade from="var(--chut-brown-deep)" />
         <Hero bowls={withPhoto} content={content.hero} />
         <Menu lines={menu.lines} products={menu.products} content={content.menu} />
+        <SectionFade from="var(--chut-cream)" />
         <MetChut met={menu.met} content={content.met} />
+        <SectionFade from="var(--chut-red-deep)" />
         <Signature items={signature} content={content.signature} />
+        <SectionFade from="var(--chut-brown)" />
         <KhachNoiChut />
         {/* 2. Thương hiệu */}
         <Story content={content.story} />
+        <SectionFade from="var(--chut-brown-deep)" />
         <TvcSection />
         {/* 3. Trải nghiệm tại quán */}
+        <SectionFade from="var(--chut-cream)" />
         <ChutVui />
+        <SectionFade from="var(--chut-red-deep)" />
         <NgoiChut content={content.ngoiChut} />
         {/* 4. Giữ chân + chốt đơn */}
+        <SectionFade from="var(--chut-paper)" />
         <Loyalty content={content.loyalty} />
+        <SectionFade from="var(--chut-cream)" />
         <OrderCta content={content.cta} />
       </main>
+      <SectionFade from="var(--chut-red-deep)" />
       <Footer />
       <CartDrawer />
       <MascotBuddy />

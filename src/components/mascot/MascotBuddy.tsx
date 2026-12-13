@@ -69,7 +69,7 @@ export default function MascotBuddy() {
       <div
         className={`pointer-events-none fixed bottom-0 left-2 z-[70] flex items-end gap-1 transition-[transform,opacity] duration-500 ease-[var(--ease-spring)] md:left-6 ${
           shown ? "translate-y-0 opacity-100" : "translate-y-[70%] opacity-0"
-        } ${/* mobile: chỉ ló ra khi đang nói, để không che nội dung */ shown && !text ? "max-md:translate-y-[85%] max-md:opacity-0" : ""}`}
+        } ${/* mobile: màn hẹp, lời nhắc theo từng phần sẽ che chữ đang đọc → chỉ hiện khi Bé Chút phản ứng (thêm món, đặt đơn) */ !reaction ? "max-md:hidden" : ""}`}
         aria-hidden
       >
         {pose && (
