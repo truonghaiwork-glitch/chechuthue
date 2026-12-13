@@ -52,12 +52,12 @@ export default function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-[80] transition-[background-color,box-shadow] duration-300 ${
-        scrolled || open ? "bg-cream/95 shadow-[0_8px_24px_-18px_rgb(43_20_11/0.5)] backdrop-blur-sm" : "bg-cream/95 backdrop-blur-sm"
+        scrolled || open ? "on-dark bg-brown-deep/95 shadow-[0_8px_24px_-14px_rgb(0_0_0/0.6)] backdrop-blur-sm" : "on-dark bg-brown-deep/95 backdrop-blur-sm"
       }`}
     >
       <div className="mx-auto flex h-[var(--header-h)] max-w-[1320px] items-center gap-4 px-4 md:px-8">
         <a href="#banner" onClick={go("banner")} className="flex min-h-11 items-center" aria-label="Chè Chút — về đầu trang" translate="no">
-          <Image src="/brand/logo-chinh-duong.svg" alt="Chè Chút" width={64} height={57} priority className="h-[50px] w-auto" />
+          <Image src="/brand/logo-chinh-am.svg" alt="Chè Chút" width={64} height={57} priority className="h-[50px] w-auto" />
         </a>
         <nav aria-label="Điều hướng chính" className="ml-auto hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -66,7 +66,7 @@ export default function Header() {
                 <a
                   href={`#${n.id}`}
                   onClick={go(n.id)}
-                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-medium text-brown transition-colors hover:bg-red/10 hover:text-red-deep"
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] font-medium text-cream transition-colors hover:bg-cream/10 hover:text-yellow"
                 >
                   {n.label}
                 </a>
@@ -79,13 +79,13 @@ export default function Header() {
           <button
             type="button"
             onClick={() => cart.open()}
-            className="btn relative !min-h-11 !px-4 bg-blue text-cream shadow-[0_6px_18px_-8px_rgb(14_87_119/0.7)] hover:bg-blue-deep"
+            className="btn relative !min-h-11 !px-4 bg-yellow text-brown shadow-[0_4px_0_var(--chut-brown)] hover:bg-cream"
             aria-label={`Giỏ hàng, ${count} món`}
           >
             <IconBag />
             <span className="hidden sm:inline">Giỏ hàng</span>
             <span
-              className={`tabular grid min-w-6 place-items-center rounded-full bg-cream px-1.5 text-sm font-bold text-blue-deep ${bumping ? "animate-bump" : ""}`}
+              className={`tabular grid min-w-6 place-items-center rounded-full bg-brown px-1.5 text-sm font-bold text-yellow ${bumping ? "animate-bump" : ""}`}
               aria-hidden
             >
               {count}
@@ -93,7 +93,7 @@ export default function Header() {
           </button>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full text-brown lg:hidden"
+            className="grid size-11 place-items-center rounded-full text-cream lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -110,8 +110,8 @@ export default function Header() {
       >
         <ul className="min-h-0 px-4 pb-1" inert={!open}>
           {NAV.map((n) => (
-            <li key={n.id} className="border-t border-brown/12 first:border-t-0">
-              <a href={`#${n.id}`} onClick={go(n.id)} className="flex min-h-12 items-center font-display text-xl font-semibold text-brown">
+            <li key={n.id} className="border-t border-cream/15 first:border-t-0">
+              <a href={`#${n.id}`} onClick={go(n.id)} className="flex min-h-12 items-center font-display text-xl font-semibold text-cream">
                 {n.label}
               </a>
             </li>

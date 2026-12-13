@@ -721,18 +721,36 @@ summary,
   z-index: 5;
   height: 0;
   pointer-events: none;
+  --fade-h: clamp(120px, 15vw, 220px);
+  --fade-mid: color-mix(in oklab, var(--fade-from), var(--fade-to));
 }
 .section-fade::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: clamp(64px, 9vw, 120px);
+  inset-inline: 0;
+  top: calc(var(--fade-h) * var(--fade-above) * -1);
+  height: var(--fade-h);
+  /* Phía trên: phủ dần màu trung gian lên màu phần trên; phía dưới: tan dần vào màu phần dưới.
+     Các nấc theo đường smoothstep để hai đầu dải không lộ mép. */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--fade-from), transparent 100%) 0%,
+    color-mix(in oklab, var(--fade-mid), transparent 90%) calc(var(--fade-above) * 25%),
+    color-mix(in oklab, var(--fade-mid), transparent 50%) calc(var(--fade-above) * 60%),
+    var(--fade-mid) calc(var(--fade-above) * 100%),
+    color-mix(in oklab, var(--fade-mid), transparent 50%) calc(var(--fade-above) * 100% + (100% - var(--fade-above) * 100%) * 0.4),
+    color-mix(in oklab, var(--fade-to), transparent 90%) calc(var(--fade-above) * 100% + (100% - var(--fade-above) * 100%) * 0.75),
+    color-mix(in oklab, var(--fade-to), transparent 100%) 100%
+  );
+}
+/* Dải chỉ nằm dưới ranh giới (above = 0): bắt đầu đặc bằng màu phần trên rồi tan dần. */
+.section-fade[data-below]::before {
   background: linear-gradient(
     to bottom,
     var(--fade-from) 0%,
-    color-mix(in srgb, var(--fade-from) 72%, transparent) 22%,
-    color-mix(in srgb, var(--fade-from) 42%, transparent) 46%,
-    color-mix(in srgb, var(--fade-from) 16%, transparent) 72%,
-    transparent 100%
+    color-mix(in oklab, var(--fade-from) 70%, var(--fade-to)) 22%,
+    color-mix(in oklab, var(--fade-mid), transparent 35%) 48%,
+    color-mix(in oklab, var(--fade-mid), transparent 82%) 75%,
+    color-mix(in oklab, var(--fade-to), transparent 100%) 100%
   );
 }

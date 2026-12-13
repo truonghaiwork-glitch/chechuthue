@@ -45,31 +45,32 @@ export default async function Home() {
         {/* 0. Banner */}
         <Banner />
         {/* 1. Món */}
-        <SectionFade from="var(--chut-brown-deep)" />
+        <SectionFade from="var(--chut-brown-deep)" to="var(--chut-cream)" above={0} />
         <Hero bowls={withPhoto} content={content.hero} />
         <Menu lines={menu.lines} products={menu.products} content={content.menu} />
-        <SectionFade from="var(--chut-cream)" />
+        <SectionFade from="var(--chut-cream)" to="var(--chut-red-deep)" />
         <MetChut met={menu.met} content={content.met} />
-        <SectionFade from="var(--chut-red-deep)" />
+        <SectionFade from="var(--chut-red-deep)" to="var(--chut-brown)" />
         <Signature items={signature} content={content.signature} />
-        <SectionFade from="var(--chut-brown)" />
+        <SectionFade from="var(--chut-brown)" to="var(--chut-cream)" />
         <KhachNoiChut />
         {/* 2. Thương hiệu */}
+        <SectionFade from="var(--chut-cream)" to="var(--chut-brown-deep)" />
         <Story content={content.story} />
-        <SectionFade from="var(--chut-brown-deep)" />
+        <SectionFade from="var(--chut-brown-deep)" to="var(--chut-cream)" />
         <TvcSection />
         {/* 3. Trải nghiệm tại quán */}
-        <SectionFade from="var(--chut-cream)" />
+        <SectionFade from="var(--chut-cream)" to="var(--chut-red-deep)" />
         <ChutVui />
-        <SectionFade from="var(--chut-red-deep)" />
+        <SectionFade from="var(--chut-red-deep)" to="var(--chut-paper)" />
         <NgoiChut content={content.ngoiChut} />
         {/* 4. Giữ chân + chốt đơn */}
-        <SectionFade from="var(--chut-paper)" />
+        <SectionFade from="var(--chut-paper)" to="var(--chut-cream)" />
         <Loyalty content={content.loyalty} />
-        <SectionFade from="var(--chut-cream)" />
+        <SectionFade from="var(--chut-cream)" to="var(--chut-red-deep)" />
         <OrderCta content={content.cta} />
       </main>
-      <SectionFade from="var(--chut-red-deep)" />
+      <SectionFade from="var(--chut-red-deep)" to="var(--chut-cream)" />
       <Footer />
       <CartDrawer />
       <MascotBuddy />

@@ -214,6 +214,8 @@ export default function Banner() {
           sizes="100vw"
           className="object-cover object-[70%_50%] md:object-center"
         />
+        {/* Mép dưới ảnh sẫm dần về Nâu Sô-cô-la để nối liền dải chuyển màu xuống Hero */}
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-brown-deep" />
       </div>
 
       <div className="kt-frame relative md:h-full">
