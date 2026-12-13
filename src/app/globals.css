@@ -521,6 +521,16 @@ summary,
   25% { transform: rotate(-4deg); }
   75% { transform: rotate(4deg); }
 }
+/* banner trên màn hình chờ phóng chậm về đúng cỡ — khớp với banner thật lộ ra phía sau khi mở */
+.splash-art {
+  animation: splash-art 3.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* chỉ phóng, không làm mờ từ 0: nếu trình duyệt bóp khung hình thì banner vẫn hiện đủ */
+@keyframes splash-art {
+  from {
+    transform: scale(1.06);
+  }
+}
 .splash-dot {
   display: inline-block;
   animation: splash-dot 0.9s ease-in-out infinite;
@@ -542,6 +552,7 @@ summary,
 }
 @media (prefers-reduced-motion: reduce) {
   .splash-logo,
+  .splash-art,
   .splash-dot,
   .splash-bar {
     animation: none !important;

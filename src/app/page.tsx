@@ -28,6 +28,9 @@ import { tie, tieAll } from "@/lib/typo";
 // Làm mới dữ liệu menu/nội dung từ Supabase mỗi 60 giây
 export const revalidate = 60;
 
+// Bật/tắt phần Hero (vòng chén quanh Bé Chút)
+const SHOW_HERO = false;
+
 export default async function Home() {
   const [rawMenu, rawContent] = await Promise.all([getMenu(), getContent()]);
   const content = tieAll(rawContent);
@@ -48,7 +51,9 @@ export default async function Home() {
         <Banner />
         {/* 1. Món */}
         <SectionFade from="var(--chut-brown-deep)" to="var(--chut-cream)" above={0} />
-        <Hero bowls={withPhoto} content={content.hero} />
+        {/* Hero vòng chén 3D: tạm ẩn theo yêu cầu chủ quán (13/12). Code vẫn giữ nguyên ở Hero.tsx + components/hero/;
+            muốn bật lại chỉ cần đổi SHOW_HERO = true (và đặt lại liên kết "Bé Chút" trên header về #top). */}
+        {SHOW_HERO && <Hero bowls={withPhoto} content={content.hero} />}
         <Menu lines={menu.lines} products={menu.products} content={content.menu} />
         <SectionFade from="var(--chut-cream)" to="var(--chut-red-deep)" />
         <MetChut met={menu.met} content={content.met} />

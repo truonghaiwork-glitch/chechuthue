@@ -276,8 +276,8 @@ export default function Banner() {
       </div>
 
       <a
-        href="#top"
-        onClick={go("top")}
+        href="#menu"
+        onClick={go("menu")}
         className="kt-scroll absolute bottom-4 left-1/2 z-10 hidden min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-cream/95 px-5 font-label text-[15px] font-bold text-brown shadow-[0_4px_0_var(--chut-brown)] ring-2 ring-brown transition-transform duration-300 hover:-translate-y-0.5 md:inline-flex"
       >
         Cuộn xuống xem chè
