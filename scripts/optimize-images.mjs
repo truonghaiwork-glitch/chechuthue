@@ -44,6 +44,20 @@ export const BOWL_45_NAMED = {
   "Chè đậu ngự": "dau-ngu", "Chè đậu đen": "dau-den", "Chè khoai môn": "khoai-mon",
   "Chè nhãn nhục": "nhan-nhuc", "Chè bưởi": "buoi", "Chè kê": "hat-ke",
 };
+// Ảnh chén đã chỉnh (bỏ logo, chủ quán duyệt 13/12) — ưu tiên hơn ảnh gốc "45 degree/"
+const EDITED = "Ảnh chén chè/Đã chỉnh - bỏ logo";
+export const BOWL_EDITED = {
+  "dau-van": "Chè Đậu Ván", "dau-ngu": "Chè Đậu Ngự", "bot-loc-heo-quay": "Chè Bột Lọc Heo Quay", "hat-ke": "Chè Hạt Kê", "bot-loc-dau-xanh": "Chè Bột Lọc Dừa",
+  "dau-do": "Chè Đậu Đỏ", "dau-den": "Chè Đậu Đen", "dau-xanh": "Chè Đậu Xanh", "khoai-tia": "Chè Khoai Tía", "khoai-mon": "Chè Khoai Môn",
+  "bap-con-hen": "Chè Bắp Cồn Hến", "nhan-nhuc": "Chè Nhãn Nhục", "hat-sen-long-nhan": "Chè Hạt Sen Long Nhãn", "dau-xanh-danh": "Chè Đậu Xanh Đánh", "hat-sen": "Chè Hạt Sen",
+  "trai-cay": "Chè Trái Cây Dầm Đường", "suong-sao": "Thạch Sương Sáo", "buoi": "Chè Bưởi", "hoa-cau": "Chè Hoa Cau", "chuoi": "Chè Chuối",
+};
+// Ảnh đã chỉnh có lớp nhiễu alpha 1–10 phủ khắp khung (không thấy được) làm trim cắt sai → xoá trước khi trim
+async function cleanAlpha(file, floor = 10) {
+  const { data, info } = await sharp(file, { limitInputPixels: false }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 3; i < data.length; i += 4) if (data[i] <= floor) data[i] = 0;
+  return sharp(data, { raw: info }).png().toBuffer();
+}
 // bản typo mới nhất chủ quán cập nhật (16/11)
 const TYPO = { "chút huế typo_1.svg": "typo-hue.svg", "Chút bùi typo.svg": "typo-bui.svg", "Chút mát typo_1.svg": "typo-mat.svg", "chú thanh typo.svg": "typo-thanh.svg" };
 const MASCOT = {
@@ -121,6 +135,11 @@ if (want("bowls")) {
     const file = src("45 degree", `${n}.png`);
     if (await exists(file)) await webp(file, await out("bowls", `${slug}.webp`), { width: 720, trim: true, quality: 82 });
   }));
+  await run("bowls 45° (đã chỉnh, bỏ logo)", Object.entries(BOWL_EDITED).map(([slug, name]) => async () => {
+    const file = src(EDITED, `1 ${name}.png`);
+    if (await exists(file)) await webp(await cleanAlpha(file), await out("bowls", `${slug}.webp`), { width: 720, trim: true, quality: 82 });
+    else console.warn("  thiếu ảnh đã chỉnh:", name);
+  }));
   await run("topshot", Object.entries(BOWL_TOP).map(([n, slug]) => async () =>
     webp(src("topshot", `${n}.png`), await out("topshot", `${slug}.webp`), { width: 520, trim: true, quality: 82 })));
 }
@@ -178,9 +197,9 @@ if (want("posters")) {
     jobs.push(async () => webp(await posterSrc(P1_UPDATE[i], `pos ${i}.png`), await out("posters", `p1-${i}.webp`), { width: 1100, quality: 80 }));
   }
   jobs.push(async () => webp(await posterSrc("Poster chính.png", "Poster chính.png"), await out("posters", "p1-main.webp"), { width: 1400, quality: 82 }));
-  jobs.push(async () => webp(src("mâm.png"), await out("met", "mam.webp"), { width: 1400, trim: true, quality: 84 }));
-  jobs.push(makeOgImage);
-  await run("posters + mâm + og", jobs);
+  jobs.push(async () => webp((await exists(src(EDITED, "Mâm chè.png"))) ? await cleanAlpha(src(EDITED, "Mâm chè.png")) : src("mâm.png"), await out("met", "mam.webp"), { width: 1400, trim: true, quality: 84 }));
+  // ảnh chia sẻ link giờ dựng từ banner: node scripts/make-og.mjs (makeOgImage cũ giữ lại để tham khảo)
+  await run("posters + mâm", jobs);
 }
 
 if (want("card")) {
