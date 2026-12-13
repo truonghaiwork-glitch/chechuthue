@@ -107,7 +107,7 @@ export default function PromoPopup() {
           data-autofocus
           onClick={() => setOpen(false)}
           aria-label="Đóng ưu đãi"
-          className="absolute -right-3 -top-3 grid size-11 place-items-center rounded-full border-2 border-cream bg-brown-deep text-cream shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)] transition-transform hover:scale-105 active:scale-95"
+          className="absolute right-2 top-2 sm:-right-3 sm:-top-3 grid size-11 place-items-center rounded-full border-2 border-cream bg-brown-deep text-cream shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)] transition-transform hover:scale-105 active:scale-95"
         >
           <IconClose size={20} />
         </button>
