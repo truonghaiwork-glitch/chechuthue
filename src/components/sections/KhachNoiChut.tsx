@@ -11,7 +11,7 @@ export default function KhachNoiChut() {
         </div>
       </div>
       {/* Ngọ Môn nét vẽ chạy dọc chân khối */}
-      <ArchOverlay name="ngo-mon" className="inset-x-0 bottom-0 mx-auto w-[min(100%,1500px)] text-cream opacity-[0.09]" />
+      <ArchOverlay name="ngo-mon" className="inset-x-0 bottom-0 mx-auto w-[min(100%,1200px)] text-cream opacity-[0.09]" />
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 id="khach-title" className="title-gilroy whitespace-nowrap text-[clamp(2.1rem,3.8vw,3.4rem)] text-yellow">

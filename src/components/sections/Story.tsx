@@ -101,7 +101,8 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
       >
         <Image src="/images/story/cau-truong-tien.webp" alt="" fill sizes="100vw" quality={90} className="object-cover object-[50%_55%] blur-[14px]" />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(28_12_6/0.75)_0%,rgb(42_15_8/0.35)_45%,rgb(42_15_8/0.15)_75%,rgb(42_15_8/0.45)_100%)]" />
+      {/* Mép trên/dưới tan về đúng màu Nâu Sô-cô-la của Khách nói Chút và Xem Chút → không lộ đường nối ảnh */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--chut-brown-deep)_0px,rgb(42_15_8/0.6)_90px,rgb(42_15_8/0)_clamp(160px,22vh,260px)),linear-gradient(to_top,var(--chut-brown-deep)_0px,rgb(42_15_8/0.6)_90px,rgb(42_15_8/0)_clamp(160px,22vh,260px)),linear-gradient(to_bottom,rgb(28_12_6/0.45)_0%,rgb(42_15_8/0.3)_45%,rgb(42_15_8/0.15)_75%,rgb(42_15_8/0.3)_100%)]" />
 
       <div className={`mx-auto grid h-full max-w-[1320px] items-center gap-8 px-4 md:px-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] ${animated ? "min-h-[100svh] py-[calc(var(--header-h)+1rem)] max-md:flex max-md:h-[100svh] max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:pb-3" : "py-20 md:py-28"}`}>
         <div>

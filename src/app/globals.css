@@ -805,28 +805,32 @@ summary,
   position: absolute;
   pointer-events: none;
   background-color: currentColor;
-  -webkit-mask-image: var(--arch-img), var(--arch-fade);
-  mask-image: var(--arch-img), var(--arch-fade);
+  /* nét vẽ bị cắt ở mép ảnh → luôn tan dần hai bên (--arch-side) để không lộ cạnh thẳng khi màn hình rộng hơn hình */
+  --arch-side: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-image: var(--arch-img), var(--arch-fade), var(--arch-side);
+  mask-image: var(--arch-img), var(--arch-fade), var(--arch-side);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-size: contain, 100% 100%;
-  mask-size: contain, 100% 100%;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  -webkit-mask-size: contain, 100% 100%, 100% 100%;
+  mask-size: contain, 100% 100%, 100% 100%;
+  -webkit-mask-composite: source-in, source-in;
+  mask-composite: intersect, intersect;
 }
 .arch-ngo-mon {
   --arch-img: url("/images/overlay/ngo-mon.webp");
   --arch-fade: linear-gradient(to top, #000 45%, transparent 100%);
   aspect-ratio: 1125 / 520;
-  -webkit-mask-position: bottom center, 0 0;
-  mask-position: bottom center, 0 0;
+  -webkit-mask-position: bottom center, 0 0, 0 0;
+  mask-position: bottom center, 0 0, 0 0;
 }
 .arch-lau-goc {
   --arch-img: url("/images/overlay/lau-goc.webp");
   --arch-fade: linear-gradient(to left, #000 55%, transparent 100%);
+  /* bám mép phải section nên chỉ tan bên trái */
+  --arch-side: linear-gradient(to right, transparent 0%, #000 18%);
   aspect-ratio: 900 / 956;
-  -webkit-mask-position: bottom right, 0 0;
-  mask-position: bottom right, 0 0;
+  -webkit-mask-position: bottom right, 0 0, 0 0;
+  mask-position: bottom right, 0 0, 0 0;
 }
 
 /* Khoét hoạ tiết sóng quanh nét vẽ kiến trúc để hai lớp không chồng lên nhau:
@@ -836,8 +840,19 @@ summary,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  -webkit-mask-image: var(--hole);
-  mask-image: var(--hole);
+  /* --hole-x (nếu có): vùng ngoài bề ngang công trình vẫn giữ sóng → cộng (add) với --hole */
+  --hole-x: linear-gradient(transparent, transparent);
+  -webkit-mask-image: var(--hole), var(--hole-x);
+  mask-image: var(--hole), var(--hole-x);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+/* Ngọ Môn căn giữa, rộng --aw: sóng quay lại dần ở hai bên ngoài công trình */
+.arch-hole.ngo-mon-bottom,
+.arch-hole.ngo-mon-top {
+  --hole-x: linear-gradient(to right,
+    #000 calc(50% - var(--aw) * 0.5), transparent calc(50% - var(--aw) * 0.3),
+    transparent calc(50% + var(--aw) * 0.3), #000 calc(50% + var(--aw) * 0.5));
 }
 /* Tích điểm: lầu góc ở góc phải trên, rộng min(80vw, 640px) */
 .arch-hole.lau-goc-tr {
@@ -846,12 +861,14 @@ summary,
 }
 /* Ngọ Môn ở chân khối (Khách nói Chút), rộng min(100%, 1500px) */
 .arch-hole.ngo-mon-bottom {
-  --ah: calc(min(100vw, 1500px) * 0.462);
+  --aw: min(100vw, 1200px);
+  --ah: calc(var(--aw) * 0.462);
   --hole: linear-gradient(to top, transparent 0, transparent calc(var(--ah) * 0.3), rgb(0 0 0 / 0.4) calc(var(--ah) * 0.6), #000 calc(var(--ah) * 0.95));
 }
 /* Ngọ Môn ở đỉnh khối (Footer), rộng min(100%, 1400px) */
 .arch-hole.ngo-mon-top {
-  --ah: calc(min(100vw, 1400px) * 0.462);
+  --aw: min(100vw, 1400px);
+  --ah: calc(var(--aw) * 0.462);
   --hole: linear-gradient(to bottom, transparent 0, transparent calc(var(--ah) * 0.35), rgb(0 0 0 / 0.4) calc(var(--ah) * 0.6), #000 calc(var(--ah) * 0.85));
 }
 
