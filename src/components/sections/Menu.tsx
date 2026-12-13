@@ -7,6 +7,7 @@ import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart, type Size, type Temp } from "@/components/cart/store";
 import { IconBowl, IconCold, IconHot, IconPlus, IconStar } from "@/components/ui/Icons";
+import ImageZoom from "@/components/ui/ImageZoom";
 
 // Màu riêng từng dòng (bảng "Pop vỉa hè Huế"): Huế = Đỏ Đậu, Bùi = Vàng (chữ Nâu), Mát = Lá Dứa, Thanh = Men Lam.
 // line: màu nền nhãn/bóng · on: chữ trên nền đó · ink: chữ màu dòng trên nền Kem · edge: viền thẻ (Bùi dùng Nâu vì Vàng quá nhạt trên Kem).
@@ -166,9 +167,19 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
           <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[13px] font-bold uppercase tracking-[0.04em] text-brown-deep shadow-[0_6px_14px_-8px_rgb(43_20_11/0.6)]">
             <IconStar size={13} /> Ăn thử cả dòng
           </span>
-          <div className="relative aspect-[1100/1685] w-24 shrink-0 overflow-hidden rounded-[12px] lg:w-full">
-            <Image src={line.metImage} alt={`Poster ${line.metName} — 5 chén chè của dòng`} fill sizes="(max-width: 1023px) 96px, 340px" className="object-cover" />
-          </div>
+          {/* bấm vào ảnh set → xem poster to */}
+          <ImageZoom
+            src={line.metImage}
+            alt={`Poster ${line.metName} — 5 chén chè của dòng`}
+            width={1100}
+            height={1686}
+            caption={`${line.metName} · ${vnd(line.metPrice)}`}
+            className="block w-24 shrink-0 rounded-[12px] lg:w-full"
+          >
+            <span className="relative block aspect-[1100/1685] w-full overflow-hidden rounded-[12px]">
+              <Image src={line.metImage} alt="" fill sizes="(max-width: 1023px) 96px, 340px" className="object-cover transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover/zoom:scale-[1.04]" />
+            </span>
+          </ImageZoom>
           <div className="min-w-0 flex-1 lg:mt-4 lg:flex lg:items-center lg:justify-between lg:gap-3">
             <div className="min-w-0">
               <p className="whitespace-nowrap font-sans text-[22px] font-bold leading-tight tracking-[-0.01em] text-[var(--line-ink)]">{line.metName}</p>

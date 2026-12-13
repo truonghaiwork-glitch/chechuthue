@@ -911,3 +911,28 @@ summary,
 @media (prefers-reduced-motion: reduce) {
   .kt-text-shine { display: none; }
 }
+
+/* Xem ảnh to (ImageZoom): ảnh nảy nhẹ lên, nền mờ dần */
+.img-zoom[open] {
+  animation: img-zoom-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.img-zoom[open]::backdrop {
+  animation: img-zoom-fade 0.3s ease-out;
+}
+@keyframes img-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+  }
+}
+@keyframes img-zoom-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-zoom[open],
+  .img-zoom[open]::backdrop {
+    animation: none;
+  }
+}
