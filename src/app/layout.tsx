@@ -41,9 +41,9 @@ export const metadata: Metadata = {
     siteName: "Chè Chút",
     title: "Chè Chút - Ẩm thực Chè Huế",
     description: "Làm một Chút, mát lòng nhau! Chè Huế chính gốc, đặt online, Mẹt Chút 14 món chỉ 189.000đ.",
-    images: [{ url: "/og-che-chut.jpg?v=2", width: 1200, height: 630, alt: "Bé Chút cầm hai chén chè Hạt Sen và Khoai Tía — Chè Chút, chè Huế ở An Cựu" }],
+    images: [{ url: "/og-che-chut.jpg?v=3", width: 1200, height: 630, alt: "Banner Chè Chút tưng bừng khai trương — Ẩm thực Chè Huế, Bé Chút cùng mâm chè, 75 Võ Nguyên Giáp, An Cựu" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og-che-chut.jpg?v=2"] },
+  twitter: { card: "summary_large_image", images: ["/og-che-chut.jpg?v=3"] },
 };
 
 export const viewport: Viewport = {
@@ -69,7 +69,7 @@ const jsonLd = {
   },
   openingHours: "Mo-Su 08:00-22:00",
   url: SITE.url,
-  image: `${SITE.url}/og-che-chut.jpg`,
+  image: `${SITE.url}/og-che-chut.jpg?v=3`,
   sameAs: [SITE.facebook, SITE.instagram],
 };
 
