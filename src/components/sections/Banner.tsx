@@ -59,6 +59,13 @@ const MENU: Layer[] = [
   { id: "col-thanh-3", box: [4186, 6141, 6270, 6313], t: "line" },
   { id: "col-thanh-4", box: [4186, 6377, 6270, 6557], t: "line" },
 ];
+// Nhãn dòng trên bảng menu banner → dòng tương ứng trong Menu
+const BADGE_LINE: Record<string, { id: string; name: string }> = {
+  "badge-hue": { id: "hue", name: "Chút Huế" },
+  "badge-bui": { id: "bui", name: "Chút Bùi" },
+  "badge-mat": { id: "mat", name: "Chút Mát" },
+  "badge-thanh": { id: "thanh", name: "Chút Thanh" },
+};
 const STAGE: Layer[] = [
   { id: "table", box: [7077, 3308, 12598, 7087], t: "img" },
   { id: "mascot", box: [8405, 879, 12203, 4368], t: "img" },
@@ -260,9 +267,25 @@ export default function Banner() {
           </div>
 
           <div className="kt-c-menu kt-cluster hidden md:block" style={{ ...pos(CLUSTER.menu, CANVAS), aspectRatio: ratio(CLUSTER.menu) }}>
-            {MENU.map((l) => (
-              <LayerImg key={l.id} l={l} parent={CLUSTER.menu} sizes="20vw" />
-            ))}
+            {MENU.map((l) => {
+              const line = BADGE_LINE[l.id];
+              return (
+                <LayerImg key={l.id} l={l} parent={CLUSTER.menu} sizes="20vw" edge={line ? "kt-line" : ""}>
+                  {line && (
+                    // Bấm nhãn dòng → cuộn xuống đúng dòng đó trong Menu (Menu tự bỏ lọc nếu đang ẩn dòng này)
+                    <a
+                      href={`#dong-${line.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent("chut:menu-line", { detail: line.id }));
+                      }}
+                      aria-label={`Xem ${line.name} trong Menu`}
+                      className="absolute -inset-x-[4%] -inset-y-[18%] rounded-[12px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow"
+                    />
+                  )}
+                </LayerImg>
+              );
+            })}
           </div>
 
           <div className="kt-c-stage kt-cluster kt-right" style={{ ...pos(CLUSTER.stage, CANVAS), aspectRatio: ratio(CLUSTER.stage) }}>

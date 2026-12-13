@@ -32,9 +32,6 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
 
   return (
     <section id="dat-che" ref={root} aria-labelledby="cta-title" className="on-dark relative overflow-hidden bg-red-deep text-cream">
-      <div aria-hidden className="pattern-layer white fade-top-only !top-auto h-2/3 opacity-[0.07]">
-        <i />
-      </div>
       <div className="relative mx-auto grid max-w-[1320px] items-end gap-6 px-4 pt-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:px-8 md:pt-24">
         <div className="pb-10 md:pb-24">
           <h2 id="cta-title" className="whitespace-pre-line font-display text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.95] text-yellow">

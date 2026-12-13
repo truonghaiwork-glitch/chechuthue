@@ -809,7 +809,8 @@ summary,
     transparent calc(100% - clamp(220px, 30vw, 420px)),
     rgb(0 0 0 / 0.16) calc(100% - clamp(150px, 21vw, 300px)), rgb(0 0 0 / 0.42) calc(100% - clamp(90px, 13vw, 190px)),
     rgb(0 0 0 / 0.75) calc(100% - clamp(40px, 6vw, 90px)), #000 100%);
-  --edge-floor: linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.08));
+  /* giữa khối để trơn hẳn (negative space) — sóng chỉ ôm mép */
+  --edge-floor: linear-gradient(transparent, transparent);
   -webkit-mask-image: var(--edge-x), var(--edge-y), var(--edge-floor);
   mask-image: var(--edge-x), var(--edge-y), var(--edge-floor);
   -webkit-mask-composite: source-over;

@@ -7,12 +7,7 @@ import { IconClock, IconFacebook, IconInstagram, IconPhone, IconPin } from "@/co
 export default function Footer() {
   return (
     <footer id="lien-he" aria-labelledby="footer-title" className="on-dark relative overflow-hidden bg-brown-deep pt-20 text-cream">
-      {/* tông tối Nâu Sô-cô-la (như banner, Signature) + hoạ tiết sóng trắng rất nhạt */}
-      <div aria-hidden className="arch-hole ngo-mon-top">
-        <div className="pattern-layer edges white opacity-[0.09]">
-          <i />
-        </div>
-      </div>
+      {/* tông tối Nâu Sô-cô-la (như banner, Signature); không hoạ tiết sóng — chỉ nét Ngọ Môn để khối thoáng */}
       {/* Ngọ Môn sau hàng thông tin, phần sân trước tan dần trước bản đồ */}
       <ArchOverlay name="ngo-mon" className="inset-x-0 top-0 mx-auto w-[min(100%,1400px)] text-cream opacity-[0.07] [--arch-fade:linear-gradient(to_bottom,#000_45%,transparent_80%)]" />
       <div className="relative mx-auto max-w-[1320px] px-4 md:px-8">

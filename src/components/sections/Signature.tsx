@@ -47,9 +47,6 @@ export default function Signature({ items, content }: { items: Product[]; conten
 
   return (
     <section id="signature" ref={root} aria-labelledby="sig-title" className="on-dark relative overflow-hidden bg-brown py-20 text-cream md:py-28">
-      <div aria-hidden className="pattern-layer edges white opacity-[0.09]">
-        <i />
-      </div>
       <div className="relative mx-auto grid max-w-[1320px] gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
         <div className="relative mx-auto w-full max-w-[460px] lg:mx-0">
           <figure data-sig-poster className="relative aspect-[1632/2501] overflow-hidden rounded-[18px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)]">

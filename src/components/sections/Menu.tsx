@@ -1,7 +1,7 @@
 "use client";
 // Menu — 4 dòng Chút, mỗi dòng có một Set Chút 89k; lọc theo dòng, nóng/lạnh, Signature; thêm vào giỏ.
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Line, LineId, Product } from "@/data/menu";
 import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
@@ -112,12 +112,12 @@ function ItemRow({ p }: { p: Product }) {
         )}
       </div>
       <div className="min-w-0 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
-        <div className="min-w-0 max-md:min-h-[84px]">
+        {/* chỉ tên món + nhãn (bỏ câu mô tả cho menu gọn); mobile: căn giữa theo chiều cao ảnh */}
+        <div className="min-w-0 max-md:flex max-md:min-h-[84px] max-md:flex-col max-md:justify-center">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h4 className="font-sans text-[19px] font-bold leading-tight text-brown">{p.name}</h4>
           <Tags p={p} />
         </div>
-        <p className="mt-1 text-pretty text-[15px] leading-snug text-brown-soft">{p.description}</p>
         </div>
         {/* Mobile: hàng nút trải hết bề ngang (lấn sang dưới ảnh 84px + gap 16px) để M/L, nóng/lạnh và nút giá nằm gọn 1 hàng */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5 max-md:-ml-[100px] md:mt-0 md:flex-nowrap md:justify-end md:gap-2">
@@ -142,10 +142,10 @@ function ItemRow({ p }: { p: Product }) {
 
 function LineBlock({ line, items }: { line: Line; items: Product[] }) {
   return (
-    <section aria-labelledby={`line-${line.id}`} style={lineVars(line.id)} className="grid gap-8 border-t-4 border-[var(--line-edge)] pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
+    <section id={`dong-${line.id}`} aria-labelledby={`line-${line.id}`} style={lineVars(line.id)} className="grid scroll-mt-[calc(var(--header-h)+5rem)] gap-8 border-t-4 border-[var(--line-edge)] pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
       <div className="lg:sticky lg:top-[calc(var(--header-h)+5.5rem)] lg:self-start">
         {/* Chữ dòng là SVG một màu: dùng làm mask để tô theo màu dòng, đặt trên nhãn dán */}
-        <h3 id={`line-${line.id}`} className="m-0 inline-flex -rotate-2 rounded-[14px] border-2 border-brown bg-[var(--line)] px-4 py-2.5 shadow-[4px_4px_0_var(--chut-brown)]">
+        <h3 id={`line-${line.id}`} className="m-0 inline-flex rounded-[14px] border-2 border-brown bg-[var(--line)] px-4 py-2.5 shadow-[4px_4px_0_var(--chut-brown)]">
           <span className="sr-only">{line.name}</span>
           <span
             aria-hidden
@@ -213,14 +213,42 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
     () => (p: Product) => (!f.hot || p.hot) && (!f.cold || p.cold) && (!f.sig || p.signature),
     [f],
   );
+  // Nhãn dòng trên Banner bắn sự kiện "chut:menu-line" → bỏ lọc dòng (nếu đang ẩn dòng đó) rồi cuộn tới dòng
+  useEffect(() => {
+    const onLine = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setF((cur) => (cur.line === "all" || cur.line === id ? cur : { ...cur, line: "all" }));
+      // đợi React vẽ lại (nếu vừa bỏ lọc) rồi mới đo vị trí
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`dong-${id}`);
+          if (!el) return;
+          const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72;
+          if (window.__lenis) window.__lenis.scrollTo(el, { offset: -(head + 16) });
+          else el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }),
+      );
+    };
+    window.addEventListener("chut:menu-line", onLine);
+    return () => window.removeEventListener("chut:menu-line", onLine);
+  }, []);
+  // thanh lọc đã dính dưới header chưa (mốc 1px nằm ngay trên thanh đã cuộn qua header)
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 200), {
+      rootMargin: "-73px 0px 0px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const shownLines = f.line === "all" ? lines : lines.filter((l) => l.id === f.line);
   const total = products.filter((p) => (f.line === "all" || p.line === f.line) && match(p)).length;
 
   return (
     <section id="menu" aria-labelledby="menu-title" className="relative bg-cream py-20 md:py-28">
-      <div aria-hidden className="pattern-layer edges red opacity-[0.08]">
-        <i />
-      </div>
       <div className="relative mx-auto max-w-[1320px] px-4 md:px-8">
         <div className="relative grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
@@ -229,7 +257,7 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
             </h2>
             <p className="text-justify-body mt-4 max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
           </div>
-          <div className="hidden w-[170px] border-b-2 border-brown/70 md:block">
+          <div className="hidden w-[170px] md:block">
           <Image
             src="/images/mascot/chi-sang-trai.webp"
             alt="Bé Chút chỉ tay sang trái, về phía menu"
@@ -241,8 +269,13 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
           </div>
         </div>
 
-        {/* Bộ lọc */}
-        <div className="sticky top-[var(--header-h)] z-30 -mx-4 mt-8 bg-cream/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
+        {/* Bộ lọc — trong suốt khi nằm yên (thấy hoạ tiết nền); khi dính dưới header thì phủ nền kem hết chiều ngang */}
+        <div ref={sentinel} aria-hidden className="mt-8 h-px" />
+        <div
+          className={`sticky top-[var(--header-h)] z-30 -mx-4 px-4 py-3 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-cream/95 before:shadow-[0_8px_20px_-16px_rgb(43_20_11/0.5)] before:backdrop-blur-sm before:transition-opacity before:duration-300 md:-mx-8 md:px-8 ${
+            stuck ? "before:opacity-100" : "before:opacity-0"
+          }`}
+        >
           <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Lọc menu">
             <Chip active={f.line === "all"} onClick={() => setF({ ...f, line: "all" })}>
               Tất cả

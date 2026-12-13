@@ -51,7 +51,7 @@ type Seed = [id: string, name: string, line: LineId, hot: boolean, cold: boolean
 const SEED: Seed[] = [
   ["dau-van", "Chè Đậu Ván", "hue", true, true, false, "Đậu ván bùi bùi, ngọt vừa Chút — món ruột của người Huế.", "dau-van"],
   ["dau-ngu", "Chè Đậu Ngự", "hue", true, true, true, "Đậu ngự từng tiến vua, giờ tới lượt bạn thưởng thức.", "dau-ngu", null],
-  ["bot-loc-heo-quay", "Chè Bột Lọc Heo Quay", "hue", true, true, true, "Ngọt mà mặn, dai mà giòn — combo khó đỡ chỉ Huế mới có.", "bot-loc-heo-quay"],
+  ["bot-loc-heo-quay", "Chè Bột Lọc Heo Quay", "hue", true, true, true, "Ngọt mà mặn, dai mà giòn — chỉ Huế mới có.", "bot-loc-heo-quay"],
   ["hat-ke", "Chè Hạt Kê", "hue", true, false, false, "Hạt kê vàng óng, ấm bụng mấy hôm mưa Huế.", "hat-ke", null],
   ["bot-loc-dau-xanh", "Chè Bột Lọc Dừa", "hue", true, true, false, "Viên bột lọc trong veo, thơm dịu vị dừa.", "bot-loc-dau-xanh"],
 
@@ -94,15 +94,15 @@ export const PRODUCTS: Product[] = SEED.map(([id, name, line, hot, cold, signatu
  *  Menu vẫn dùng câu ngắn trong SEED. Món không có ở đây thì Signature lấy câu ngắn. */
 export const SIGNATURE_STORY: Record<string, string> = {
   "dau-ngu":
-    "Đậu ngự xưa từng là món tiến vua, nay nhà Chút hầm mềm để tới lượt bạn thưởng thức. Hạt đậu bùi bùi, nước chè ngọt vừa Chút, ăn chậm mới thấy hết cái thanh tao của Huế.",
+    "Món xưa tiến vua, nay nhà Chút hầm mềm cho bạn. Đậu bùi bùi, ngọt vừa Chút — thanh tao vị Huế.",
   "bot-loc-heo-quay":
-    "Viên bột lọc dai dai ôm miếng heo quay, thả trong nước chè ngọt thanh. Ngọt mà mặn, dai mà giòn — combo khó đỡ chỉ Huế mới có. Thử một chén là hiểu vì sao người Huế thương món này.",
+    "Bột lọc dai dai ôm miếng heo quay, ngọt thanh mà mằn mặn — combo lạ miệng chỉ Huế mới có.",
   "khoai-tia":
-    "Tím lịm tìm sim, dẻo thơm khó cưỡng. Khoai tía nấu sánh mịn, múc một muỗng là thấy vị bùi béo lan khắp miệng. Hợp nhất mấy hôm Huế mưa dầm: ôm chén chè nóng, ngồi Chút là quên luôn trời lạnh.",
+    "Tím lịm tìm sim, khoai tía nấu sánh mịn, bùi béo lan khắp miệng. Hôm Huế mưa, ôm chén nóng là ấm liền.",
   "hat-sen-long-nhan":
-    "Hạt sen ôm nhãn — cặp đôi hoàng gia của chè Huế. Từng hạt sen bở tơi nằm gọn trong cùi nhãn ngọt lịm, ăn lạnh mát tới tận tim. Nhìn thì sang chảnh vậy chứ ăn vô hiền khô, ai cũng mê ngay từ muỗng đầu.",
+    "Hạt sen bở tơi nằm gọn trong cùi nhãn ngọt lịm — cặp đôi hoàng gia của chè Huế, ăn lạnh mát tới tim.",
   "hat-sen":
-    "Hạt sen bở tơi, thanh tao đúng chất cố đô. Nhà Chút nấu sen vừa tới, giữ trọn vị bùi nhẹ và mùi thơm dịu của sen. Ăn nóng thì ấm lòng, ăn lạnh thì mát dạ — chọn kiểu nào cũng đúng một Chút Huế.",
+    "Sen bở tơi, bùi nhẹ, thơm dịu đúng chất cố đô. Nóng thì ấm lòng, lạnh thì mát dạ — kiểu nào cũng Huế.",
 };
 
 /** Mẹt Chút (mẹt lớn) — 14 món đoán từ mâm.png, sửa được trong admin */

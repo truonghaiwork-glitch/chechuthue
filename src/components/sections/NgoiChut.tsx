@@ -47,8 +47,8 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
           </h2>
           {/* Khung viền (chỉ stroke) giống phần Chuyện nhà Chút */}
           <div className="mt-6 max-w-[560px] rounded-[24px] border-2 border-brown p-5 bg-cream shadow-[6px_6px_0_var(--chut-brown)] md:p-8">
-          <p className="text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
-          <ul className="mt-6 space-y-3 text-[17px]">
+          <p className="text-balance text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
+          <ul className="mt-6 space-y-3 text-balance text-[17px]">
             <li className="flex gap-3">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
               Mở cửa 8:00 – 22:00 mỗi ngày

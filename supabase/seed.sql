@@ -10,7 +10,7 @@ on conflict (id) do update set name = excluded.name, personality = excluded.pers
 insert into public.products (id, name, line_id, description, price_m, price_l, hot, cold, signature, image_url, topshot_url, visible, sort) values
   ('dau-van', 'Chè Đậu Ván', 'hue', 'Đậu ván bùi bùi, ngọt vừa Chút — món ruột của người Huế.', 17000, 23000, true, true, false, '/images/bowls/dau-van.webp', '/images/topshot/dau-van.webp', true, 1),
   ('dau-ngu', 'Chè Đậu Ngự', 'hue', 'Đậu ngự từng tiến vua, giờ tới lượt bạn thưởng thức.', 17000, 23000, true, true, true, '/images/bowls/dau-ngu.webp', null, true, 2),
-  ('bot-loc-heo-quay', 'Chè Bột Lọc Heo Quay', 'hue', 'Ngọt mà mặn, dai mà giòn — combo khó đỡ chỉ Huế mới có.', 17000, 23000, true, true, true, '/images/bowls/bot-loc-heo-quay.webp', '/images/topshot/bot-loc-heo-quay.webp', true, 3),
+  ('bot-loc-heo-quay', 'Chè Bột Lọc Heo Quay', 'hue', 'Ngọt mà mặn, dai mà giòn — chỉ Huế mới có.', 17000, 23000, true, true, true, '/images/bowls/bot-loc-heo-quay.webp', '/images/topshot/bot-loc-heo-quay.webp', true, 3),
   ('hat-ke', 'Chè Hạt Kê', 'hue', 'Hạt kê vàng óng, ấm bụng mấy hôm mưa Huế.', 17000, 23000, true, false, false, '/images/bowls/hat-ke.webp', null, true, 4),
   ('bot-loc-dau-xanh', 'Chè Bột Lọc Dừa', 'hue', 'Viên bột lọc trong veo, thơm dịu vị dừa.', 17000, 23000, true, true, false, '/images/bowls/bot-loc-dau-xanh.webp', '/images/topshot/bot-loc-dau-xanh.webp', true, 5),
   ('dau-do', 'Chè Đậu Đỏ', 'bui', 'Đậu đỏ hầm mềm, ăn một Chút là auto may mắn.', 17000, 23000, true, true, false, '/images/bowls/dau-do.webp', '/images/topshot/dau-do.webp', true, 6),
