@@ -90,6 +90,21 @@ export const PRODUCTS: Product[] = SEED.map(([id, name, line, hot, cold, signatu
   sort: i + 1,
 }));
 
+/** Mô tả dài cho 5 món Signature (phần "Tinh tuyển vị Huế"), khoảng 3–4 dòng trên desktop.
+ *  Menu vẫn dùng câu ngắn trong SEED. Món không có ở đây thì Signature lấy câu ngắn. */
+export const SIGNATURE_STORY: Record<string, string> = {
+  "dau-ngu":
+    "Đậu ngự xưa từng là món tiến vua, nay nhà Chút hầm mềm để tới lượt bạn thưởng thức. Hạt đậu bùi bùi, nước chè ngọt vừa Chút, ăn chậm mới thấy hết cái thanh tao của Huế.",
+  "bot-loc-heo-quay":
+    "Viên bột lọc dai dai ôm miếng heo quay, thả trong nước chè ngọt thanh. Ngọt mà mặn, dai mà giòn — combo khó đỡ chỉ Huế mới có. Thử một chén là hiểu vì sao người Huế thương món này.",
+  "khoai-tia":
+    "Tím lịm tìm sim, dẻo thơm khó cưỡng. Khoai tía nấu sánh mịn, múc một muỗng là thấy vị bùi béo lan khắp miệng. Hợp nhất mấy hôm Huế mưa dầm: ôm chén chè nóng, ngồi Chút là quên luôn trời lạnh.",
+  "hat-sen-long-nhan":
+    "Hạt sen ôm nhãn — cặp đôi hoàng gia của chè Huế. Từng hạt sen bở tơi nằm gọn trong cùi nhãn ngọt lịm, ăn lạnh mát tới tận tim. Nhìn thì sang chảnh vậy chứ ăn vô hiền khô, ai cũng mê ngay từ muỗng đầu.",
+  "hat-sen":
+    "Hạt sen bở tơi, thanh tao đúng chất cố đô. Nhà Chút nấu sen vừa tới, giữ trọn vị bùi nhẹ và mùi thơm dịu của sen. Ăn nóng thì ấm lòng, ăn lạnh thì mát dạ — chọn kiểu nào cũng đúng một Chút Huế.",
+};
+
 /** Mẹt Chút (mẹt lớn) — 14 món đoán từ mâm.png, sửa được trong admin */
 export const MET_CHUT = {
   id: "met-chut",

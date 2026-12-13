@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { Product } from "@/data/menu";
+import { SIGNATURE_STORY, type Product } from "@/data/menu";
+import { tie } from "@/lib/typo";
 import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart } from "@/components/cart/store";
@@ -80,7 +81,15 @@ export default function Signature({ items, content }: { items: Product[]; conten
                 </div>
                 <div className="min-w-0">
                   <h3 className="whitespace-nowrap font-sans text-[clamp(14px,4.2vw,20px)] font-bold leading-tight md:text-2xl">{p.name}</h3>
-                  <p className="mt-1 text-[15px] leading-snug text-cream/80">{p.description}</p>
+                  <p className="mt-1 text-[15px] leading-snug text-cream/80">{SIGNATURE_STORY[p.id] ? (
+                      <>
+                        {/* mobile cột chữ hẹp → câu ngắn; từ tablet trở lên mới kể dài */}
+                        <span className="md:hidden">{p.description}</span>
+                        <span className="max-md:hidden">{tie(SIGNATURE_STORY[p.id])}</span>
+                      </>
+                    ) : (
+                      p.description
+                    )}</p>
                 </div>
                 <button
                   type="button"
