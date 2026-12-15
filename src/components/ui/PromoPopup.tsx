@@ -95,7 +95,7 @@ export default function PromoPopup() {
         </h2>
         <div className="relative aspect-[1100/1652] overflow-hidden rounded-[20px] shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream">
           <Image
-            src="/images/posters/promo-deal-ngot-ngao.webp"
+            src="/images/posters/promo-deal-ngot-ngao-1512.webp"
             alt="Poster khuyến mãi Chè Chút Ngon — DEAL Ngọt Ngào, giảm từ 15 đến 50% từ ngày 21 đến 25 tháng 12, Bé Chút cùng chén chè Đậu Ngự và Đậu Ván"
             fill
             sizes="440px"

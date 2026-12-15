@@ -37,10 +37,10 @@ export const PRICE_L = 23000;
 export const MET_SMALL_PRICE = 89000;
 
 export const LINES: Line[] = [
-  { id: "hue", name: "Chút Huế", personality: "Đậm đà hồn Huế — chút xưa mà chẳng cũ chút nào.", metName: "Set Chút Huế", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-hue.webp", sort: 1 },
-  { id: "bui", name: "Chút Bùi", personality: "Bùi một chút, vui cả chiều!", metName: "Set Chút Bùi", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-bui.webp", sort: 2 },
-  { id: "mat", name: "Chút Mát", personality: "Giải nhiệt kiểu Huế, mát tới tận tim.", metName: "Set Chút Mát", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-mat.webp", sort: 3 },
-  { id: "thanh", name: "Chút Thanh", personality: "Thanh tao nhẹ vị, ăn hoài không thấy ngán.", metName: "Set Chút Thanh", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-thanh.webp", sort: 4 },
+  { id: "hue", name: "Chút Huế", personality: "Đậm đà hồn Huế — chút xưa mà chẳng cũ chút nào.", metName: "Set Chút Huế", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-hue-1512.webp", sort: 1 },
+  { id: "bui", name: "Chút Bùi", personality: "Bùi một chút, vui cả chiều!", metName: "Set Chút Bùi", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-bui-1512.webp", sort: 2 },
+  { id: "mat", name: "Chút Mát", personality: "Giải nhiệt kiểu Huế, mát tới tận tim.", metName: "Set Chút Mát", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-mat-1512.webp", sort: 3 },
+  { id: "thanh", name: "Chút Thanh", personality: "Thanh tao nhẹ vị, ăn hoài không thấy ngán.", metName: "Set Chút Thanh", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-thanh-1512.webp", sort: 4 },
 ];
 
 const img = (slug: string) => `/images/bowls/${slug}.webp`;
