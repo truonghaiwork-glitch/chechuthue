@@ -1,0 +1,71 @@
+# HANDOFF — tiếp tục dự án Chè Chút (web + TVC)
+
+> Đọc `../CLAUDE.md` trước (quy tắc dự án, nhận diện, cấu trúc trang). File này bổ sung những gì **đã chốt trong lúc làm** và **cách chạy lại phim TVC**, vì các thứ này không nằm trong code.
+> Cập nhật: 15/12/2026 (TVC chốt + YouTube mới). Tiến trình TVC chi tiết: `assets-processed/tvc/TIEN-TRINH-TVC.md`.
+
+---
+
+## 1. Quy tắc làm việc (chủ quán đã dặn)
+
+- Thư mục asset gốc ngoài `web/` là **chỉ đọc** — không sửa, xoá, đổi tên (kể cả `Update poster/`).
+- Không dùng dịch vụ AI tạo ảnh/video trả phí. Footage/SFX miễn phí thì dùng được (chủ quán tự ghi nguồn).
+- Giọng đọc ElevenLabs đã khoá — **không tạo lại** file giọng.
+- Commit **chỉ các file của thay đổi đang làm**. Trong `web/` còn nhiều file đang sửa dở (Hero.tsx, NgoiChut.tsx, layout.tsx, content.ts, package.json…) — **không** gộp vào commit nếu không được yêu cầu.
+- Remote: `origin` → GitHub `chechuthue`, nhánh `main`. Chủ quán tự deploy Vercel.
+- Xem ảnh lớn: tạo bản preview ≤ 800px trước. Render chạy nền.
+- Chạy `npm run build` khi dev server đang chạy sẽ ghi đè `.next` và làm hỏng dev server → build xong thì `rm -rf .next` rồi chạy lại `npm run dev`.
+
+## 2. Những điều đã chốt
+
+### Website
+- **Ngay sau Banner** là phần `TvcBanner` (`src/components/sections/TvcBanner.tsx`): video TVC 50s, **không tiêu đề**, khung 16:9, thu nhỏ (cao ≤ 80% màn hình, viền `px-[6vw]`), tự phát không tiếng khi cuộn tới.
+  - YouTube (Không công khai, kênh TTH Studio): **https://youtu.be/v-TwfvdrjsQ** — **bản chốt 15/12** (`# Update final/TVC.mp4`: giọng Henry, màu DaVinci, câu chốt "Chút ngọt ngào, chút trầm tư, trọn vị Huế."). Bản upload nén <10 MB: `assets-processed/tvc/final/`.
+  - Ảnh chờ: `public/video/tvc-khai-truong-poster.jpg` (khung giây 45.5 của TVC.mp4 chốt).
+- **Bật tiếng video → nhạc nền web tắt; tắt tiếng / dừng / xem xong → nhạc nền bật lại (fade).** Cơ chế: `AutoVideo` phát sự kiện `VIDEO_SOUND_EVENT` (`src/lib/sound.ts`) với `{id, loud}`; `BgMusic` gom các video đang "loud" và nhường chỗ. Áp dụng cho mọi video YouTube trên trang.
+- Phần **"Xem Chút"** (`TvcSection.tsx`) và **"Khách nói Chút"** (`KhachNoiChut.tsx`) giữ **nguyên như bản đã commit** — không đổi video ở hai phần này.
+- Video YouTube cũ, web không dùng nữa: `VYcyEdoOuGc` (TVC trước vòng 2), `uIAKcx3DaLo` (bản còn dải đen), `otUvRXB2hgg` (riêng tư, trước khi sửa phụ đề).
+
+### TVC v11 (50s, 1920×1080, 30fps, 16:9 full khung — không dải đen)
+- Có **2 bản**, đều đã duyệt:
+  - `web/assets-processed/tvc/v11/` — bản poster cũ (4 poster nền kem/đỏ).
+  - `web/assets-processed/tvc/v11-poster-moi/` — **bản đang dùng trên web**: chỉ thay 4 poster dòng chè bằng `Update poster/1–4.jpg` (1 = Chút Huế, 2 = Chút Mát, 3 = Chút Bùi, 4 = Chút Thanh). Thứ tự xuất hiện trong phim: Huế → Bùi → Mát → Thanh.
+- **Phụ đề**: font Sauber 58px, `top:840px` — nằm trong vùng title-safe 80% (x 192–1728, y 108–972). Chữ "Huế" mở đầu ở `left:210px`. Mọi chữ phải nằm trong title-safe.
+- **Endcard**: Bé Chút nằm *sau* shape (không lộ mép cắt eo), lóe sáng trên ly giống banner web (flare `k-glow.webp` nhấp nháy + dải sáng kem quét qua ly, lặp 3 lần). SĐT `086 550 7760` Gilroy 600 40px, khung viền vàng `#F2C46B` 2px bo 14px.
+- **Âm thanh**: nhạc + giọng + ambience (chim, sông, gió, chuông, shimmer…), ducking mềm, loudnorm −14 LUFS. Ambience ở cảnh ao sen đã bỏ theo góp ý.
+- Giờ mở cửa trong phim ghi **8:00 – 22:00** (khác CLAUDE.md ghi 20:00) — chủ quán đã biết, **không cần nêu lại**.
+
+## 3. Cách sửa và render lại TVC
+
+Công cụ: HyperFrames **0.9.107** (`npx --yes hyperframes@0.9.107 …`), ffmpeg ở `C:\Program Files\Shutter Encoder\Library\ffmpeg.exe`.
+
+**Bản v11 (poster cũ)** — sinh từ script:
+```bash
+cd web/scripts
+python tvc_v11_prep.py none     # chỉ khi đổi âm thanh/asset (trộn lại audio)
+python tvc_v11_leak.py          # chỉ khi đổi lớp light leak
+python tvc_v11.py               # sinh film/index.html + compositions/*.html ("ok 7 scenes")
+cd ../assets-processed/tvc/v11/film
+npx --yes hyperframes@0.9.107 check --json         # phải ok: true
+npx --yes hyperframes@0.9.107 snapshot --at "3.5,7.2,24.5,46"   # xem khung hình
+npx --yes hyperframes@0.9.107 render -o ../tvc-v11.mp4 -q delivery   # ~6 phút
+```
+
+**Bản poster mới** — là *bản chép* của `v11/film` với 4 poster thay trong `film/assets/img/`:
+- `p-{hue,bui,mat,thanh}.webp` 1306×2000 (thẻ poster) và `pb-{…}.jpg` (nền mờ: scale 1920, crop 1080 giữa, gblur 46, brightness −0.16).
+- **Lưu ý:** chạy `tvc_v11.py` chỉ ghi vào `v11/film`. Muốn sửa bản poster mới thì sửa script → chạy → chép lại `v11/film` sang `v11-poster-moi/film` (trừ thư mục `.hyperframes`) → thay lại 4 poster như trên → render trong `v11-poster-moi/film` ra `../tvc-v11-poster-moi.mp4`.
+
+**Xuất thêm:**
+```bash
+F="/c/Program Files/Shutter Encoder/Library/ffmpeg.exe"
+# bản điện thoại 720p
+"$F" -y -i in.mp4 -vf scale=1280:720 -c:v libx264 -crf 25 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart out-dien-thoai.mp4
+# bản upload YouTube < 10 MB (2-pass, 1350k)
+"$F" -y -i in.mp4 -c:v libx264 -preset slow -b:v 1350k -pass 1 -an -f null NUL
+"$F" -y -i in.mp4 -c:v libx264 -preset slow -b:v 1350k -maxrate 2500k -bufsize 5000k -pass 2 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart upload.mp4
+```
+
+Quy tắc khi sửa composition (HyperFrames): timeline GSAP `paused`, không `repeat:-1`, không tween transform lên phần tử đã có CSS transform, mọi phần tử có thời gian dùng `class="clip"` + `data-start`/`data-duration`.
+
+## 4. Việc còn mở
+- Đổi link "Xem Chút" sang bản mới hay không — chưa có yêu cầu, đang giữ nguyên.
+- Hai video cũ trên YouTube (`uIAKcx3DaLo`, `otUvRXB2hgg`) chủ quán tự xoá nếu muốn.
