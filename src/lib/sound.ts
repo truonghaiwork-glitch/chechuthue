@@ -140,3 +140,6 @@ export const sound = {
     if (enabled) audio();
   },
 };
+
+// Video nhúng (AutoVideo) báo đang phát có tiếng hay không → nhạc nền (BgMusic) nhường chỗ
+export const VIDEO_SOUND_EVENT = "chut:video-sound";

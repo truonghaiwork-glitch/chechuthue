@@ -9,7 +9,7 @@
 // - Tạm lặng khi tab bị ẩn và khi khách bật tiếng một video trên trang, rồi quay lại sau đó.
 // - File đã cắt đoạn lặng cuối bài theo sóng âm (141s), 64kbps (~1,1MB) để điện thoại tải nhanh.
 import { useEffect, useRef } from "react";
-import { sound } from "@/lib/sound";
+import { sound, VIDEO_SOUND_EVENT } from "@/lib/sound";
 
 const SRC = "/audio/nhac-nen-v3.mp3";
 const VOLUME = 0.1; // rất nhẹ, chỉ làm nền
@@ -27,6 +27,7 @@ export default function BgMusic() {
     let started = false;
     let timer = 0;
     const loudVideos = new Set<HTMLVideoElement>();
+    const loudEmbeds = new Set<string>(); // video YouTube (AutoVideo) đang phát có tiếng
 
     // Máy có chỉnh được audio.volume không (iOS: không)
     el.volume = 0.5;
@@ -69,7 +70,7 @@ export default function BgMusic() {
       }, 40);
     };
 
-    const shouldPlay = () => started && sound.isOn() && !document.hidden && loudVideos.size === 0;
+    const shouldPlay = () => started && sound.isOn() && !document.hidden && loudVideos.size === 0 && loudEmbeds.size === 0;
 
     const sync = () => {
       if (shouldPlay()) {
@@ -111,6 +112,15 @@ export default function BgMusic() {
       sync();
     };
     ["play", "pause", "ended", "volumechange"].forEach((t) => document.addEventListener(t, onMedia, true));
+    // Video YouTube nhúng không phát sự kiện media lên trang → AutoVideo tự báo qua VIDEO_SOUND_EVENT
+    const onEmbed = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; loud: boolean }>).detail;
+      if (!d) return;
+      if (d.loud) loudEmbeds.add(d.id);
+      else loudEmbeds.delete(d.id);
+      sync();
+    };
+    window.addEventListener(VIDEO_SOUND_EVENT, onEmbed);
 
     const unsub = sound.subscribe(() => {
       ensureGraph(); // bật loa cũng là một lần chạm
@@ -124,6 +134,7 @@ export default function BgMusic() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", sync);
       ["play", "pause", "ended", "volumechange"].forEach((t) => document.removeEventListener(t, onMedia, true));
+      window.removeEventListener(VIDEO_SOUND_EVENT, onEmbed);
       el.pause();
       void ctx?.close();
     };

@@ -6,8 +6,10 @@
 // - Điều khiển bằng postMessage (enablejsapi) — không tải thêm script YouTube.
 // - Bật tiếng ở video này → video khác đang có tiếng tự dừng. Giảm chuyển động → không tự phát.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { VIDEO_SOUND_EVENT } from "@/lib/sound";
 
 const PLAY_EVENT = "chechut-video-play";
+
 const CROP = 80;
 
 export type Clip = { id: string; youtubeId: string; poster: string; title: string; duration: string };
@@ -186,6 +188,13 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       f.removeEventListener("load", hello);
     };
   }, [mounted, clip.id, send, noCaptions]);
+
+  // Video đang phát có tiếng → báo cho nhạc nền web nhường chỗ; tắt tiếng / dừng / xem xong → nhạc nền bật lại
+  useEffect(() => {
+    const loud = playing && !muted;
+    window.dispatchEvent(new CustomEvent(VIDEO_SOUND_EVENT, { detail: { id: clip.id, loud } }));
+  }, [playing, muted, clip.id]);
+  useEffect(() => () => void window.dispatchEvent(new CustomEvent(VIDEO_SOUND_EVENT, { detail: { id: clip.id, loud: false } })), [clip.id]);
 
   const toggleSound = () => {
     setMounted(true);
