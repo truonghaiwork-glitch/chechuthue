@@ -8,6 +8,7 @@ import { vnd } from "@/lib/format";
 import { cart, type Size, type Temp } from "@/components/cart/store";
 import { IconBowl, IconCold, IconHot, IconPlus, IconStar } from "@/components/ui/Icons";
 import ImageZoom from "@/components/ui/ImageZoom";
+import LinePosters from "@/components/menu/LinePosters";
 
 // Màu riêng từng dòng (bảng "Pop vỉa hè Huế"): Huế = Đỏ Đậu, Bùi = Vàng (chữ Nâu), Mát = Lá Dứa, Thanh = Men Lam.
 // line: màu nền nhãn/bóng · on: chữ trên nền đó · ink: chữ màu dòng trên nền Kem · edge: viền thẻ (Bùi dùng Nâu vì Vàng quá nhạt trên Kem).
@@ -267,6 +268,11 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
             className="mascot-shadow h-auto w-full"
           />
           </div>
+        </div>
+
+        {/* 4 poster dòng chè xoay 3D — bấm/vuốt để lọc theo dòng (đồng bộ với chip lọc bên dưới) */}
+        <div className="mt-10 md:mt-12">
+          <LinePosters lines={lines} active={f.line} onPick={(id) => setF((cur) => ({ ...cur, line: id }))} />
         </div>
 
         {/* Bộ lọc — trong suốt khi nằm yên (thấy hoạ tiết nền); khi dính dưới header thì phủ nền kem hết chiều ngang */}

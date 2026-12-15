@@ -25,6 +25,8 @@
 - Phần **"Xem Chút"** (`TvcSection.tsx`) và **"Khách nói Chút"** (`KhachNoiChut.tsx`) giữ **nguyên như bản đã commit** — không đổi video ở hai phần này.
 - Video YouTube cũ, web không dùng nữa: `VYcyEdoOuGc` (TVC trước vòng 2), `uIAKcx3DaLo` (bản còn dải đen), `otUvRXB2hgg` (riêng tư, trước khi sửa phụ đề).
 
+- **Hiệu ứng lấy từ TVC (15/12):** (1) Màn hình chờ `ui/Splash.tsx`: giọt chè rơi → tia bắn + gợn sóng + mặt nước loang → logo nổi lên (CSS `.sp-*` trong `globals.css`; xem lại bằng `?splash`). (2) Menu: `menu/LinePosters.tsx` — 4 poster dòng xoay 3D, poster giữa có dải sáng quét; bấm/vuốt → đổi bộ lọc dòng; "Tất cả" thì tự xoay 3.6s khi trong màn hình. Cả hai tắt chuyển động khi prefers-reduced-motion.
+
 ### TVC v11 (50s, 1920×1080, 30fps, 16:9 full khung — không dải đen)
 - Có **2 bản**, đều đã duyệt:
   - `web/assets-processed/tvc/v11/` — bản poster cũ (4 poster nền kem/đỏ).
