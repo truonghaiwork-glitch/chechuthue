@@ -1,7 +1,7 @@
 # HANDOFF — tiếp tục dự án Chè Chút (web + TVC)
 
 > Đọc `../CLAUDE.md` trước (quy tắc dự án, nhận diện, cấu trúc trang). File này bổ sung những gì **đã chốt trong lúc làm** và **cách chạy lại phim TVC**, vì các thứ này không nằm trong code.
-> Cập nhật: 15/12/2026 (TVC chốt + YouTube mới). Tiến trình TVC chi tiết: `assets-processed/tvc/TIEN-TRINH-TVC.md`.
+> Cập nhật: 16/12/2026 (TVC thay giọng Henry cảm xúc + YouTube mới). Tiến trình TVC chi tiết: `assets-processed/tvc/TIEN-TRINH-TVC.md`.
 
 ---
 
@@ -19,11 +19,11 @@
 
 ### Website
 - **Ngay sau Banner** là phần `TvcBanner` (`src/components/sections/TvcBanner.tsx`): video TVC 50s, **không tiêu đề**, khung 16:9, thu nhỏ (cao ≤ 80% màn hình, viền `px-[6vw]`), tự phát không tiếng khi cuộn tới.
-  - YouTube (Không công khai, kênh TTH Studio): **https://youtu.be/v-TwfvdrjsQ** — **bản chốt 15/12** (`# Update final/TVC.mp4`: giọng Henry, màu DaVinci, câu chốt "Chút ngọt ngào, chút trầm tư, trọn vị Huế."). Bản upload nén <10 MB: `assets-processed/tvc/final/`.
+  - YouTube (Không công khai, kênh TTH Studio): **https://youtu.be/mGlug75IVQY** — **bản 16/12: giọng Henry cảm xúc** (hình = `# Update final/TVC.mp4` chốt 15/12, chỉ thay tiếng; lời giữ nguyên; câu chốt "Chút ngọt ngào, chút trầm tư, trọn vị Huế." hết ở 49,58s). File: `assets-processed/tvc/final/TVC-henry-cam-xuc.mp4`, bản upload <10 MB cùng thư mục. Dựng lại: `scripts/tvc_v11_vo_henry2.py`.
   - Ảnh chờ: `public/video/tvc-khai-truong-poster.jpg` (khung giây 45.5 của TVC.mp4 chốt).
 - **Bật tiếng video → nhạc nền web tắt; tắt tiếng / dừng / xem xong → nhạc nền bật lại (fade).** Cơ chế: `AutoVideo` phát sự kiện `VIDEO_SOUND_EVENT` (`src/lib/sound.ts`) với `{id, loud}`; `BgMusic` gom các video đang "loud" và nhường chỗ. Áp dụng cho mọi video YouTube trên trang.
 - Phần **"Xem Chút"** (`TvcSection.tsx`) và **"Khách nói Chút"** (`KhachNoiChut.tsx`) giữ **nguyên như bản đã commit** — không đổi video ở hai phần này.
-- Video YouTube cũ, web không dùng nữa: `VYcyEdoOuGc` (TVC trước vòng 2), `uIAKcx3DaLo` (bản còn dải đen), `otUvRXB2hgg` (riêng tư, trước khi sửa phụ đề).
+- Video YouTube cũ, web không dùng nữa: `v-TwfvdrjsQ` (bản chốt 15/12, giọng Henry cũ), `VYcyEdoOuGc` (TVC trước vòng 2), `uIAKcx3DaLo` (bản còn dải đen), `otUvRXB2hgg` (riêng tư, trước khi sửa phụ đề).
 
 - **Hiệu ứng lấy từ TVC (15/12):** (1) Màn hình chờ `ui/Splash.tsx`: giọt chè rơi → tia bắn + gợn sóng + mặt nước loang → logo nổi lên (CSS `.sp-*` trong `globals.css`; xem lại bằng `?splash`). (2) Menu: `menu/LinePosters.tsx` — 4 poster dòng xoay 3D, poster giữa có dải sáng quét; bấm/vuốt → đổi bộ lọc dòng; "Tất cả" thì tự xoay 3.6s khi trong màn hình. Cả hai tắt chuyển động khi prefers-reduced-motion.
 
