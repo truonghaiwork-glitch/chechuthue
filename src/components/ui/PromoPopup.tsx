@@ -1,10 +1,22 @@
 "use client";
-// Popup khuyến mãi "Chè Chút Ngon — DEAL Ngọt Ngào" (21–25/12/2026).
+// Popup khuyến mãi "Chè Chút Ngon — DEAL Ngọt Ngào" (21–25/12/2026) + poster truyền hình "Ngồi Chút!" tập 5.
+// Nhiều ảnh: nút ‹ ›, chấm chuyển ảnh, phím ← →, vuốt ngang trên điện thoại.
 // Hiện một lần mỗi phiên, sau màn hình chờ; tự tắt hẳn sau khi hết đợt. Thêm `?promo` vào URL để xem lại.
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cart } from "@/components/cart/store";
-import { IconClose } from "@/components/ui/Icons";
+import { IconArrow, IconClose } from "@/components/ui/Icons";
+
+const SLIDES = [
+  {
+    src: "/images/posters/promo-deal-ngot-ngao-1512.webp",
+    alt: "Poster khuyến mãi Chè Chút Ngon — DEAL Ngọt Ngào, giảm từ 15 đến 50% từ ngày 21 đến 25 tháng 12, Bé Chút cùng chén chè Đậu Ngự và Đậu Ván",
+  },
+  {
+    src: "/images/posters/ngoi-chut-tap-5.webp",
+    alt: "Poster truyền hình Ngồi Chút! tập 5 — khám phá đặc sản chè Huế cùng khách mời Remvy và Saomai, phát sóng 20 giờ ngày 6 tháng 12 trên kênh Shopee.tivi",
+  },
+];
 
 const KEY = "chechut-promo-deal-ngot-ngao";
 // Hết đợt: hết ngày 25/12/2026 giờ Việt Nam
@@ -12,6 +24,9 @@ const END = new Date("2026-12-25T23:59:59+07:00").getTime();
 
 export default function PromoPopup() {
   const [open, setOpen] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const go = (d: number) => setIdx((i) => (i + d + SLIDES.length) % SLIDES.length);
+  const touchX = useRef<number | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
@@ -53,6 +68,8 @@ export default function PromoPopup() {
     const t = setTimeout(() => panel.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus(), 60);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
+      if (e.key === "ArrowRight") setIdx((i) => (i + 1) % SLIDES.length);
+      if (e.key === "ArrowLeft") setIdx((i) => (i - 1 + SLIDES.length) % SLIDES.length);
       if (e.key === "Tab" && panel.current) {
         const f = panel.current.querySelectorAll<HTMLElement>("button, a[href]");
         if (!f.length) return;
@@ -87,21 +104,64 @@ export default function PromoPopup() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="promo-title"
-        className="promo-card relative w-[min(92vw,calc((100svh-9rem)*1100/1652),440px)]"
+        className="promo-card relative w-[min(92vw,calc((100svh-12rem)*1100/1652),440px)]"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="promo-title" className="sr-only">
-          Chè Chút Ngon — DEAL Ngọt Ngào: giảm từ 15–50%, từ ngày 21 đến 25 tháng 12
+          Ưu đãi và tin mới của Chè Chút
         </h2>
-        <div className="relative aspect-[1100/1652] overflow-hidden rounded-[20px] shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream">
-          <Image
-            src="/images/posters/promo-deal-ngot-ngao-1512.webp"
-            alt="Poster khuyến mãi Chè Chút Ngon — DEAL Ngọt Ngào, giảm từ 15 đến 50% từ ngày 21 đến 25 tháng 12, Bé Chút cùng chén chè Đậu Ngự và Đậu Ván"
-            fill
-            sizes="440px"
-            className="object-cover"
-          />
+        <div
+          aria-roledescription="carousel"
+          className="relative aspect-[1100/1652] overflow-hidden rounded-[20px] bg-brown-deep shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream"
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            touchX.current = null;
+            if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+          }}
+        >
+          {SLIDES.map((sl, i) => (
+            <div
+              key={sl.src}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} / ${SLIDES.length}`}
+              aria-hidden={i !== idx}
+              className={`absolute inset-0 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+                i === idx ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-[1.03]"
+              }`}
+            >
+              {/* poster khác tỷ lệ (4:5) → đặt giữa khung, không cắt chữ */}
+              <Image src={sl.src} alt={sl.alt} fill sizes="440px" loading="eager" className="object-contain" />
+            </div>
+          ))}
         </div>
+        {/* nút chuyển ảnh nằm ngoài poster (hàng dưới), không đè lên ảnh */}
+        {SLIDES.length > 1 && (
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <button type="button" onClick={() => go(-1)} aria-label="Ảnh trước" className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-cream bg-brown-deep text-cream shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)] transition-transform hover:scale-105 active:scale-95">
+              <IconArrow size={20} className="rotate-180" />
+            </button>
+            <div className="flex">
+              {SLIDES.map((sl, i) => (
+                <button
+                  key={sl.src}
+                  type="button"
+                  onClick={() => setIdx(i)}
+                  aria-label={`Xem ảnh ${i + 1}`}
+                  aria-current={i === idx}
+                  className="grid size-11 place-items-center"
+                >
+                  <span className={`block h-2.5 rounded-full transition-[width,background-color] duration-300 ${i === idx ? "w-7 bg-yellow" : "w-2.5 bg-cream/60"}`} />
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => go(1)} aria-label="Ảnh sau" className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-cream bg-brown-deep text-cream shadow-[0_8px_20px_-8px_rgb(0_0_0/0.6)] transition-transform hover:scale-105 active:scale-95">
+              <IconArrow size={20} />
+            </button>
+          </div>
+        )}
         <button
           type="button"
           data-autofocus
@@ -111,7 +171,7 @@ export default function PromoPopup() {
         >
           <IconClose size={20} />
         </button>
-        <div className="mt-4 flex justify-center">
+        <div className="mt-1 flex justify-center">
           <button
             type="button"
             onClick={() => {

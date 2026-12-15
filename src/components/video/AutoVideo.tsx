@@ -69,10 +69,19 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
   }, []);
 
   // tắt phụ đề: cc_load_policy=0 chưa đủ khi video có phụ đề mặc định / tự động
+  // YouTube bật lại phụ đề tự động một lúc sau khi phát / bật tiếng → gỡ ngay và gỡ lặp lại vài lần
+  const ccTimers = useRef<number[]>([]);
   const noCaptions = useCallback(() => {
-    send("unloadModule", ["captions"]);
-    send("unloadModule", ["cc"]);
+    const off = () => {
+      send("setOption", ["captions", "track", {}]);
+      send("unloadModule", ["captions"]);
+      send("unloadModule", ["cc"]);
+    };
+    off();
+    ccTimers.current.forEach((t) => window.clearTimeout(t));
+    ccTimers.current = [400, 1200, 2500, 5000].map((ms) => window.setTimeout(off, ms));
   }, [send]);
+  useEffect(() => () => ccTimers.current.forEach((t) => window.clearTimeout(t)), []);
 
   const play = useCallback(() => {
     want.current = "play";
@@ -99,6 +108,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       disablekb: "1",
       fs: "0",
       cc_load_policy: "0",
+      cc_lang_pref: "none",
       hl: "vi",
     });
     setSrc(`https://www.youtube-nocookie.com/embed/${id}?${q.toString()}`);
@@ -204,6 +214,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     else {
       send("unMute");
       send("setVolume", [100]);
+      noCaptions();
       window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: clip.id }));
       play();
     }
