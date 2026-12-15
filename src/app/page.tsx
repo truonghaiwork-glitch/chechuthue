@@ -2,6 +2,7 @@ import { getContent, getMenu } from "@/lib/queries";
 import Header from "@/components/ui/Header";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Banner from "@/components/sections/Banner";
+import TvcBanner from "@/components/sections/TvcBanner";
 import Hero from "@/components/sections/Hero";
 import ChutVui from "@/components/sections/ChutVui";
 import Signature from "@/components/sections/Signature";
@@ -49,6 +50,8 @@ export default async function Home() {
             Màu nền xen kẽ để không có hai khối đậm nằm sát nhau. */}
         {/* 0. Banner */}
         <Banner />
+        {/* 0b. TVC — trang thứ 2, ngay sau banner */}
+        <TvcBanner />
         {/* 1. Món */}
         <SectionFade from="var(--chut-brown-deep)" to="var(--chut-cream)" above={0} />
         {/* Hero vòng chén 3D: tạm ẩn theo yêu cầu chủ quán (13/12). Code vẫn giữ nguyên ở Hero.tsx + components/hero/;
