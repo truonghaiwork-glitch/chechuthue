@@ -18,6 +18,16 @@ const COLS = [
 ];
 const ALTS = "Khách ngồi thưởng thức chè tại quán Chè Chút";
 
+// Không gian quán (ảnh 5K 17/12 → public/images/khong-gian, rộng 2400). pos = điểm giữ lại khi cắt khung; cls = ô trong lưới 12 cột (desktop)
+const SPACE = [
+  { src: "mat-tien", alt: "Mặt tiền quán Chè Chút ở góc phố, dù đỏ và biển hiệu trước cửa", pos: "50% 62%", cls: "md:col-span-8 md:row-span-2" },
+  { src: "noi-that", alt: "Bên trong quán: tường gạch treo poster bốn dòng Chút, đèn nón lá, bàn ghế gỗ mây", pos: "50% 45%", cls: "md:col-span-4" },
+  { src: "quay-order", alt: "Quầy chè với logo Chè Chút trên tường và hoạ tiết sóng đỏ", pos: "64% 42%", cls: "md:col-span-4" },
+  { src: "tuong-poster", alt: "Bốn poster Chút Huế, Chút Bùi, Chút Mát, Chút Thanh treo trên tường gạch", pos: "50% 22%", cls: "md:col-span-6" },
+  { src: "chen-va-ly", alt: "Chén chè và ly giấy in logo Chè Chút trên bàn gỗ", pos: "44% 62%", cls: "md:col-span-3" },
+  { src: "met-che", alt: "Mẹt tre bốn chén chè nhìn từ trên xuống", pos: "71% 56%", cls: "md:col-span-3" },
+];
+
 export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"] }) {
   const root = useRef<HTMLElement>(null);
 
@@ -35,6 +45,27 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
       }, root);
       return () => ctx.revert();
     });
+    // lưới không gian quán: hiện dần từng ô khi lưới vào màn hình.
+    // Dùng IntersectionObserver (không dùng vị trí ScrollTrigger tính sẵn — các phần pin phía trên làm lệch mốc).
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+      const grid = root.current?.querySelector<HTMLElement>("[data-kg-grid]");
+      if (!grid) return;
+      const tiles = grid.querySelectorAll<HTMLElement>("[data-kg]");
+      gsap.set(tiles, { y: 36, opacity: 0 });
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          gsap.to(tiles, { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", stagger: 0.08, clearProps: "transform,opacity" });
+        },
+        { rootMargin: "0px 0px -12% 0px" },
+      );
+      io.observe(grid);
+      return () => {
+        io.disconnect();
+        gsap.set(tiles, { clearProps: "transform,opacity" });
+      };
+    });
     return () => mm.revert();
   }, []);
 
@@ -51,7 +82,7 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
           <ul className="mt-6 space-y-3 text-balance text-[17px]">
             <li className="flex gap-3">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
-              Mở cửa 8:00 – 22:00 mỗi ngày
+              Mở cửa 8:00 – 20:00 mỗi ngày
             </li>
             <li className="flex gap-3">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
@@ -94,6 +125,46 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Không gian quán: lưới bento (desktop) / vuốt ngang (mobile) */}
+      <div className="mx-auto max-w-[1320px] px-4 pt-16 md:px-8 md:pb-28 md:pt-20">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 md:mb-9">
+          <h3 className="title-gilroy text-[clamp(1.9rem,3.6vw,3rem)] text-brown">Không gian nhà Chút</h3>
+          <p className="max-w-[440px] text-balance text-[17px] leading-relaxed text-brown-soft">
+            Góc phố An Cựu, tường gạch, đèn nón lá và bốn dòng Chút trên tường. Ghé Chút là thấy Huế liền.
+          </p>
+        </div>
+
+        <ul
+          data-kg-grid
+          className="hidden gap-4 md:grid md:grid-cols-12 md:grid-rows-[repeat(2,clamp(190px,18vw,262px))_clamp(220px,21vw,300px)]"
+        >
+          {SPACE.map((s, i) => (
+            <li key={s.src} data-kg className={`group relative overflow-hidden rounded-[20px] ${s.cls}`}>
+              <Image
+                src={`/images/khong-gian/kg-${s.src}.webp`}
+                alt={s.alt}
+                fill
+                sizes={i === 0 ? "(max-width: 1320px) 64vw, 840px" : "(max-width: 1320px) 34vw, 440px"}
+                style={{ objectPosition: s.pos }}
+                className="object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <ul
+          tabIndex={0}
+          aria-label="Ảnh không gian quán, vuốt ngang để xem thêm"
+          className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden"
+        >
+          {SPACE.map((s) => (
+            <li key={s.src} className="relative aspect-[4/3] w-[84vw] shrink-0 snap-center overflow-hidden rounded-[16px]">
+              <Image src={`/images/khong-gian/kg-${s.src}.webp`} alt={s.alt} fill sizes="84vw" style={{ objectPosition: s.pos }} className="object-cover" />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
