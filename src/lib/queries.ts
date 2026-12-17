@@ -69,7 +69,7 @@ export async function getMenu(): Promise<MenuData> {
             metName: r.met_name,
             metPrice: r.met_price,
             // ảnh set mặc định trong Supabase (tên cũ, đã bị cache) → dùng bản mới trong code; ảnh admin tự upload giữ nguyên
-            metImage: (r.met_image && !/^\/images\/posters\/set-(hue|bui|mat|thanh)\.webp$/.test(r.met_image) ? r.met_image : fb?.metImage) || "",
+            metImage: (r.met_image && !/^\/images\/posters\/set-(hue|bui|mat|thanh)(-\d+)?\.webp$/.test(r.met_image) ? r.met_image : fb?.metImage) || "",
             sort: r.sort,
           };
         })

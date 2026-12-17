@@ -149,10 +149,10 @@ create policy images_write on storage.objects for all to authenticated
 -- Seed menu Chè Chút (sinh tự động từ src/data/menu.ts). Chạy sau schema.sql + policies.sql.
 
 insert into public.categories (id, name, personality, met_name, met_price, met_image, sort) values
-  ('hue', 'Chút Huế', 'Đậm đà hồn Huế — chút xưa mà chẳng cũ chút nào.', 'Set Chút Huế', 89000, '/images/posters/set-hue-1512.webp', 1),
-  ('bui', 'Chút Bùi', 'Bùi một chút, vui cả chiều!', 'Set Chút Bùi', 89000, '/images/posters/set-bui-1512.webp', 2),
-  ('mat', 'Chút Mát', 'Giải nhiệt kiểu Huế, mát tới tận tim.', 'Set Chút Mát', 89000, '/images/posters/set-mat-1512.webp', 3),
-  ('thanh', 'Chút Thanh', 'Thanh tao nhẹ vị, ăn hoài không thấy ngán.', 'Set Chút Thanh', 89000, '/images/posters/set-thanh-1512.webp', 4)
+  ('hue', 'Chút Huế', 'Đậm đà hồn Huế — chút xưa mà chẳng cũ chút nào.', 'Set Chút Huế', 89000, '/images/posters/set-hue-1712.webp', 1),
+  ('bui', 'Chút Bùi', 'Bùi một chút, vui cả chiều!', 'Set Chút Bùi', 89000, '/images/posters/set-bui-1712.webp', 2),
+  ('mat', 'Chút Mát', 'Giải nhiệt kiểu Huế, mát tới tận tim.', 'Set Chút Mát', 89000, '/images/posters/set-mat-1712.webp', 3),
+  ('thanh', 'Chút Thanh', 'Thanh tao nhẹ vị, ăn hoài không thấy ngán.', 'Set Chút Thanh', 89000, '/images/posters/set-thanh-1712.webp', 4)
 on conflict (id) do update set name = excluded.name, personality = excluded.personality, met_name = excluded.met_name, met_price = excluded.met_price, met_image = excluded.met_image, sort = excluded.sort;
 
 insert into public.products (id, name, line_id, description, price_m, price_l, hot, cold, signature, image_url, topshot_url, visible, sort) values
