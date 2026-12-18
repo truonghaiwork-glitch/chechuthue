@@ -6,7 +6,7 @@ export const SITE = {
   handle: "@chechuthue",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://chechuthue.vercel.app",
   address: "75 Võ Nguyên Giáp, An Cựu, Thừa Thiên Huế",
-  hours: "8:00 – 20:00",
+  hours: "8:00 – 22:00",
   hotline: "086 550 7760",
   hotlineRaw: "0865507760",
   zalo: "https://zalo.me/0865507760",

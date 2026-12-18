@@ -91,7 +91,7 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
           <ul className="mt-6 space-y-3 text-balance text-[17px]">
             <li className="flex gap-3">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
-              Mở cửa 8:00 – 20:00 mỗi ngày
+              Mở cửa 8:00 – 22:00 mỗi ngày
             </li>
             <li className="flex gap-3">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />

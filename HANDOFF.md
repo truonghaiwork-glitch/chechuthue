@@ -45,7 +45,7 @@
 - **Phụ đề**: font Sauber 58px, `top:840px` — nằm trong vùng title-safe 80% (x 192–1728, y 108–972). Chữ "Huế" mở đầu ở `left:210px`. Mọi chữ phải nằm trong title-safe.
 - **Endcard**: Bé Chút nằm *sau* shape (không lộ mép cắt eo), lóe sáng trên ly giống banner web (flare `k-glow.webp` nhấp nháy + dải sáng kem quét qua ly, lặp 3 lần). SĐT `086 550 7760` Gilroy 600 40px, khung viền vàng `#F2C46B` 2px bo 14px.
 - **Âm thanh**: nhạc + giọng + ambience (chim, sông, gió, chuông, shimmer…), ducking mềm, loudnorm −14 LUFS. Ambience ở cảnh ao sen đã bỏ theo góp ý.
-- Giờ mở cửa trong phim ghi **8:00 – 22:00** (khác CLAUDE.md ghi 20:00) — chủ quán đã biết, **không cần nêu lại**.
+- Giờ mở cửa: **8:00 – 22:00** (chủ quán chốt 18/12) — thống nhất web, TVC, poster, standee.
 
 ## 3. Cách sửa và render lại TVC
 
