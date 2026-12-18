@@ -79,7 +79,9 @@ export default function BgMusic() {
           el.play()
             .then(() => {
               off();
-              fadeTo(VOLUME, FADE_IN);
+              // trong lúc chờ play() có thể một video vừa bật tiếng → kiểm tra lại, đừng tăng âm lượng đè lên
+              if (shouldPlay()) fadeTo(VOLUME, FADE_IN);
+              else el.pause();
             })
             .catch(() => {});
         } else fadeTo(VOLUME, FADE_IN);

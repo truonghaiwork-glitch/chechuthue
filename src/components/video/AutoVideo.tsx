@@ -5,8 +5,14 @@
 //   các lớp chữ của YouTube rơi vào dải đen bị cắt. Iframe không nhận chuột; mọi điều khiển là nút của mình.
 // - Điều khiển bằng postMessage (enablejsapi) — không tải thêm script YouTube.
 // - Bật tiếng ở video này → video khác đang có tiếng tự dừng. Giảm chuyển động → không tự phát.
+// - Tự bật tiếng khi cuộn tới (tiếng tăng dần), cuộn qua thì tiếng nhỏ dần rồi tắt + dừng; nhạc nền web tự nhường /
+//   quay lại qua VIDEO_SOUND_EVENT (BgMusic). Không tự bật khi: khách tắt loa trên header, khách tự tắt tiếng video
+//   này, giảm chuyển động, hoặc trình duyệt chặn. Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên → nếu
+//   khách chưa chạm thì giữ tắt tiếng và bật ở lần chạm/bấm đầu tiên khi video đang trên màn hình.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { VIDEO_SOUND_EVENT } from "@/lib/sound";
+import { sound, VIDEO_SOUND_EVENT } from "@/lib/sound";
+
+type Nav = Navigator & { userActivation?: { hasBeenActive: boolean } };
 
 const PLAY_EVENT = "chechut-video-play";
 
@@ -63,10 +69,45 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
   useEffect(() => {
     mutedRef.current = muted;
   }, [muted]);
+  const inView = useRef(false);
+  const reducedRef = useRef(false);
+  const userMuted = useRef(false); // khách tự tắt tiếng video này → không tự bật lại
+  const autoBlocked = useRef(false); // trình duyệt không cho bật tiếng tự động → thôi, giữ phát không tiếng
+  const pendingSound = useRef(false); // muốn bật tiếng nhưng player chưa sẵn sàng
+  const lastState = useRef(-1);
+  const volTimer = useRef(0);
+  const vol = useRef(100);
+  const checkTimer = useRef(0);
 
   const send = useCallback((func: string, args: unknown[] = []) => {
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
   }, []);
+
+  // đổi âm lượng YouTube từ từ (setInterval, không rAF để không kẹt khi tab không vẽ)
+  const fadeVol = useCallback(
+    (to: number, ms: number, done?: () => void) => {
+      window.clearInterval(volTimer.current);
+      const from = vol.current;
+      const t0 = performance.now();
+      volTimer.current = window.setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        vol.current = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+        send("setVolume", [vol.current]);
+        if (k >= 1) {
+          window.clearInterval(volTimer.current);
+          done?.();
+        }
+      }, 50);
+    },
+    [send],
+  );
+  useEffect(
+    () => () => {
+      window.clearInterval(volTimer.current);
+      window.clearTimeout(checkTimer.current);
+    },
+    [],
+  );
 
   // tắt phụ đề: cc_load_policy=0 chưa đủ khi video có phụ đề mặc định / tự động
   // YouTube bật lại phụ đề tự động một lúc sau khi phát / bật tiếng → gỡ ngay và gỡ lặp lại vài lần
@@ -91,6 +132,62 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     want.current = "pause";
     if (ready.current) send("pauseVideo");
   }, [send]);
+
+  // bật tiếng ngay trên player (tiếng tăng dần); nếu trình duyệt chặn, YouTube sẽ dừng video → quay về phát không tiếng
+  const unmuteNow = useCallback(() => {
+    pendingSound.current = false;
+    vol.current = 0;
+    send("setVolume", [0]);
+    send("unMute");
+    noCaptions();
+    fadeVol(100, 700);
+    window.clearTimeout(checkTimer.current);
+    checkTimer.current = window.setTimeout(() => {
+      if (want.current === "play" && !mutedRef.current && lastState.current === 2) {
+        autoBlocked.current = true;
+        setMuted(true);
+        send("mute");
+        send("setVolume", [100]);
+        vol.current = 100;
+        send("playVideo");
+      }
+    }, 1500);
+  }, [send, noCaptions, fadeVol]);
+
+  // cuộn tới → tự bật tiếng (nếu được phép)
+  const autoSoundOn = useCallback(() => {
+    if (!inView.current || !mutedRef.current) return;
+    if (reducedRef.current || !sound.isOn() || userMuted.current || autoBlocked.current) return;
+    if ((navigator as Nav).userActivation?.hasBeenActive === false) return; // chưa chạm trang → chờ lần chạm đầu
+    mutedRef.current = false;
+    setMuted(false);
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: clip.id }));
+    if (ready.current) unmuteNow();
+    else pendingSound.current = true;
+  }, [clip.id, unmuteNow]);
+
+  // cuộn qua → tiếng nhỏ dần rồi tắt, dừng video (nhạc nền tự quay lại)
+  const autoSoundOff = useCallback(() => {
+    pendingSound.current = false;
+    window.clearTimeout(checkTimer.current);
+    if (mutedRef.current || !ready.current) {
+      if (!mutedRef.current) {
+        mutedRef.current = true;
+        setMuted(true);
+      }
+      pause();
+      return;
+    }
+    want.current = "pause";
+    fadeVol(0, 350, () => {
+      send("mute");
+      send("pauseVideo");
+      vol.current = 100;
+      send("setVolume", [100]);
+      mutedRef.current = true;
+      setMuted(true);
+    });
+  }, [fadeVol, pause, send]);
 
   // dựng URL nhúng ở client (cần origin để YouTube gửi sự kiện về)
   useEffect(() => {
@@ -120,6 +217,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     if (!el) return;
     const red = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(red);
+    reducedRef.current = red;
     const near = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -133,8 +231,17 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     const vis = new IntersectionObserver(
       ([e]) => {
         const on = e.isIntersecting && e.intersectionRatio >= 0.45;
-        if (on && !red) play();
-        else if (!on) pause();
+        if (on && !red) {
+          const entering = !inView.current;
+          inView.current = true;
+          play();
+          if (entering) autoSoundOn();
+        } else if (!on) {
+          const leaving = inView.current;
+          inView.current = false;
+          if (leaving) autoSoundOff();
+          else pause();
+        }
       },
       { threshold: [0, 0.45, 0.8] },
     );
@@ -145,12 +252,29 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       }
     };
     window.addEventListener(PLAY_EVENT, onOther);
+    // khách chưa chạm trang lúc cuộn tới → bật tiếng ở lần chạm/bấm đầu tiên (bấm ngay trên video thì để nút của video xử lý)
+    const onGesture = (ev: Event) => {
+      if (ev.target instanceof Node && el.contains(ev.target)) return;
+      autoSoundOn();
+    };
+    const gestures = ["pointerdown", "keydown", "touchend"] as const;
+    gestures.forEach((g) => window.addEventListener(g, onGesture, { passive: true }));
+    // loa trên header: tắt → video cũng tắt tiếng; bật lại → video đang trên màn hình có tiếng lại
+    const unsub = sound.subscribe((onSound) => {
+      if (!onSound && !mutedRef.current) {
+        mutedRef.current = true;
+        setMuted(true);
+        send("mute");
+      } else if (onSound) autoSoundOn();
+    });
     return () => {
       near.disconnect();
       vis.disconnect();
       window.removeEventListener(PLAY_EVENT, onOther);
+      gestures.forEach((g) => window.removeEventListener(g, onGesture));
+      unsub();
     };
-  }, [clip.id, play, pause]);
+  }, [clip.id, play, pause, autoSoundOn, autoSoundOff, send]);
 
   // nhận sự kiện từ YouTube + bắt tay "listening" cho tới khi player sẵn sàng
   useEffect(() => {
@@ -170,11 +294,13 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
           ready.current = true;
           noCaptions();
           send(want.current === "play" ? "playVideo" : "pauseVideo");
+          if (pendingSound.current && !mutedRef.current) unmuteNow();
         }
       }
       const info = (typeof data.info === "object" && data.info) || null;
       const state = typeof data.info === "number" ? data.info : info?.playerState;
       if (typeof state === "number") {
+        lastState.current = state;
         setPlaying(state === 1 || state === 3);
         // YouTube nạp phụ đề (kể cả phụ đề tự động) khi bắt đầu phát → gỡ lại mỗi lần phát
         if (state === 1) {
@@ -197,7 +323,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       window.clearInterval(t);
       f.removeEventListener("load", hello);
     };
-  }, [mounted, clip.id, send, noCaptions]);
+  }, [mounted, clip.id, send, noCaptions, unmuteNow]);
 
   // Video đang phát có tiếng → báo cho nhạc nền web nhường chỗ; tắt tiếng / dừng / xem xong → nhạc nền bật lại
   useEffect(() => {
@@ -209,6 +335,14 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
   const toggleSound = () => {
     setMounted(true);
     const next = !muted;
+    userMuted.current = next; // khách tự tắt → không tự bật lại; khách tự bật → cho tự bật lại lần sau
+    if (!next) autoBlocked.current = false; // khách bấm = được phép phát tiếng
+    window.clearInterval(volTimer.current);
+    window.clearTimeout(checkTimer.current);
+    pendingSound.current = false;
+    vol.current = 100;
+    send("setVolume", [100]);
+    mutedRef.current = next;
     setMuted(next);
     if (next) send("mute");
     else {
