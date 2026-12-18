@@ -162,7 +162,7 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
             }}
           />
         </h3>
-        <p className="mt-3 whitespace-nowrap text-[clamp(13px,3.6vw,17px)] leading-snug text-brown lg:text-[clamp(14px,1.2vw,17px)]">{line.personality}</p>
+        <p className="mt-3 text-balance text-[15px] leading-snug text-brown lg:whitespace-nowrap lg:text-[clamp(14px,1.2vw,17px)]">{line.personality}</p>
         {/* Thẻ Set Chút: viền + bóng cứng theo màu dòng, nhãn "Ăn thử cả dòng" để nổi bật hơn các món lẻ */}
         <div className="relative mt-7 flex items-center gap-4 rounded-[22px] border-2 border-[var(--line-edge)] bg-cream p-3 pr-4 shadow-[6px_6px_0_var(--line)] lg:block lg:p-4">
           <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[13px] font-bold uppercase tracking-[0.04em] text-brown-deep shadow-[0_6px_14px_-8px_rgb(43_20_11/0.6)]">
@@ -185,9 +185,11 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
             <div className="min-w-0">
               <p className="whitespace-nowrap font-sans text-[22px] font-bold leading-tight tracking-[-0.01em] text-[var(--line-ink)]">{line.metName}</p>
               <p className="font-label text-[15px] text-brown-soft">{SET_CUPS} chén cỡ M, đủ cả dòng</p>
-              <p className="text-[14px] text-brown-soft">
-                Mua lẻ <span className="tabular line-through">{vnd(SET_ORIGINAL_PRICE)}</span>{" "}
-                <span className="font-bold text-red-deep">· tiết kiệm {vnd(SET_ORIGINAL_PRICE - line.metPrice)}</span>
+              <p className="flex flex-wrap gap-x-2 text-[14px] text-brown-soft">
+                <span className="whitespace-nowrap">
+                  Mua lẻ <span className="tabular line-through">{vnd(SET_ORIGINAL_PRICE)}</span>
+                </span>
+                <span className="whitespace-nowrap font-bold text-red-deep">Tiết kiệm {vnd(SET_ORIGINAL_PRICE - line.metPrice)}</span>
               </p>
             </div>
             <button
@@ -253,7 +255,7 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
   const total = products.filter((p) => (f.line === "all" || p.line === f.line) && match(p)).length;
 
   return (
-    <section id="menu" aria-labelledby="menu-title" className="relative bg-cream py-20 md:py-28">
+    <section id="menu" aria-labelledby="menu-title" className="relative overflow-x-clip bg-cream py-20 md:py-28">
       <div className="relative mx-auto max-w-[1320px] px-4 md:px-8">
         <div className="relative grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>

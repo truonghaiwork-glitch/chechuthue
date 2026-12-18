@@ -906,14 +906,14 @@ summary,
   mask-composite: intersect, intersect;
 }
 .arch-ngo-mon {
-  --arch-img: url("/images/overlay/ngo-mon.webp");
+  --arch-img: url("/images/overlay/ngo-mon-mask.webp");
   --arch-fade: linear-gradient(to top, #000 45%, transparent 100%);
   aspect-ratio: 1125 / 520;
   -webkit-mask-position: bottom center, 0 0, 0 0;
   mask-position: bottom center, 0 0, 0 0;
 }
 .arch-lau-goc {
-  --arch-img: url("/images/overlay/lau-goc.webp");
+  --arch-img: url("/images/overlay/lau-goc-mask.webp");
   --arch-fade: linear-gradient(to left, #000 55%, transparent 100%);
   /* bám mép phải section nên chỉ tan bên trái */
   --arch-side: linear-gradient(to right, transparent 0%, #000 18%);

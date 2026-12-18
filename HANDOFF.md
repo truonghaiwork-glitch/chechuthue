@@ -8,6 +8,7 @@
 > 18/12: Tiêu đề Signature đổi "TINH TUYỂN VỊ HUẾ" → **"NGỌT NGÀO VỊ HUẾ"** cho khớp poster mới (`data/content.ts`; phụ đề "Vị ngọt trong nét xưa" giữ nguyên). Nếu đã nối Supabase và có dòng `site_content` key `signature` thì sửa thêm ở /admin.
 > 18/12 rà logic web (poster/standee là mô phỏng, KHÔNG sửa ảnh, chỉ sửa web): Set Chút = **5 chén cỡ M, 79.000đ** (chủ chốt 18/12; mua lẻ 85.000đ, tiết kiệm 6.000đ; `MET_SMALL_PRICE`/`SET_CUPS`/`SET_ORIGINAL_PRICE` trong `data/menu.ts`, seed Supabase cũng 79000) — giá cũ 89.000đ đắt hơn mua lẻ; phần "Xem Chút" 1:37 là **viral clip** (không phải TVC) → giữ, chỉ đổi tên video thành "Viral clip Chè Chút" (`TvcSection.tsx`); Câu chuyện: "Ra đời giữa lòng Huế", tháng 10 nấu mẻ đầu – tháng 12 khai trương; Mẹt: "Chè Trái Cây Dầm Đường"; header "Bé Chút" → "Trang chủ"; giỏ: dòng "Trả tiền khi nhận chè hoặc tại quán — chưa cần trả online." dưới nút Thanh toán.
 
+> 18/12 rà mobile 375px: sửa **tràn ngang 81px** (poster dòng xoay 3D ở Menu thò ra mép phải → trang bị thu nhỏ trên điện thoại) bằng `overflow-x-clip` cho `#menu`; ảnh mặt nạ kiến trúc `overlay/*-mask.webp` (chỉ giữ kênh alpha, alpha_quality 70: 600KB → 315KB); câu tính cách dòng chè 15px, tự xuống dòng trên mobile; dòng "Mua lẻ / Tiết kiệm" của Set không ngắt giữa chữ. Đã kiểm: vùng chạm ≥ 44px, chữ ≥ 14px, ô nhập 16px (iPhone không tự phóng to), bàn phím số cho SĐT.
 ---
 
 ## 1. Quy tắc làm việc (chủ quán đã dặn)
