@@ -3,7 +3,20 @@
 // Trình duyệt chỉ cho phát âm thanh sau lần chạm/bấm đầu tiên của khách, nên AudioContext được mở ở lần tương tác đầu.
 // Khách bật/tắt bằng nút loa trên header; lựa chọn được nhớ trong localStorage.
 
-export type SoundName = "tick" | "pop" | "whoosh" | "bubble" | "success" | "drag";
+export type SoundName =
+  | "tick"
+  | "pop"
+  | "whoosh"
+  | "bubble"
+  | "success"
+  | "drag"
+  | "flap"
+  | "score"
+  | "bonk"
+  | "pickup"
+  | "shield"
+  | "shieldBreak"
+  | "jackpot";
 
 const KEY = "chechut-sound";
 let ctx: AudioContext | null = null;
@@ -97,6 +110,31 @@ const RECIPES: Record<SoundName, () => void> = {
   },
   // kéo vòng chén qua từng chén: tiếng "tích" rất khẽ
   drag: () => tone(2200, 1800, 0.025, "square", 0.025),
+  // mini game Chút Bay: vỗ cánh nhẹ, qua cột tre, va chạm
+  flap: () => tone(310, 530, 0.075, "sine", 0.14),
+  score: () => {
+    tone(784, 784, 0.07, "sine", 0.16);
+    tone(1047, 1047, 0.14, "sine", 0.16, 0.065);
+  },
+  bonk: () => tone(300, 105, 0.19, "triangle", 0.22),
+  // ăn Chén chè (+2đ): tiếng "bóc" ngọt nảy đôi
+  pickup: () => {
+    tone(587, 880, 0.09, "sine", 0.2);
+    tone(1175, 1397, 0.11, "sine", 0.17, 0.06);
+  },
+  // ăn Ly Chút Mát (bật khiên băng): tiếng chuông mát lấp lánh
+  shield: () => {
+    [659, 880, 1175, 1568].forEach((f, i) => tone(f, f * 1.03, 0.16, "sine", 0.14, i * 0.05));
+  },
+  // vỡ khiên đỡ đòn: tiếng băng vỡ + nảy thoát hiểm
+  shieldBreak: () => {
+    noise(0.16, 1800, 600, 0.18);
+    tone(520, 760, 0.13, "triangle", 0.18, 0.04);
+  },
+  // ăn Mẹt Chút Vàng (+5đ): hợp âm vàng rộn ràng
+  jackpot: () => {
+    [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, f, 0.24, "sine", 0.17, i * 0.055));
+  },
 };
 
 let lastPlay = 0;

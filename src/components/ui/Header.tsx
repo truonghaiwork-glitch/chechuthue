@@ -5,6 +5,7 @@ import { cart, cartCount, useCart } from "@/components/cart/store";
 import { scrollToId } from "@/components/providers/SmoothScroll";
 import { IconBag, IconClose, IconMenu } from "./Icons";
 import SoundToggle from "./SoundToggle";
+import GameButton from "@/components/game/GameButton";
 
 export const NAV = [
   { id: "banner", label: "Trang chủ" }, // Hero (#top) đang ẩn → về banner (18/12: đổi chữ "Bé Chút" → "Trang chủ")
@@ -75,6 +76,7 @@ export default function Header() {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
+          <GameButton />
           <SoundToggle />
           <button
             type="button"
