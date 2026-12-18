@@ -1,5 +1,7 @@
 "use client";
-// Store giỏ hàng + sự kiện phản ứng của Bé Chút. Không phụ thuộc thư viện, lưu localStorage.
+// Store giỏ hàng + sự kiện phản ứng của Bé Chút. Không phụ thuộc thư viện.
+// Lưu sessionStorage (18/12 theo yêu cầu chủ quán): mỗi lượt truy cập mới (tab/trình duyệt mới) bắt đầu với giỏ trống;
+// tải lại trang trong cùng tab vẫn giữ giỏ.
 import { useSyncExternalStore } from "react";
 import { sound } from "@/lib/sound";
 
@@ -33,7 +35,7 @@ let hydrated = false;
 function emit() {
   listeners.forEach((l) => l());
   try {
-    localStorage.setItem(KEY, JSON.stringify(state.items));
+    sessionStorage.setItem(KEY, JSON.stringify(state.items));
   } catch {
     /* private mode */
   }
@@ -46,7 +48,8 @@ function hydrate() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
   try {
-    const raw = localStorage.getItem(KEY);
+    localStorage.removeItem(KEY); // giỏ cũ từ bản lưu lâu dài trước đây
+    const raw = sessionStorage.getItem(KEY);
     if (raw) state = { ...state, items: JSON.parse(raw) as CartItem[] };
   } catch {
     /* bỏ qua */

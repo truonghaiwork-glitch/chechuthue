@@ -65,6 +65,27 @@ function Line({ it }: { it: CartItem }) {
 const input =
   "mt-1.5 block min-h-12 w-full rounded-[14px] border-2 border-brown/20 bg-cream px-4 text-[16px] text-brown placeholder:text-brown-soft focus:border-blue aria-[invalid=true]:border-red";
 
+/** Dòng "Xoá toàn bộ giỏ hàng": bấm lần 1 hỏi lại, bấm lần 2 trong 3 giây mới xoá (tránh lỡ tay). */
+function ClearAll() {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  return (
+    <div className="flex justify-end py-3">
+      <button
+        type="button"
+        onClick={() => (armed ? (cart.clear(), setArmed(false)) : setArmed(true))}
+        className={`min-h-11 rounded-full px-4 text-[15px] font-semibold underline-offset-4 transition-colors hover:underline ${armed ? "bg-red-deep text-cream no-underline hover:no-underline" : "text-red-deep"}`}
+      >
+        <span aria-live="polite">{armed ? "Bấm lần nữa để xoá hết" : "Xoá toàn bộ giỏ hàng"}</span>
+      </button>
+    </div>
+  );
+}
+
 export default function CartDrawer() {
   const s = useCart();
   const [step, setStep] = useState<Step>("cart");
@@ -213,7 +234,10 @@ export default function CartDrawer() {
                   </a>
                 </div>
               ) : (
-                <ul>{s.items.map((it) => <Line key={it.key} it={it} />)}</ul>
+                <>
+                  <ul>{s.items.map((it) => <Line key={it.key} it={it} />)}</ul>
+                  <ClearAll />
+                </>
               )}
             </div>
             {s.items.length > 0 && (
@@ -223,7 +247,7 @@ export default function CartDrawer() {
                   <span className="tabular font-display text-2xl font-extrabold text-brown">{vnd(subtotal)}</span>
                 </div>
                 <button type="button" className="btn btn-red mt-4 w-full" onClick={() => setStep("form")}>
-                  Tiếp tục đặt chè
+                  Thanh toán
                 </button>
               </div>
             )}

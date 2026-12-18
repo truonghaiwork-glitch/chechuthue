@@ -1,5 +1,5 @@
 "use client";
-// Popup khuyến mãi "Chè Chút Ngon — DEAL Ngọt Ngào" (21–25/12/2026) + poster truyền hình "Ngồi Chút!" tập 5.
+// Popup khuyến mãi "Chè Chút Ngon — DEAL Ngọt Ngào" (21–25/12/2026). (Poster "Ngồi Chút!" tập 5 đã ẩn 18/12.)
 // Nhiều ảnh: nút ‹ ›, chấm chuyển ảnh, phím ← →, vuốt ngang trên điện thoại.
 // Hiện một lần mỗi phiên, sau màn hình chờ; tự tắt hẳn sau khi hết đợt. Thêm `?promo` vào URL để xem lại.
 import Image from "next/image";
@@ -9,13 +9,14 @@ import { IconArrow, IconClose } from "@/components/ui/Icons";
 
 const SLIDES = [
   {
-    src: "/images/posters/promo-deal-ngot-ngao-1512.webp",
+    src: "/images/posters/promo-deal-ngot-ngao-1812.webp",
     alt: "Poster khuyến mãi Chè Chút Ngon — DEAL Ngọt Ngào, giảm từ 15 đến 50% từ ngày 21 đến 25 tháng 12, Bé Chút cùng chén chè Đậu Ngự và Đậu Ván",
   },
-  {
+  // Ẩn 18/12 theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (bỏ comment để bật lại)
+  /* {
     src: "/images/posters/ngoi-chut-tap-5.webp",
     alt: "Poster truyền hình Ngồi Chút! tập 5 — khám phá đặc sản chè Huế cùng khách mời Remvy và Saomai, phát sóng 20 giờ ngày 6 tháng 12 trên kênh Shopee.tivi",
-  },
+  }, */
 ];
 
 const KEY = "chechut-promo-deal-ngot-ngao";

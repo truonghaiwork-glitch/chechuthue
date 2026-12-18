@@ -1,7 +1,7 @@
 "use client";
 // Ngồi Chút — ảnh quán. Desktop: ba cột ảnh trôi lệch tốc độ theo cuộn (parallax). Mobile: dải vuốt ngang.
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SiteContent } from "@/data/content";
@@ -18,15 +18,17 @@ const COLS = [
 ];
 const ALTS = "Khách ngồi thưởng thức chè tại quán Chè Chút";
 
-// Không gian quán (ảnh 5K 17/12 → public/images/khong-gian, rộng 2400). pos = điểm giữ lại khi cắt khung; cls = ô trong lưới 12 cột (desktop)
+// Không gian quán (ảnh 5K 17/12 → public/images/khong-gian, rộng 2400, 16:9). pos = điểm giữ lại khi cắt khung;
+// g = độ rộng tương đối trong hàng (desktop). Rê chuột: ô đó rộng ra + hàng của nó cao lên, khung tổng giữ nguyên.
 const SPACE = [
-  { src: "mat-tien", alt: "Mặt tiền quán Chè Chút ở góc phố, dù đỏ và biển hiệu trước cửa", pos: "50% 62%", cls: "md:col-span-8 md:row-span-2" },
-  { src: "noi-that", alt: "Bên trong quán: tường gạch treo poster bốn dòng Chút, đèn nón lá, bàn ghế gỗ mây", pos: "50% 45%", cls: "md:col-span-4" },
-  { src: "quay-order", alt: "Quầy chè với logo Chè Chút trên tường và hoạ tiết sóng đỏ", pos: "64% 42%", cls: "md:col-span-4" },
-  { src: "tuong-poster", alt: "Bốn poster Chút Huế, Chút Bùi, Chút Mát, Chút Thanh treo trên tường gạch", pos: "50% 22%", cls: "md:col-span-6" },
-  { src: "chen-va-ly", alt: "Chén chè và ly giấy in logo Chè Chút trên bàn gỗ", pos: "44% 62%", cls: "md:col-span-3" },
-  { src: "met-che", alt: "Mẹt tre bốn chén chè nhìn từ trên xuống", pos: "71% 56%", cls: "md:col-span-3" },
+  { src: "mat-tien", label: "Mặt tiền góc phố", alt: "Mặt tiền quán Chè Chút ở góc phố, dù đỏ và biển hiệu trước cửa", pos: "50% 62%", g: 1.7 },
+  { src: "noi-that", label: "Bên trong quán", alt: "Bên trong quán: tường gạch treo poster bốn dòng Chút, đèn nón lá, bàn ghế gỗ mây", pos: "50% 45%", g: 1 },
+  { src: "quay-order", label: "Quầy chè", alt: "Quầy chè với logo Chè Chút trên tường và hoạ tiết sóng đỏ", pos: "52% 42%", g: 1 },
+  { src: "tuong-poster", label: "Bốn dòng Chút", alt: "Bốn poster Chút Huế, Chút Bùi, Chút Mát, Chút Thanh treo trên tường gạch", pos: "50% 30%", g: 1 },
+  { src: "chen-va-ly", label: "Chén chè & ly Chút", alt: "Chén chè và ly giấy in logo Chè Chút trên bàn gỗ", pos: "48% 58%", g: 1 },
+  { src: "met-che", label: "Mẹt Chút", alt: "Mẹt tre bốn chén chè nhìn từ trên xuống", pos: "52% 50%", g: 1 },
 ];
+const SPACE_ROWS = [SPACE.slice(0, 3), SPACE.slice(3)];
 
 export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"] }) {
   const root = useRef<HTMLElement>(null);
@@ -136,23 +138,25 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
           </p>
         </div>
 
-        <ul
-          data-kg-grid
-          className="hidden gap-4 md:grid md:grid-cols-12 md:grid-rows-[repeat(2,clamp(190px,18vw,262px))_clamp(220px,21vw,300px)]"
-        >
-          {SPACE.map((s, i) => (
-            <li key={s.src} data-kg className={`group relative overflow-hidden rounded-[20px] ${s.cls}`}>
-              <Image
-                src={`/images/khong-gian/kg-${s.src}.webp`}
-                alt={s.alt}
-                fill
-                sizes={i === 0 ? "(max-width: 1320px) 64vw, 840px" : "(max-width: 1320px) 34vw, 440px"}
-                style={{ objectPosition: s.pos }}
-                className="object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
-              />
-            </li>
+        <div data-kg-grid className="kg-grid hidden md:flex">
+          {SPACE_ROWS.map((row, r) => (
+            <ul key={r} className="kg-row" style={{ "--rg": r === 0 ? 1.12 : 1 } as CSSProperties}>
+              {row.map((s) => (
+                <li key={s.src} data-kg className="kg-tile" style={{ "--g": s.g } as CSSProperties}>
+                  <Image
+                    src={`/images/khong-gian/kg-${s.src}.webp`}
+                    alt={s.alt}
+                    fill
+                    sizes="(max-width: 1320px) 62vw, 820px"
+                    style={{ objectPosition: s.pos }}
+                    className="object-cover"
+                  />
+                  <span className="kg-label" aria-hidden>{s.label}</span>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
 
         <ul
           tabIndex={0}

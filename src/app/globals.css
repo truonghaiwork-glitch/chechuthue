@@ -1044,3 +1044,55 @@ summary,
     display: none;
   }
 }
+
+/* ── Không gian nhà Chút: lưới 2 hàng, rê chuột ô nào thì ô đó rộng ra và hàng của nó cao lên.
+   Khung tổng là một hình chữ nhật cố định: các ô còn lại co lại nhường chỗ (flex-grow). ── */
+.kg-grid {
+  flex-direction: column;
+  gap: 14px;
+  height: clamp(500px, 50vw, 680px);
+}
+.kg-row {
+  display: flex;
+  gap: 14px;
+  min-height: 0;
+  flex: var(--rg, 1) 1 0;
+  transition: flex-grow 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kg-tile {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--chut-paper);
+  flex: var(--g, 1) 1 0;
+  transition: flex-grow 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kg-label {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(255 244 220 / 0.92);
+  color: var(--chut-brown);
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .kg-row:hover {
+    flex-grow: calc(var(--rg, 1) * 1.6);
+  }
+  .kg-tile:hover {
+    flex-grow: calc(var(--g, 1) * 2.4);
+  }
+  .kg-tile:hover .kg-label {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.15s;
+  }
+}

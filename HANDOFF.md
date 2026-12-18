@@ -2,6 +2,9 @@
 
 > Đọc `../CLAUDE.md` trước (quy tắc dự án, nhận diện, cấu trúc trang). File này bổ sung những gì **đã chốt trong lúc làm** và **cách chạy lại phim TVC**, vì các thứ này không nằm trong code.
 > Cập nhật: 16/12/2026 (TVC thay giọng Henry cảm xúc + YouTube mới). Tiến trình TVC chi tiết: `assets-processed/tvc/TIEN-TRINH-TVC.md`.
+> 18/12: Poster in mới ở `../../Trần Văn Mận in/` (PDF, chỉ đọc). Đã thay lên web: `Poster chính.pdf` → `public/images/posters/sig-main-1812.webp` (Signature.tsx), `CTKM .pdf` → `promo-deal-ngot-ngao-1812.webp` (PromoPopup.tsx; poster "Ngồi Chút!" tập 5 đã ẩn khỏi popup — còn 1 ảnh, không có nút ‹ ›). Rộng 1100, xuất bằng PyMuPDF. Chưa dùng: `Pos nhí nhỏm.pdf`, `chut 9k.pdf` (voucher ShopeeFood 9K), `standee*.pdf` (bản in khổ đứng của cùng nội dung).
+> 18/12: "Không gian nhà Chút" (NgoiChut.tsx + globals.css `.kg-*`): lưới 2 hàng × 3 ô trong một khung chữ nhật cố định; rê chuột → ô đó rộng ra ×2.4, hàng của nó cao ×1.6, các ô khác co lại (flex-grow), hiện nhãn tên ảnh. Tắt khi reduced-motion / màn cảm ứng. Sửa khung cắt ảnh Chén chè & ly + Mẹt Chút (thấy đủ ly logo và cả mẹt).
+> 18/12: Giỏ hàng (`cart/store.ts`) lưu **sessionStorage** thay localStorage → mỗi lượt truy cập mới (tab/trình duyệt mới) giỏ trống; tải lại trang trong cùng tab vẫn giữ. Giỏ cũ trong localStorage tự bị xoá. `CartDrawer.tsx` thêm dòng "Xoá toàn bộ giỏ hàng" dưới danh sách món: bấm 1 lần → "Bấm lần nữa để xoá hết" (3 giây), bấm lần 2 mới xoá.
 
 ---
 
