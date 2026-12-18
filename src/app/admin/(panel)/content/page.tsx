@@ -4,7 +4,7 @@ import { ActionForm, field, label } from "../../ui";
 
 const SECTION_NAMES: Record<string, string> = {
   hero: "Hero (đầu trang)",
-  signature: "Best-seller (Tinh tuyển vị Huế)",
+  signature: "Best-seller (Ngọt ngào vị Huế)",
   story: "Câu chuyện",
   menu: "Menu",
   met: "Mẹt Chút (lời giới thiệu)",

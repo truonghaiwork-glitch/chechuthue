@@ -2,7 +2,7 @@
 // Menu — 4 dòng Chút, mỗi dòng có một Set Chút 89k; lọc theo dòng, nóng/lạnh, Signature; thêm vào giỏ.
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Line, LineId, Product } from "@/data/menu";
+import { SET_CUPS, SET_ORIGINAL_PRICE, type Line, type LineId, type Product } from "@/data/menu";
 import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart, type Size, type Temp } from "@/components/cart/store";
@@ -184,7 +184,11 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
           <div className="min-w-0 flex-1 lg:mt-4 lg:flex lg:items-center lg:justify-between lg:gap-3">
             <div className="min-w-0">
               <p className="whitespace-nowrap font-sans text-[22px] font-bold leading-tight tracking-[-0.01em] text-[var(--line-ink)]">{line.metName}</p>
-              <p className="font-label text-[15px] text-brown-soft">Set 5 món, đủ cả dòng</p>
+              <p className="font-label text-[15px] text-brown-soft">{SET_CUPS} chén cỡ L, đủ cả dòng</p>
+              <p className="text-[14px] text-brown-soft">
+                Mua lẻ <span className="tabular line-through">{vnd(SET_ORIGINAL_PRICE)}</span>{" "}
+                <span className="font-bold text-red-deep">· tiết kiệm {vnd(SET_ORIGINAL_PRICE - line.metPrice)}</span>
+              </p>
             </div>
             <button
               type="button"

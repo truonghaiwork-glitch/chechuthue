@@ -249,6 +249,7 @@ export default function CartDrawer() {
                 <button type="button" className="btn btn-red mt-4 w-full" onClick={() => setStep("form")}>
                   Thanh toán
                 </button>
+                <p className="mt-2 text-center text-[14px] text-brown-soft">Trả tiền khi nhận chè hoặc tại quán — chưa cần trả online.</p>
               </div>
             )}
           </>

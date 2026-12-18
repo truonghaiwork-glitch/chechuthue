@@ -7,7 +7,7 @@ import { IconBag, IconClose, IconMenu } from "./Icons";
 import SoundToggle from "./SoundToggle";
 
 export const NAV = [
-  { id: "banner", label: "Bé Chút" }, // Hero (#top) đang ẩn → về banner có Bé Chút
+  { id: "banner", label: "Trang chủ" }, // Hero (#top) đang ẩn → về banner (18/12: đổi chữ "Bé Chút" → "Trang chủ")
   { id: "menu", label: "Menu" },
   { id: "cau-chuyen", label: "Câu chuyện" },
   { id: "ngoi-chut", label: "Không gian" },

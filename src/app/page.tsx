@@ -7,7 +7,7 @@ import Hero from "@/components/sections/Hero";
 import ChutVui from "@/components/sections/ChutVui";
 import Signature from "@/components/sections/Signature";
 import Story from "@/components/sections/Story";
-import TvcSection from "@/components/sections/TvcSection";
+// import TvcSection from "@/components/sections/TvcSection"; // tạm ẩn 18/12
 import KhachNoiChut from "@/components/sections/KhachNoiChut";
 import Menu from "@/components/sections/Menu";
 import MetChut from "@/components/sections/MetChut";
@@ -66,7 +66,8 @@ export default async function Home() {
         <KhachNoiChut />
         {/* 2. Thương hiệu */}
         <Story content={content.story} />
-        <TvcSection />
+        {/* 18/12: ẩn phần "Xem Chút" (TVC 1:37 bản cũ) — trùng với TVC khai trương 50s ngay dưới banner. Bỏ comment để bật lại. */}
+        {/* <TvcSection /> */}
         {/* 3. Trải nghiệm tại quán */}
         <SectionFade from="var(--chut-brown-deep)" to="var(--chut-red-deep)" />
         <ChutVui />

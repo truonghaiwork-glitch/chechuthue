@@ -6,7 +6,7 @@ export const SITE = {
   handle: "@chechuthue",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://chechuthue.vercel.app",
   address: "75 Võ Nguyên Giáp, An Cựu, Thừa Thiên Huế",
-  hours: "8:00 – 22:00",
+  hours: "8:00 – 20:00",
   hotline: "086 550 7760",
   hotlineRaw: "0865507760",
   zalo: "https://zalo.me/0865507760",
@@ -28,7 +28,7 @@ export const DEFAULT_CONTENT = {
     intro: "Chè Huế chính gốc, kể lại kiểu tụi mình. Kéo vòng chén để chọn món nhé!",
   },
   signature: {
-    title: "TINH TUYỂN VỊ HUẾ",
+    title: "NGỌT NGÀO VỊ HUẾ",
     subtitle: "Vị ngọt trong nét xưa",
     body: "Năm chén làm nên tên tuổi nhà Chút.\nMới ghé lần đầu? Bắt đầu từ đây.",
   },
@@ -36,8 +36,8 @@ export const DEFAULT_CONTENT = {
     title: "CHUYỆN NHÀ CHÚT",
     chapters: [
       {
-        heading: "Ra đời bên dòng Hương",
-        body: "Tháng 10/2026, quầy chè nhỏ nhà Chút mở cửa ở An Cựu: giữ vị chè Huế xưa, ăn theo kiểu bây giờ.",
+        heading: "Ra đời giữa lòng Huế",
+        body: "Tháng 10/2026, nhà Chút nấu những mẻ chè đầu tiên; tháng 12 chính thức khai trương quán ở An Cựu: giữ vị chè Huế xưa, ăn theo kiểu bây giờ.",
       },
       {
         heading: "Vì sao là “Chút”?",
@@ -55,7 +55,7 @@ export const DEFAULT_CONTENT = {
   },
   menu: {
     title: "MENU CHÚT NÈ!",
-    body: "Mọi chén 17.000đ (M) · 23.000đ (L).\nMỗi dòng có set 89.000đ để ăn thử cả dòng.",
+    body: "Mọi chén 17.000đ (M) · 23.000đ (L).\nMỗi dòng có set 89.000đ (5 chén cỡ L) để ăn thử cả dòng.",
   },
   met: {
     title: "MẸT CHÚT",
