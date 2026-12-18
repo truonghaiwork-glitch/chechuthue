@@ -21,14 +21,15 @@ const ALTS = "Khách ngồi thưởng thức chè tại quán Chè Chút";
 // Không gian quán (ảnh 5K 17/12 → public/images/khong-gian, rộng 2400, 16:9). pos = điểm giữ lại khi cắt khung;
 // g = độ rộng tương đối trong hàng (desktop). Rê chuột: ô đó rộng ra + hàng của nó cao lên, khung tổng giữ nguyên.
 const SPACE = [
-  { src: "mat-tien", label: "Mặt tiền góc phố", alt: "Mặt tiền quán Chè Chút ở góc phố, dù đỏ và biển hiệu trước cửa", pos: "50% 62%", g: 1.7 },
+  { src: "mat-tien", label: "Mặt tiền góc phố", alt: "Mặt tiền quán Chè Chút ở góc phố, dù đỏ và biển hiệu trước cửa", pos: "50% 62%", g: 1.6 },
   { src: "noi-that", label: "Bên trong quán", alt: "Bên trong quán: tường gạch treo poster bốn dòng Chút, đèn nón lá, bàn ghế gỗ mây", pos: "50% 45%", g: 1 },
   { src: "quay-order", label: "Quầy chè", alt: "Quầy chè với logo Chè Chút trên tường và hoạ tiết sóng đỏ", pos: "52% 42%", g: 1 },
-  { src: "tuong-poster", label: "Bốn dòng Chút", alt: "Bốn poster Chút Huế, Chút Bùi, Chút Mát, Chút Thanh treo trên tường gạch", pos: "50% 30%", g: 1 },
+  // 18/12: ẩn ảnh "Bốn dòng Chút" (tuong-poster) theo yêu cầu chủ quán — poster trong ảnh còn ghi giá set cũ.
   { src: "chen-va-ly", label: "Chén chè & ly Chút", alt: "Chén chè và ly giấy in logo Chè Chút trên bàn gỗ", pos: "48% 58%", g: 1 },
   { src: "met-che", label: "Mẹt Chút", alt: "Mẹt tre bốn chén chè nhìn từ trên xuống", pos: "52% 50%", g: 1 },
 ];
-const SPACE_ROWS = [SPACE.slice(0, 3), SPACE.slice(3)];
+// 5 ảnh: hàng trên 2 ô (mặt tiền + bên trong), hàng dưới 3 ô (quầy, chén & ly, mẹt)
+const SPACE_ROWS = [SPACE.slice(0, 2), SPACE.slice(2)];
 
 export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"] }) {
   const root = useRef<HTMLElement>(null);
