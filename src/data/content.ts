@@ -55,7 +55,7 @@ export const DEFAULT_CONTENT = {
   },
   menu: {
     title: "MENU CHÚT NÈ!",
-    body: "Mọi chén 17.000đ (M) · 23.000đ (L).\nMỗi dòng có set 89.000đ (5 chén cỡ L) để ăn thử cả dòng.",
+    body: "Mọi chén 17.000đ (M) · 23.000đ (L).\nMỗi dòng có set 79.000đ (5 chén cỡ M) để ăn thử cả dòng.",
   },
   met: {
     title: "MẸT CHÚT",

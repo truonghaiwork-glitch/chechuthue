@@ -13,7 +13,7 @@ create table if not exists public.categories (
   name text not null,
   personality text,
   met_name text not null,
-  met_price integer not null default 89000 check (met_price >= 0),
+  met_price integer not null default 79000 check (met_price >= 0),
   met_image text,
   sort integer not null default 0
 );

@@ -34,10 +34,10 @@ export type Product = {
 
 export const PRICE_M = 17000;
 export const PRICE_L = 23000;
-export const MET_SMALL_PRICE = 89000;
-/** Set Chút = 5 chén cỡ L của cả dòng (18/12: để set rẻ hơn mua lẻ; 5 × 23.000đ = 115.000đ) */
+export const MET_SMALL_PRICE = 79000;
+/** Set Chút = 5 chén cỡ M của cả dòng, 79.000đ (chủ quán chốt 18/12; mua lẻ 5 × 17.000đ = 85.000đ) */
 export const SET_CUPS = 5;
-export const SET_ORIGINAL_PRICE = SET_CUPS * 23000;
+export const SET_ORIGINAL_PRICE = SET_CUPS * 17000;
 
 export const LINES: Line[] = [
   { id: "hue", name: "Chút Huế", personality: "Đậm đà hồn Huế — chút xưa mà chẳng cũ chút nào.", metName: "Set Chút Huế", metPrice: MET_SMALL_PRICE, metImage: "/images/posters/set-hue-1712.webp", sort: 1 },
