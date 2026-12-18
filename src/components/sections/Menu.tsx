@@ -64,8 +64,8 @@ function Tags({ p }: { p: Product }) {
         </span>
       )}
       {p.signature && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-yellow px-2 py-0.5 font-label text-[13px] font-semibold text-brown-deep">
-          <IconStar size={13} /> Best-seller
+        <span className="inline-flex items-center gap-1 rounded-full bg-yellow px-2 py-0.5 font-label text-[14px] font-semibold text-brown-deep">
+          <IconStar size={14} /> Best-seller
         </span>
       )}
     </span>

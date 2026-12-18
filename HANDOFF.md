@@ -13,6 +13,7 @@
 > 18/12: "Không gian nhà Chút" ẩn ảnh **Bốn dòng Chút** (`kg-tuong-poster`, poster trong ảnh ghi set 89k cũ). Lưới còn 5 ảnh: hàng trên Mặt tiền + Bên trong quán, hàng dưới Quầy chè + Chén chè & ly + Mẹt Chút; mobile vuốt 5 ảnh. File ảnh vẫn giữ trong `public/images/khong-gian/`.
 > 18/12: Ngồi Chút mobile (< 768px): ảnh album 2:3 rộng `min(62vw, 340px, (100svh − header − 7rem) × 2/3)`, ảnh Không gian 4:3 rộng `min(84vw, (100svh − header − 7rem) × 4/3)` → luôn thấy trọn ảnh trong màn hình (trước ở khổ ~550px ảnh cao hơn màn hình).
 > 18/12: 2 dải ảnh mobile ở Ngồi Chút (album + Không gian) **tự trượt chậm phải → trái, lặp vòng** (`src/lib/useAutoScroll.ts`, 28px/giây; danh sách render 2 lần, bản sau aria-hidden). Chạm / vuốt / lăn chuột / focus → dừng cho khách lướt nhanh, buông tay 2,2 giây thì trượt tiếp. Chỉ chạy khi dải đang trong màn hình và tab đang mở; tắt khi prefers-reduced-motion. Bỏ snap để trượt mượt.
+> 18/12: nhãn "Best-seller" trên thẻ món (Menu.tsx) tăng 13px → 14px (icon sao 14px); ở 360px vẫn 1 dòng, không tràn.
 ---
 
 ## 1. Quy tắc làm việc (chủ quán đã dặn)
