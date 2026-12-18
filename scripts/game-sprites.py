@@ -30,8 +30,8 @@ chroma = rgb.max(axis=2) - rgb.min(axis=2)
 detail_a = np.clip((whiteness - 14.0) * 3.8 + chroma * 2.5, 0, 255)
 alpha = np.maximum(alpha_bi, detail_a)
 
-# Flood-fill nền trắng từ biên ảnh (lọt vào khe hở dưới cánh tay vỗ mà không lọt vào áo/quần có viền nâu khép kín)
-is_white_bg = (rgb.min(axis=2) > 236) & (chroma < 16)
+# Flood-fill nền trắng thuần từ biên ảnh (lọt vào khe trắng dưới cánh tay vỗ nhưng không tràn vào quần kem ấm)
+is_white_bg = (rgb.min(axis=2) > 246) & (chroma < 8)
 ext = np.zeros((H, W), dtype=bool)
 q = deque()
 for x in range(W):

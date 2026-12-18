@@ -9,4 +9,4 @@ export const CHARS: Record<CharId, { name: string; prefix: string }> = {
 };
 
 export const CHAR_IDS: CharId[] = ["che", "chut"];
-export const charIconSrc = (id: CharId) => `/images/game/${CHARS[id].prefix}-icon.webp`;
+export const charIconSrc = (id: CharId) => `/images/game/${CHARS[id].prefix}-icon.webp?v=2`;

@@ -1,10 +1,11 @@
 "use client";
 // Mini game "Chút Bay": người chơi chọn nhân vật Bé Chè hoặc Bé Chút trước khi bay qua các cặp cột tre,
-// thu thập Chén chè (+2đ), Ly Chút Mát (khiên đỡ 1 va chạm) và Mẹt Chút Vàng (+5đ).
+// thu thập trọn bộ 20 chén chè Huế khác nhau (+2đ), Mẹt Chút (+5đ) và Ly Chút bật Khiên (đỡ 1 lần va chạm).
 // Chạm màn hình / chuột / Space / ↑ để vỗ cánh; ← / → ở màn chờ để đổi nhanh nhân vật.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconClose } from "@/components/ui/Icons";
+import { scrollToId } from "@/components/providers/SmoothScroll";
 import { sound } from "@/lib/sound";
 import { CHAR_EVENT, CHAR_IDS, CHAR_KEY, CHARS, type CharId } from "./chars";
 
@@ -23,32 +24,60 @@ const SPEED_MAX = 230;
 const BIRD_X = 104;
 const HIT_R = 17; // bán kính va chạm cột (nhỏ hơn hình vẽ cho cảm giác công bằng)
 const PICKUP_R = 30; // bán kính ăn vật phẩm rộng rãi
-const SPRITE = 76; // cỡ vẽ nhân vật
+const SPRITE = 76; // cỡ vẽ nhân vật khi đang bay
+const SPRITE_READY = 114; // cỡ vẽ nhân vật to rõ ở màn hình đầu tiên
+const READY_Y = H * 0.345; // vị trí dọc cân giữa tiêu đề CHÚT BAY và cụm chọn nhân vật
 const DAY_NIGHT_SPAN = 10; // mỗi 10 điểm chuyển cảnh Hoàng hôn ↔ Đêm trăng Huế
-const BEST_KEY = "chechut-chut-bay-best";
+const LEGACY_BEST_KEY = "chechut-chut-bay-best";
+// Kỷ lục chỉ lưu trong bộ nhớ phiên tải trang hiện tại (đóng/mở popup vẫn giữ, F5 tải lại trang sẽ về 0)
+let visitBest = 0;
 
 type Phase = "ready" | "play" | "over";
 type ItemKind = "bowl" | "cup" | "met";
 type Pole = { x: number; gapY: number; gap: number; passed: boolean };
-type Collectible = { x: number; baseY: number; kind: ItemKind; seed: number; taken: boolean };
+type Collectible = { x: number; baseY: number; kind: ItemKind; bowlIdx: number; seed: number; taken: boolean };
 type FloatText = { x: number; y: number; text: string; color: string; age: number; life: number };
 type Spark = { x: number; y: number; vx: number; vy: number; r: number; color: string; age: number; life: number };
+type ScorePulse = { age: number; life: number; big: boolean };
 
 type Pose = "up" | "glide" | "fall" | "dizzy";
 const POSES: Pose[] = ["up", "glide", "fall", "dizzy"];
-const charSrc = (id: CharId, p: Pose | "icon") => `/images/game/${CHARS[id].prefix}-${p}.webp`;
+const charSrc = (id: CharId, p: Pose | "icon") => `/images/game/${CHARS[id].prefix}-${p}.webp?v=2`;
+
+// Đủ 20 chén chè đặc trưng của Chè Chút (4 dòng × 5 món)
+const BOWLS = [
+  { slug: "dau-van", label: "Chè Đậu Ván" },
+  { slug: "dau-ngu", label: "Chè Đậu Ngự" },
+  { slug: "bot-loc-heo-quay", label: "Bột Lọc Heo Quay" },
+  { slug: "hat-ke", label: "Chè Hạt Kê" },
+  { slug: "bot-loc-dau-xanh", label: "Chè Bột Lọc Dừa" },
+  { slug: "dau-do", label: "Chè Đậu Đỏ" },
+  { slug: "dau-den", label: "Chè Đậu Đen" },
+  { slug: "dau-xanh", label: "Chè Đậu Xanh" },
+  { slug: "khoai-tia", label: "Chè Khoai Tía" },
+  { slug: "khoai-mon", label: "Chè Khoai Môn" },
+  { slug: "bap-con-hen", label: "Chè Bắp Cồn Hến" },
+  { slug: "nhan-nhuc", label: "Chè Nhãn Nhục" },
+  { slug: "hat-sen-long-nhan", label: "Sen Long Nhãn" },
+  { slug: "dau-xanh-danh", label: "Đậu Xanh Đánh" },
+  { slug: "hat-sen", label: "Chè Hạt Sen" },
+  { slug: "trai-cay", label: "Trái Cây Dầm" },
+  { slug: "suong-sao", label: "Thạch Sương Sáo" },
+  { slug: "buoi", label: "Chè Bưởi" },
+  { slug: "hoa-cau", label: "Chè Hoa Cau" },
+  { slug: "chuoi", label: "Chè Chuối" },
+] as const;
 
 const IMG = {
-  bowl: "/images/game/item-bowl.webp",
-  cup: "/images/game/item-cup.webp",
-  met: "/images/game/item-met.webp",
+  cup: "/images/game/item-cup.webp?v=2",
+  met: "/images/game/item-met.webp?v=2",
   bg: "/images/game/bg.webp",
   bgNight: "/images/game/bg-night.webp",
 } as const;
 
 const ITEM_SIZE: Record<ItemKind, number> = {
   bowl: 44,
-  cup: 46,
+  cup: 48,
   met: 50,
 };
 
@@ -61,6 +90,15 @@ function loadImages() {
     out[k] = im;
   });
   return out;
+}
+
+function loadBowls() {
+  return BOWLS.map((b) => {
+    const im = new window.Image();
+    im.decoding = "async";
+    im.src = `/images/game/bowls/${b.slug}.webp`;
+    return im;
+  });
 }
 
 function loadChars() {
@@ -77,16 +115,26 @@ function loadChars() {
   return out;
 }
 
+function shuffledIndices(n: number) {
+  const arr = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 const ready = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
 
 export default function ChutBay({ onClose }: { onClose: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<Phase>("ready");
   const [score, setScore] = useState(0);
-  const [best, setBest] = useState(0);
+  const [scoreHit, setScoreHit] = useState<{ seq: number; delta: number }>({ seq: 0, delta: 0 });
+  const [best, setBest] = useState(() => visitBest);
   const [isNewBest, setIsNewBest] = useState(false);
   const [hasShield, setHasShield] = useState(false);
-  const [itemsCount, setItemsCount] = useState(0);
+  const [tastedIds, setTastedIds] = useState<number[]>([]);
   const [char, setChar] = useState<CharId>("chut");
   const charRef = useRef<CharId>("chut");
   const pickAtRef = useRef<number>(-10);
@@ -97,7 +145,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     try {
-      setBest(Number(localStorage.getItem(BEST_KEY) || 0));
+      localStorage.removeItem(LEGACY_BEST_KEY);
       const saved = localStorage.getItem(CHAR_KEY) as CharId | null;
       if (saved && saved in CHARS) {
         setChar(saved);
@@ -121,7 +169,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     } catch {
       /* chế độ riêng tư */
     }
-    // Trả focus về khung game để nhấn Space sau khi chọn nhân vật là bay ngay
     panel.current?.focus({ preventScroll: true });
   }, []);
 
@@ -130,13 +177,15 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     const cv = canvas.current!;
     const ctx = cv.getContext("2d")!;
     const imgs = loadImages();
+    const bowlImgs = loadBowls();
     const chars = loadChars();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const s = {
       phase: "ready" as Phase,
       x: W * 0.5,
-      y: H * 0.32,
+      y: READY_Y,
+      size: SPRITE_READY,
       vy: 0,
       t: 0,
       bgX: 0,
@@ -145,19 +194,28 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       poles: [] as Pole[],
       polesSpawned: 0,
       items: [] as Collectible[],
+      bowlBag: shuffledIndices(BOWLS.length),
+      tastedSet: new Set<number>(),
       floats: [] as FloatText[],
       sparks: [] as Spark[],
+      pulses: [] as ScorePulse[],
       shield: false,
       invulnUntil: -1,
-      itemsPicked: 0,
       score: 0,
+      scoreSeq: 0,
       speed: SPEED_START,
       overAt: 0,
       flapAt: -1,
     };
 
+    const nextBowlIdx = () => {
+      if (s.bowlBag.length === 0) s.bowlBag = shuffledIndices(BOWLS.length);
+      return s.bowlBag.pop()!;
+    };
+
     const addFloat = (x: number, y: number, text: string, color: string) => {
-      s.floats.push({ x, y, text, color, age: 0, life: 0.9 });
+      const clampedX = Math.max(92, Math.min(W - 92, x));
+      s.floats.push({ x: clampedX, y, text, color, age: 0, life: 0.95 });
     };
 
     const addBurst = (x: number, y: number, colors: string[], count = 10) => {
@@ -178,6 +236,32 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
     };
 
+    // Cộng điểm thực đồng bộ ngay lập tức lên bộ đếm phía trên kèm hiệu ứng nảy + hào quang + cột mốc ngày/đêm
+    const awardScore = (delta: number) => {
+      const prevBand = Math.floor(s.score / DAY_NIGHT_SPAN);
+      s.score += delta;
+      const nextBand = Math.floor(s.score / DAY_NIGHT_SPAN);
+      s.scoreSeq += 1;
+      setScore(s.score);
+      setScoreHit({ seq: s.scoreSeq, delta });
+      if (!reduce) {
+        s.pulses.push({ age: 0, life: 0.44, big: delta >= 2 });
+        if (delta >= 2) {
+          addBurst(
+            W * 0.5,
+            34,
+            delta >= 5 ? ["#FFC93C", "#C8102E", "#FFF4DC"] : ["#FFC93C", "#FFF4DC", "#DD5323"],
+            delta >= 5 ? 12 : 7
+          );
+        }
+      }
+      if (nextBand > prevBand) {
+        const toNight = nextBand % 2 === 1;
+        addFloat(W * 0.5, 92, toNight ? "★ Đêm trăng Huế!" : "☀ Hoàng hôn Huế!", toNight ? "#8CF4FF" : "#FFC93C");
+        addBurst(W * 0.5, 86, toNight ? ["#8CF4FF", "#FFC93C", "#FFF4DC"] : ["#FFC93C", "#DD5323", "#FFF4DC"], 12);
+      }
+    };
+
     const gapFor = (n: number) => Math.max(GAP_MIN, GAP_START - n * 1.6);
     const newPole = (x: number): Pole => {
       const gap = gapFor(s.polesSpawned);
@@ -186,10 +270,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       return { x, gap, gapY: top + gap / 2 + Math.random() * (bottom - top - gap), passed: false };
     };
 
-    // Sinh vật phẩm ở hành lang trống giữa 2 cặp cột tre
+    // Sinh vật phẩm ở hành lang trống giữa 2 cặp cột tre (xoay vòng đủ 20 chén chè + Khiên Ly Chút + Mẹt Chút)
     const maybeSpawnItem = (prevPole: Pole, nextPole: Pole) => {
       const idx = s.polesSpawned;
-      if (idx > 2 && Math.random() > 0.65) return;
+      if (idx > 2 && Math.random() > 0.72) return;
       const midX = (prevPole.x + POLE_W + nextPole.x) / 2;
       const midY = (prevPole.gapY + nextPole.gapY) / 2 + (Math.random() - 0.5) * 68;
       const safeY = Math.max(96, Math.min(H - GROUND - 96, midY));
@@ -197,16 +281,17 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       let kind: ItemKind = "bowl";
       const r = Math.random();
       if (idx === 2) {
-        kind = r < 0.6 ? "bowl" : "cup";
-      } else if (idx >= 4 && r > 0.82) {
+        kind = r < 0.65 ? "bowl" : "cup";
+      } else if (idx >= 4 && r > 0.83) {
         kind = "met";
-      } else if (!s.shield && r > 0.56) {
+      } else if (!s.shield && r > 0.6) {
         kind = "cup";
-      } else if (s.shield && r > 0.74) {
+      } else if (s.shield && r > 0.76) {
         kind = "cup";
       }
 
-      s.items.push({ x: midX, baseY: safeY, kind, seed: Math.random() * Math.PI * 2, taken: false });
+      const bowlIdx = kind === "bowl" ? nextBowlIdx() : 0;
+      s.items.push({ x: midX, baseY: safeY, kind, bowlIdx, seed: Math.random() * Math.PI * 2, taken: false });
     };
 
     const spawnNextPole = (x: number) => {
@@ -221,22 +306,26 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       s.phase = "ready";
       phaseRef.current = "ready";
       s.x = W * 0.5;
-      s.y = H * 0.32;
+      s.y = READY_Y;
+      s.size = SPRITE_READY;
       s.vy = 0;
       s.poles = [];
       s.polesSpawned = 0;
       s.items = [];
+      s.bowlBag = shuffledIndices(BOWLS.length);
+      s.tastedSet.clear();
       s.floats = [];
       s.sparks = [];
+      s.pulses = [];
       s.shield = false;
       s.invulnUntil = -1;
-      s.itemsPicked = 0;
       s.score = 0;
       s.speed = SPEED_START;
       s.nightMix = 0;
       setScore(0);
+      setScoreHit({ seq: 0, delta: 0 });
       setHasShield(false);
-      setItemsCount(0);
+      setTastedIds([]);
       setIsNewBest(false);
       setPhase("ready");
     };
@@ -248,7 +337,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setHasShield(false);
       navigator.vibrate?.(35);
       sound.play("shieldBreak");
-      addFloat(s.x, s.y - 28, "ĐỠ ĐƯỢC!", "#7CEEFF");
+      addFloat(s.x, s.y - 28, "Khiên đỡ!", "#7CEEFF");
       addBurst(s.x, s.y, ["#7CEEFF", "#FFFFFF", "#FFC93C"], 14);
     };
 
@@ -258,20 +347,16 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       phaseRef.current = "over";
       s.overAt = s.t;
       s.shield = false;
+      setScore(s.score);
       setHasShield(false);
-      setItemsCount(s.itemsPicked);
+      setTastedIds(Array.from(s.tastedSet));
       navigator.vibrate?.(60);
       let beatRecord = false;
-      try {
-        const prev = Number(localStorage.getItem(BEST_KEY) || 0);
-        if (s.score > prev) {
-          localStorage.setItem(BEST_KEY, String(s.score));
-          setBest(s.score);
-          setIsNewBest(true);
-          beatRecord = true;
-        }
-      } catch {
-        /* bỏ qua */
+      if (s.score > visitBest) {
+        visitBest = s.score;
+        setBest(s.score);
+        setIsNewBest(true);
+        beatRecord = true;
       }
       sound.play(beatRecord && s.score > 0 ? "success" : "bonk");
       setPhase("over");
@@ -306,30 +391,29 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
     const collectItem = (it: Collectible, iy: number) => {
       it.taken = true;
-      s.itemsPicked += 1;
       if (it.kind === "bowl") {
-        s.score += 2;
-        setScore(s.score);
+        s.tastedSet.add(it.bowlIdx);
+        awardScore(2);
         sound.play("pickup");
-        addFloat(it.x, iy - 12, "+2 Chè Sen!", "#FFC93C");
+        const dish = BOWLS[it.bowlIdx];
+        addFloat(it.x, iy - 12, `+2 ${dish.label}!`, "#FFC93C");
         addBurst(it.x, iy, ["#FFC93C", "#FFF4DC", "#DD5323"], 10);
       } else if (it.kind === "met") {
-        s.score += 5;
-        setScore(s.score);
+        awardScore(5);
         sound.play("jackpot");
         addFloat(it.x, iy - 14, "Mẹt Chút +5!", "#FFC93C");
         addBurst(it.x, iy, ["#FFC93C", "#C8102E", "#A874D8", "#54A463"], 16);
       } else {
+        // Ly Chút bật Khiên (nếu đang có sẵn Khiên thì thưởng +3 điểm)
         if (!s.shield) {
           s.shield = true;
           setHasShield(true);
           sound.play("shield");
-          addFloat(it.x, iy - 12, "Khiên Mát!", "#8CF4FF");
+          addFloat(it.x, iy - 12, "Khiên!", "#8CF4FF");
         } else {
-          s.score += 3;
-          setScore(s.score);
+          awardScore(3);
           sound.play("pickup");
-          addFloat(it.x, iy - 12, "Mát x2 +3!", "#8CF4FF");
+          addFloat(it.x, iy - 12, "Khiên +3!", "#8CF4FF");
         }
         addBurst(it.x, iy, ["#7CEEFF", "#FFF4DC", "#40C9E0"], 12);
       }
@@ -337,7 +421,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
     const step = (dt: number) => {
       s.t += dt;
-      // Chuyển cảnh mượt Hoàng hôn ↔ Đêm trăng Huế
       const targetNight = Math.floor(s.score / DAY_NIGHT_SPAN) % 2 === 1 ? 1 : 0;
       if (reduce) {
         s.nightMix = targetNight;
@@ -360,11 +443,15 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
       if (s.sparks.length) s.sparks = s.sparks.filter((sp) => sp.age < sp.life);
 
+      for (const pl of s.pulses) pl.age += dt;
+      if (s.pulses.length) s.pulses = s.pulses.filter((pl) => pl.age < pl.life);
+
       if (s.phase === "ready") {
         s.x = W * 0.5;
+        s.size = SPRITE_READY;
         const sincePick = (performance.now() - pickAtRef.current) / 1000;
         const hop = !reduce && sincePick >= 0 && sincePick < 0.32 ? -Math.sin((sincePick / 0.32) * Math.PI) * 14 : 0;
-        s.y = H * 0.32 + (reduce ? 0 : Math.sin(s.t * 3.2) * 7) + hop;
+        s.y = READY_Y + (reduce ? 0 : Math.sin(s.t * 3.2) * 7) + hop;
         if (!reduce) {
           s.bgX -= 14 * dt;
           s.groundX -= SPEED_START * 0.6 * dt;
@@ -379,11 +466,15 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         return;
       }
 
-      // Lướt mượt từ giữa màn chờ về vị trí bay chuẩn BIRD_X ngay khi bắt đầu
       if (Math.abs(s.x - BIRD_X) > 0.4) {
         s.x += (BIRD_X - s.x) * Math.min(1, dt * 6.5);
       } else {
         s.x = BIRD_X;
+      }
+      if (Math.abs(s.size - SPRITE) > 0.4) {
+        s.size += (SPRITE - s.size) * Math.min(1, dt * 7);
+      } else {
+        s.size = SPRITE;
       }
 
       s.speed = Math.min(SPEED_MAX, SPEED_START + s.polesSpawned * 2.4);
@@ -396,8 +487,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         p.x -= s.speed * dt;
         if (!p.passed && p.x + POLE_W < s.x - HIT_R) {
           p.passed = true;
-          s.score += 1;
-          setScore(s.score);
+          awardScore(1);
           sound.play("score");
         }
       }
@@ -405,7 +495,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       const last = s.poles[s.poles.length - 1];
       if (last && last.x < W + 64 - SPACING) spawnNextPole(last.x + SPACING);
 
-      // Cập nhật & kiểm tra ăn vật phẩm
       for (const it of s.items) {
         it.x -= s.speed * dt;
         if (it.taken) continue;
@@ -417,7 +506,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
       if (s.items.length) s.items = s.items.filter((it) => !it.taken && it.x > -70);
 
-      // Va chạm trần, đất, cột tre
       if (s.y - HIT_R < 0) {
         s.y = HIT_R;
         s.vy = 0;
@@ -536,7 +624,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         if (it.taken) continue;
         const iy = it.baseY + (reduce ? 0 : Math.sin(s.t * 4.2 + it.seed) * 7);
         const size = ITEM_SIZE[it.kind];
-        const im = imgs[it.kind];
+        const im = it.kind === "bowl" ? bowlImgs[it.bowlIdx] : imgs[it.kind];
 
         ctx.save();
         ctx.translate(it.x, iy);
@@ -628,7 +716,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
 
       ctx.rotate(reduce ? 0 : tilt);
-      const sz = s.phase === "ready" ? SPRITE + 8 : SPRITE;
+      const sz = s.size;
       if (ready(im)) {
         const r = im.naturalWidth / im.naturalHeight;
         const w = r >= 1 ? sz : sz * r;
@@ -647,6 +735,18 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     };
 
     const drawEffects = () => {
+      for (const pl of s.pulses) {
+        const k = pl.age / pl.life;
+        const r = (pl.big ? 28 : 24) + k * (pl.big ? 34 : 22);
+        ctx.save();
+        ctx.globalAlpha = (1 - k) * (pl.big ? 0.85 : 0.6);
+        ctx.strokeStyle = pl.big ? "#FFC93C" : "#FFF4DC";
+        ctx.lineWidth = (pl.big ? 4 : 2.5) * (1 - k * 0.5);
+        ctx.beginPath();
+        ctx.arc(W * 0.5, 34, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       for (const sp of s.sparks) {
         const a = Math.max(0, 1 - sp.age / sp.life);
         ctx.save();
@@ -664,10 +764,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         const a = Math.max(0, 1 - Math.pow(f.age / f.life, 1.6));
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.font = "900 18px SVN-Gilroy, system-ui, sans-serif";
+        ctx.font = "900 16px SVN-Gilroy, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.lineJoin = "round";
-        ctx.lineWidth = 4.5;
+        ctx.lineWidth = 4.2;
         ctx.strokeStyle = "#48190C";
         ctx.strokeText(f.text, f.x, f.y);
         ctx.fillStyle = f.color;
@@ -715,10 +815,12 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       last = 0;
       if (document.hidden && s.phase === "play") s.vy = Math.min(s.vy, 0);
     };
+    window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", onVis);
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
@@ -737,6 +839,21 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       if (e.key === "Escape") {
         e.preventDefault();
         close();
+      } else if (e.key === "Tab" && panel.current) {
+        const focusables = Array.from(
+          panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const lastEl = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+            e.preventDefault();
+            lastEl.focus();
+          } else if (!e.shiftKey && document.activeElement === lastEl) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && phaseRef.current === "ready") {
         e.preventDefault();
         const next: CharId = charRef.current === "che" ? "chut" : "che";
@@ -768,7 +885,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         aria-label="Mini game Chút Bay"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative aspect-[9/16] h-[min(90svh,calc((100vw-1.5rem)*16/9),740px)] overflow-hidden rounded-[24px] border-[3px] border-brown bg-brown-deep shadow-[8px_8px_0_#48190C] outline-none"
+        className="relative aspect-[9/16] h-[min(90svh,calc((100vw-1.5rem)*16/9),740px)] select-none overflow-hidden rounded-[24px] border-[3px] border-brown bg-brown-deep shadow-[8px_8px_0_#48190C] outline-none"
       >
         <canvas
           ref={canvas}
@@ -781,39 +898,79 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           aria-hidden
         />
 
-        {/* điểm đang chơi + trạng thái khiên */}
+        {/* điểm thực đang chơi + hiệu ứng cộng điểm + trạng thái Khiên */}
         {phase === "play" && (
           <div className="pointer-events-none absolute inset-x-0 top-3.5 flex flex-col items-center gap-1.5">
-            <p
-              aria-live="polite"
-              className="tabular inline-flex min-w-[64px] items-center justify-center rounded-full border-[2.5px] border-brown bg-cream/95 px-4 py-1.5 font-display text-[32px] font-black leading-none text-brown shadow-[0_4px_0_#48190C]"
-            >
-              {score}
-            </p>
+            <div className="relative flex items-center justify-center">
+              {scoreHit.seq > 0 && (
+                <span
+                  key={`ring-${scoreHit.seq}`}
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-0 animate-[score-ring_.46s_ease-out_forwards] rounded-full border-[2.5px] motion-reduce:hidden ${
+                    scoreHit.delta >= 2 ? "border-yellow" : "border-cream"
+                  }`}
+                />
+              )}
+              <p
+                key={scoreHit.seq}
+                aria-live="polite"
+                className={`tabular relative inline-flex min-w-[68px] items-center justify-center rounded-full border-[2.5px] border-brown px-4 py-1.5 font-display text-[32px] font-black leading-none text-brown shadow-[0_4px_0_#48190C] transition-colors ${
+                  scoreHit.seq > 0
+                    ? `animate-[score-bump_.36s_cubic-bezier(.34,1.56,.64,1)] motion-reduce:animate-none ${
+                        scoreHit.delta >= 2 ? "bg-yellow" : "bg-cream"
+                      }`
+                    : "bg-cream/95"
+                }`}
+              >
+                {score}
+              </p>
+              {scoreHit.seq > 0 && (
+                <span
+                  key={`plus-${scoreHit.seq}`}
+                  aria-hidden
+                  className={`tabular absolute -right-12 top-1/2 -translate-y-1/2 animate-[score-plus_.65s_cubic-bezier(.16,1,.3,1)_forwards] rounded-full border-2 border-brown px-2 py-0.5 font-display text-[15px] font-black leading-none shadow-[0_2px_0_#48190C] motion-reduce:animate-none ${
+                    scoreHit.delta >= 5
+                      ? "bg-red-deep text-yellow"
+                      : scoreHit.delta >= 2
+                        ? "bg-yellow text-brown"
+                        : "bg-cream text-red-deep"
+                  }`}
+                >
+                  +{scoreHit.delta}
+                </span>
+              )}
+            </div>
             {hasShield && (
               <span className="inline-flex items-center gap-1 rounded-full border-2 border-brown bg-[#DDF9FF] px-2.5 py-0.5 text-[12px] font-extrabold text-brown shadow-[0_2px_0_#48190C]">
-                <Image src="/images/game/item-cup.webp" alt="" width={18} height={18} className="size-4 object-contain" />
-                Khiên Mát
+                <Image src="/images/game/item-cup.webp?v=2" unoptimized alt="" width={18} height={18} className="size-4 object-contain" />
+                Khiên
               </span>
             )}
           </div>
         )}
 
+        {/* màn hình bắt đầu: huy hiệu kỷ lục góc trái trên (đối xứng nút × góc phải, không bao giờ đụng nhau ở 360px) */}
+        {phase === "ready" && best > 0 && (
+          <span className="pointer-events-none absolute left-3 top-3.5 inline-flex items-center gap-1 rounded-full border-2 border-brown bg-yellow px-2.5 py-1 text-[12px] font-extrabold leading-none text-brown shadow-[0_2px_0_#48190C]">
+            Kỷ lục: <span className="tabular">{best}</span>
+          </span>
+        )}
+
         {/* màn hình bắt đầu: tiêu đề trên cùng */}
         {phase === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 top-[5.5%] flex flex-col items-center gap-2 px-6 text-center">
-            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3.5 py-1 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-[0_2px_0_#48190C]">
+          <div className="pointer-events-none absolute inset-x-0 top-[6%] flex flex-col items-center gap-2 px-14 text-center">
+            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3 py-0.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-[0_2px_0_#48190C]">
               Bay một Chút!
             </span>
-            <h2 className="font-display text-[42px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C]">
+            <h2 className="whitespace-nowrap font-display text-[40px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C] sm:text-[42px]">
               CHÚT BAY
             </h2>
           </div>
         )}
 
-        {/* màn hình bắt đầu: chọn nhân vật Bé Chè / Bé Chút + chú thích vật phẩm */}
+        {/* màn hình bắt đầu: chọn nhân vật Bé Chè / Bé Chút + chú thích 20 chén chè / Khiên / Mẹt Chút */}
         {phase === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[10.5%] flex flex-col items-center gap-2 px-3.5 text-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[19%] flex flex-col items-center gap-2 px-3.5 text-center">
             <p className="rounded-full bg-cream/85 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-brown">
               Chọn nhân vật bay cùng bạn
             </p>
@@ -821,7 +978,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             <div
               role="radiogroup"
               aria-label="Chọn nhân vật"
-              className="pointer-events-auto grid w-full max-w-[272px] grid-cols-2 gap-2.5"
+              className="pointer-events-auto grid w-full max-w-[292px] grid-cols-2 gap-2.5"
               onPointerDown={(e) => e.stopPropagation()}
             >
               {CHAR_IDS.map((id) => {
@@ -834,16 +991,16 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     aria-checked={on}
                     data-sound="off"
                     onClick={() => pickChar(id)}
-                    className={`relative flex items-center justify-center gap-2 rounded-full border-[2.5px] border-brown px-3 py-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-95 ${
+                    className={`relative flex min-h-12 items-center justify-center gap-2 rounded-full border-[2.5px] border-brown px-3 py-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-95 ${
                       on
                         ? "-translate-y-0.5 bg-yellow shadow-[0_4px_0_#48190C]"
                         : "bg-cream/95 opacity-92 shadow-[0_2px_0_#48190C] hover:-translate-y-0.5 hover:opacity-100"
                     }`}
                   >
                     <span className="flex size-10 shrink-0 items-end justify-center overflow-hidden rounded-full border-[1.5px] border-brown/40 bg-paper">
-                      <Image src={charSrc(id, "icon")} alt="" width={40} height={40} className="size-9 translate-y-0.5 object-contain" />
+                      <Image src={charSrc(id, "icon")} unoptimized alt="" width={40} height={40} className="size-9 translate-y-0.5 object-contain" />
                     </span>
-                    <span className="text-[15px] font-extrabold leading-none text-brown">{CHARS[id].name}</span>
+                    <span className="whitespace-nowrap text-[15px] font-extrabold leading-none text-brown">{CHARS[id].name}</span>
                     {on && (
                       <span
                         aria-hidden
@@ -857,32 +1014,27 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
               })}
             </div>
 
-            {/* chú thích 3 vật phẩm Chè Chút */}
-            <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-brown bg-cream/92 px-3 py-1 text-[11.5px] font-bold text-brown shadow-[0_2px_0_#48190C]">
+            {/* chú thích vật phẩm: luôn giữ gọn trên 1 dòng kể cả ở màn 360px */}
+            <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-brown bg-cream/92 px-2.5 py-1 text-[11px] font-bold text-brown shadow-[0_2px_0_#48190C]">
               <span className="inline-flex items-center gap-1">
-                <Image src="/images/game/item-bowl.webp" alt="Chén chè" width={20} height={20} className="size-4 object-contain" />
-                +2đ
+                <Image src="/images/game/item-bowl.webp?v=2" unoptimized alt="Chén chè" width={18} height={18} className="size-4 shrink-0 object-contain" />
+                Chén +2đ
               </span>
               <span className="text-brown/30">|</span>
               <span className="inline-flex items-center gap-1">
-                <Image src="/images/game/item-cup.webp" alt="Ly Chút Mát" width={20} height={20} className="size-4 object-contain" />
+                <Image src="/images/game/item-cup.webp?v=2" unoptimized alt="Khiên Ly Chút" width={18} height={18} className="size-4 shrink-0 object-contain" />
                 Khiên
               </span>
               <span className="text-brown/30">|</span>
               <span className="inline-flex items-center gap-1">
-                <Image src="/images/game/item-met.webp" alt="Mẹt Chút" width={20} height={20} className="size-4 object-contain" />
-                +5đ
+                <Image src="/images/game/item-met.webp?v=2" unoptimized alt="Mẹt Chút" width={18} height={18} className="size-4 shrink-0 object-contain" />
+                Mẹt Chút +5đ
               </span>
             </div>
 
             <p className="animate-[game-bob_1.2s_ease-in-out_infinite] rounded-full border-2 border-brown bg-yellow px-4 py-1.5 text-[13.5px] font-extrabold text-brown shadow-[0_3px_0_#48190C] motion-reduce:animate-none">
               Chạm màn hình hoặc nhấn Space để bay
             </p>
-            {best > 0 && (
-              <p className="rounded-full bg-brown-deep/80 px-3 py-0.5 text-[12.5px] font-semibold text-cream">
-                Kỷ lục của bạn: <span className="tabular font-bold text-yellow">{best}</span>
-              </p>
-            )}
           </div>
         )}
 
@@ -890,12 +1042,19 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         {phase === "over" && (
           <div
             className="absolute inset-0 flex items-center justify-center bg-brown-deep/45 p-5"
-            onPointerDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              if (e.target === e.currentTarget) flapRef.current();
+            }}
           >
-            <div className="w-full max-w-[288px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-[22px] border-[3px] border-brown bg-cream p-5 text-center shadow-[6px_6px_0_#48190C]">
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              className="w-full max-w-[288px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-[22px] border-[3px] border-brown bg-cream p-5 text-center shadow-[6px_6px_0_#48190C]"
+            >
               <div className="mx-auto -mt-12 mb-1 flex size-20 items-center justify-center rounded-full border-[3px] border-brown bg-yellow shadow-[0_3px_0_#48190C]">
                 <Image
                   src={charSrc(char, "dizzy")}
+                  unoptimized
                   alt={`${CHARS[char].name} choáng váng`}
                   width={64}
                   height={64}
@@ -913,13 +1072,34 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                   <p className="tabular font-display text-[38px] font-black leading-none text-brown">{best}</p>
                 </div>
               </div>
-              {itemsCount > 0 && (
-                <p className="mt-2.5 text-[13px] font-bold text-brown-soft">
-                  Đã thưởng thức <span className="tabular text-red-deep">{itemsCount}</span> món Chè Chút
-                </p>
+              {tastedIds.length > 0 && (
+                <div className="mt-2.5 flex flex-col items-center gap-1 rounded-xl border border-brown/12 bg-paper/70 px-2.5 py-1.5">
+                  <div className="flex items-center justify-center gap-1">
+                    {tastedIds.slice(0, 6).map((idx) => (
+                      <Image
+                        key={BOWLS[idx].slug}
+                        src={`/images/game/bowls/${BOWLS[idx].slug}.webp`}
+                        unoptimized
+                        alt={BOWLS[idx].label}
+                        title={BOWLS[idx].label}
+                        width={24}
+                        height={24}
+                        className="size-6 object-contain"
+                      />
+                    ))}
+                    {tastedIds.length > 6 && (
+                      <span className="tabular rounded-full bg-brown/10 px-1.5 text-[11px] font-extrabold text-brown">
+                        +{tastedIds.length - 6}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[12.5px] font-bold text-brown-soft">
+                    Đã nếm <span className="tabular text-red-deep">{tastedIds.length}/20</span> vị chè Huế
+                  </p>
+                </div>
               )}
               {isNewBest && score > 0 && (
-                <p className="mt-2.5 rounded-xl bg-yellow/45 px-3 py-1.5 text-[14px] font-bold text-brown">
+                <p className="mt-2.5 rounded-xl bg-yellow/45 px-3 py-1.5 text-[13.5px] font-bold text-brown">
                   Kỷ lục mới! Thưởng mình một Chút chè nha!
                 </p>
               )}
@@ -928,11 +1108,21 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 data-sound="off"
                 autoFocus
                 onClick={() => restartRef.current()}
-                className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[17px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
+                className="mt-3.5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[17px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
               >
-                Chơi lại / Đổi nhân vật
+                Chơi lại
               </button>
-              <p className="mt-2 text-[12px] font-medium text-brown-soft">Nhấn Space hoặc chạm để về màn chọn</p>
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  requestAnimationFrame(() => scrollToId("menu"));
+                }}
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-brown/25 bg-yellow/45 px-4 text-[14px] font-extrabold text-brown transition-colors hover:border-brown hover:bg-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
+              >
+                Thèm rồi? Xem Menu chọn chè →
+              </button>
+              <p className="mt-1.5 text-[11.5px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
             </div>
           </div>
         )}
