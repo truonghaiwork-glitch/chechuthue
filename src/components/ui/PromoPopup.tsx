@@ -9,7 +9,7 @@ import { IconArrow, IconClose } from "@/components/ui/Icons";
 
 const SLIDES = [
   {
-    src: "/images/posters/promo-deal-ngot-ngao-1812.webp",
+    src: "/images/posters/promo-deal-ngot-ngao-1812b.webp",
     alt: "Poster khuyến mãi Chè Chút Ngon — DEAL Ngọt Ngào, giảm từ 15 đến 50% từ ngày 21 đến 25 tháng 12, Bé Chút cùng chén chè Đậu Ngự và Đậu Ván",
   },
   // Ẩn 18/12 theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (bỏ comment để bật lại)
@@ -105,7 +105,7 @@ export default function PromoPopup() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="promo-title"
-        className="promo-card relative w-[min(92vw,calc((100svh-12rem)*1100/1652),440px)]"
+        className="promo-card relative w-[min(92vw,calc((100svh-14rem)*1100/1652),440px)]"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="promo-title" className="sr-only">
@@ -113,7 +113,8 @@ export default function PromoPopup() {
         </h2>
         <div
           aria-roledescription="carousel"
-          className="relative aspect-[1100/1652] overflow-hidden rounded-[20px] bg-brown-deep shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream"
+          onClick={() => setOpen(false)}
+          className="relative aspect-[1100/1652] cursor-pointer overflow-hidden rounded-[20px] bg-brown-deep shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchX.current === null) return;
@@ -184,6 +185,7 @@ export default function PromoPopup() {
             Đặt chè nhận ưu đãi
           </button>
         </div>
+        <p className="mt-2 text-center text-[14px] font-semibold text-cream/85">Ấn vào vùng bất kỳ để đóng</p>
       </div>
     </div>
   );
