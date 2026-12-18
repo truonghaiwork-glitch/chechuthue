@@ -1,4 +1,4 @@
-// Phần TVC Chè Chút — ngay sau Câu chuyện. Video tự phát (tắt tiếng) khi cuộn tới.
+// Phần "Xem Chút" — viral clip Chè Chút 1:37 (không phải TVC; TVC khai trương 50s nằm dưới banner) — ngay sau Câu chuyện. Video tự phát (tắt tiếng) khi cuộn tới.
 import AutoVideo from "@/components/video/AutoVideo";
 
 export default function TvcSection() {
@@ -18,7 +18,7 @@ export default function TvcSection() {
         </div>
         <AutoVideo
           className="mx-auto mt-10 w-full max-w-[min(100%,calc((100svh-230px)*16/9))]"
-          clip={{ id: "tvc", youtubeId: "VvA0c4uldak", poster: "/video/tvc-che-chut-poster.jpg", title: "TVC Chè Chút", duration: "1:37" }}
+          clip={{ id: "tvc", youtubeId: "VvA0c4uldak", poster: "/video/tvc-che-chut-poster.jpg", title: "Viral clip Chè Chút", duration: "1:37" }}
         />
       </div>
     </section>
