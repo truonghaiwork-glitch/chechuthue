@@ -1,20 +1,36 @@
 "use client";
 // Nút mở mini game "Chút Bay", nằm bên trái nút âm lượng trên header.
-// Dùng createPortal ra document.body để popup không bị kẹt trong stacking/containing block (backdrop-blur) của <header>.
+// Đồng bộ icon trên header theo nhân vật người chơi đang chọn (Bé Chè hoặc Bé Chút).
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { CHAR_EVENT, CHAR_KEY, charIconSrc, type CharId } from "./chars";
 
 const ChutBay = dynamic(() => import("./ChutBay"), { ssr: false });
 
 export default function GameButton() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [char, setChar] = useState<CharId>("chut");
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const saved = localStorage.getItem(CHAR_KEY);
+      if (saved === "che" || saved === "chut") setChar(saved);
+    } catch {
+      /* bỏ qua */
+    }
+    const onChar = (e: Event) => {
+      const next = (e as CustomEvent<CharId>).detail;
+      if (next === "che" || next === "chut") setChar(next);
+    };
+    window.addEventListener(CHAR_EVENT, onChar);
+    return () => window.removeEventListener(CHAR_EVENT, onChar);
   }, []);
+
+  const iconSrc = charIconSrc(char);
 
   return (
     <>
@@ -27,7 +43,7 @@ export default function GameButton() {
       >
         <span className="flex size-full items-end justify-center overflow-hidden rounded-full">
           <Image
-            src="/images/game/chut-icon.webp"
+            src={iconSrc}
             alt=""
             width={44}
             height={44}

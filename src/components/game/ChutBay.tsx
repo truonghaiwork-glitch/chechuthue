@@ -1,12 +1,12 @@
 "use client";
-// Mini game "Chút Bay": Bé Chút bay qua các cặp cột tre, thu thập Chén chè (+2đ), Ly Chút Mát (khiên đỡ 1 va chạm)
-// và Mẹt Chút Vàng (+5đ). Chạm màn hình / chuột / Space / ↑ để vỗ cánh.
-// Nhân vật (4 pose Bé Chút), 3 vật phẩm Chè Chút và nền sông Hương — cầu Trường Tiền (Hoàng hôn ↔ Đêm trăng)
-// đều được tạo từ Google Flow đồng bộ nét vẽ 2D cho Chè Chút.
+// Mini game "Chút Bay": người chơi chọn nhân vật Bé Chè hoặc Bé Chút trước khi bay qua các cặp cột tre,
+// thu thập Chén chè (+2đ), Ly Chút Mát (khiên đỡ 1 va chạm) và Mẹt Chút Vàng (+5đ).
+// Chạm màn hình / chuột / Space / ↑ để vỗ cánh; ← / → ở màn chờ để đổi nhanh nhân vật.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconClose } from "@/components/ui/Icons";
 import { sound } from "@/lib/sound";
+import { CHAR_EVENT, CHAR_IDS, CHAR_KEY, CHARS, type CharId } from "./chars";
 
 const W = 360;
 const H = 640;
@@ -22,8 +22,8 @@ const SPEED_START = 150;
 const SPEED_MAX = 230;
 const BIRD_X = 104;
 const HIT_R = 17; // bán kính va chạm cột (nhỏ hơn hình vẽ cho cảm giác công bằng)
-const PICKUP_R = 30; // bán kính hút/ăn vật phẩm rộng rãi, dễ ăn
-const SPRITE = 76; // cỡ vẽ Bé Chút
+const PICKUP_R = 30; // bán kính ăn vật phẩm rộng rãi
+const SPRITE = 76; // cỡ vẽ nhân vật
 const DAY_NIGHT_SPAN = 10; // mỗi 10 điểm chuyển cảnh Hoàng hôn ↔ Đêm trăng Huế
 const BEST_KEY = "chechut-chut-bay-best";
 
@@ -34,11 +34,11 @@ type Collectible = { x: number; baseY: number; kind: ItemKind; seed: number; tak
 type FloatText = { x: number; y: number; text: string; color: string; age: number; life: number };
 type Spark = { x: number; y: number; vx: number; vy: number; r: number; color: string; age: number; life: number };
 
+type Pose = "up" | "glide" | "fall" | "dizzy";
+const POSES: Pose[] = ["up", "glide", "fall", "dizzy"];
+const charSrc = (id: CharId, p: Pose | "icon") => `/images/game/${CHARS[id].prefix}-${p}.webp`;
+
 const IMG = {
-  up: "/images/game/chut-up.webp",
-  glide: "/images/game/chut-glide.webp",
-  fall: "/images/game/chut-fall.webp",
-  dizzy: "/images/game/chut-dizzy.webp",
   bowl: "/images/game/item-bowl.webp",
   cup: "/images/game/item-cup.webp",
   met: "/images/game/item-met.webp",
@@ -62,6 +62,21 @@ function loadImages() {
   });
   return out;
 }
+
+function loadChars() {
+  const out = {} as Record<CharId, Record<Pose, HTMLImageElement>>;
+  CHAR_IDS.forEach((id) => {
+    out[id] = {} as Record<Pose, HTMLImageElement>;
+    POSES.forEach((p) => {
+      const im = new window.Image();
+      im.decoding = "async";
+      im.src = charSrc(id, p);
+      out[id][p] = im;
+    });
+  });
+  return out;
+}
+
 const ready = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
 
 export default function ChutBay({ onClose }: { onClose: () => void }) {
@@ -72,6 +87,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
   const [isNewBest, setIsNewBest] = useState(false);
   const [hasShield, setHasShield] = useState(false);
   const [itemsCount, setItemsCount] = useState(0);
+  const [char, setChar] = useState<CharId>("chut");
+  const charRef = useRef<CharId>("chut");
+  const pickAtRef = useRef<number>(-10);
+  const phaseRef = useRef<Phase>("ready");
   const flapRef = useRef<() => void>(() => {});
   const restartRef = useRef<() => void>(() => {});
   const panel = useRef<HTMLDivElement>(null);
@@ -79,9 +98,31 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     try {
       setBest(Number(localStorage.getItem(BEST_KEY) || 0));
+      const saved = localStorage.getItem(CHAR_KEY) as CharId | null;
+      if (saved && saved in CHARS) {
+        setChar(saved);
+        charRef.current = saved;
+      }
     } catch {
       /* chế độ riêng tư */
     }
+  }, []);
+
+  const pickChar = useCallback((id: CharId) => {
+    sound.unlock();
+    sound.suppressTick(160);
+    setChar(id);
+    charRef.current = id;
+    pickAtRef.current = performance.now();
+    sound.play("pop");
+    try {
+      localStorage.setItem(CHAR_KEY, id);
+      window.dispatchEvent(new CustomEvent<CharId>(CHAR_EVENT, { detail: id }));
+    } catch {
+      /* chế độ riêng tư */
+    }
+    // Trả focus về khung game để nhấn Space sau khi chọn nhân vật là bay ngay
+    panel.current?.focus({ preventScroll: true });
   }, []);
 
   // ---- vòng lặp game ----
@@ -89,11 +130,13 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     const cv = canvas.current!;
     const ctx = cv.getContext("2d")!;
     const imgs = loadImages();
+    const chars = loadChars();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const s = {
       phase: "ready" as Phase,
-      y: H * 0.42,
+      x: W * 0.5,
+      y: H * 0.32,
       vy: 0,
       t: 0,
       bgX: 0,
@@ -146,7 +189,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     // Sinh vật phẩm ở hành lang trống giữa 2 cặp cột tre
     const maybeSpawnItem = (prevPole: Pole, nextPole: Pole) => {
       const idx = s.polesSpawned;
-      // Luôn có vật phẩm đầu tiên ngay sau cột số 1 để người chơi khám phá ngay; sau đó tỉ lệ 65%
       if (idx > 2 && Math.random() > 0.65) return;
       const midX = (prevPole.x + POLE_W + nextPole.x) / 2;
       const midY = (prevPole.gapY + nextPole.gapY) / 2 + (Math.random() - 0.5) * 68;
@@ -177,7 +219,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
     const reset = () => {
       s.phase = "ready";
-      s.y = H * 0.42;
+      phaseRef.current = "ready";
+      s.x = W * 0.5;
+      s.y = H * 0.32;
       s.vy = 0;
       s.poles = [];
       s.polesSpawned = 0;
@@ -204,13 +248,14 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setHasShield(false);
       navigator.vibrate?.(35);
       sound.play("shieldBreak");
-      addFloat(BIRD_X, s.y - 28, "ĐỠ ĐƯỢC!", "#7CEEFF");
-      addBurst(BIRD_X, s.y, ["#7CEEFF", "#FFFFFF", "#FFC93C"], 14);
+      addFloat(s.x, s.y - 28, "ĐỠ ĐƯỢC!", "#7CEEFF");
+      addBurst(s.x, s.y, ["#7CEEFF", "#FFFFFF", "#FFC93C"], 14);
     };
 
     const die = () => {
       if (s.phase !== "play") return;
       s.phase = "over";
+      phaseRef.current = "over";
       s.overAt = s.t;
       s.shield = false;
       setHasShield(false);
@@ -247,6 +292,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
       if (s.phase === "ready") {
         s.phase = "play";
+        phaseRef.current = "play";
         setPhase("play");
         s.poles = [];
         s.polesSpawned = 0;
@@ -274,7 +320,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         addFloat(it.x, iy - 14, "Mẹt Chút +5!", "#FFC93C");
         addBurst(it.x, iy, ["#FFC93C", "#C8102E", "#A874D8", "#54A463"], 16);
       } else {
-        // Ly Chút Mát: chưa có khiên -> bật khiên; đã có khiên -> thưởng +3 điểm
         if (!s.shield) {
           s.shield = true;
           setHasShield(true);
@@ -301,7 +346,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         s.nightMix = targetNight > s.nightMix ? Math.min(1, s.nightMix + delta) : Math.max(0, s.nightMix - delta);
       }
 
-      // Cập nhật chữ bay & hạt lấp lánh
       for (const f of s.floats) {
         f.age += dt;
         f.y -= 42 * dt;
@@ -317,7 +361,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       if (s.sparks.length) s.sparks = s.sparks.filter((sp) => sp.age < sp.life);
 
       if (s.phase === "ready") {
-        s.y = H * 0.41 + (reduce ? 0 : Math.sin(s.t * 3.2) * 8);
+        s.x = W * 0.5;
+        const sincePick = (performance.now() - pickAtRef.current) / 1000;
+        const hop = !reduce && sincePick >= 0 && sincePick < 0.32 ? -Math.sin((sincePick / 0.32) * Math.PI) * 14 : 0;
+        s.y = H * 0.32 + (reduce ? 0 : Math.sin(s.t * 3.2) * 7) + hop;
         if (!reduce) {
           s.bgX -= 14 * dt;
           s.groundX -= SPEED_START * 0.6 * dt;
@@ -332,6 +379,13 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         return;
       }
 
+      // Lướt mượt từ giữa màn chờ về vị trí bay chuẩn BIRD_X ngay khi bắt đầu
+      if (Math.abs(s.x - BIRD_X) > 0.4) {
+        s.x += (BIRD_X - s.x) * Math.min(1, dt * 6.5);
+      } else {
+        s.x = BIRD_X;
+      }
+
       s.speed = Math.min(SPEED_MAX, SPEED_START + s.polesSpawned * 2.4);
       s.vy = Math.min(s.vy + GRAVITY * dt, MAX_FALL);
       s.y += s.vy * dt;
@@ -340,7 +394,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
       for (const p of s.poles) {
         p.x -= s.speed * dt;
-        if (!p.passed && p.x + POLE_W < BIRD_X - HIT_R) {
+        if (!p.passed && p.x + POLE_W < s.x - HIT_R) {
           p.passed = true;
           s.score += 1;
           setScore(s.score);
@@ -357,7 +411,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         if (it.taken) continue;
         const iy = it.baseY + (reduce ? 0 : Math.sin(s.t * 4.2 + it.seed) * 7);
         const r = PICKUP_R + (it.kind === "met" ? 4 : 0);
-        if ((BIRD_X - it.x) ** 2 + (s.y - iy) ** 2 <= r * r) {
+        if ((s.x - it.x) ** 2 + (s.y - iy) ** 2 <= r * r) {
           collectItem(it, iy);
         }
       }
@@ -384,7 +438,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         return;
       }
 
-      if (s.t < s.invulnUntil) return; // đang bất tử ngắn ngay sau khi vỡ khiên
+      if (s.t < s.invulnUntil) return;
 
       for (const p of s.poles) {
         const rects = [
@@ -392,9 +446,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           [p.x, p.gapY + p.gap / 2, POLE_W, H],
         ];
         for (const [rx, ry, rw, rh] of rects) {
-          const cx = Math.max(rx, Math.min(BIRD_X, rx + rw));
+          const cx = Math.max(rx, Math.min(s.x, rx + rw));
           const cy = Math.max(ry, Math.min(s.y, ry + rh));
-          if ((BIRD_X - cx) ** 2 + (s.y - cy) ** 2 < HIT_R * HIT_R) {
+          if ((s.x - cx) ** 2 + (s.y - cy) ** 2 < HIT_R * HIT_R) {
             if (s.shield) {
               breakShield(Math.min(s.vy, FLAP * 0.65));
               return;
@@ -486,7 +540,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
         ctx.save();
         ctx.translate(it.x, iy);
-        // Vòng sáng hào quang nhẹ sau vật phẩm giúp nổi bật trên cả nền sáng & tối
         const haloR = size * 0.62 + (reduce ? 0 : Math.sin(s.t * 5 + it.seed) * 2.5);
         const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, haloR);
         if (it.kind === "cup") {
@@ -540,7 +593,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     };
 
     const drawBird = () => {
-      // Nhấp nháy nhẹ trong 1.15s bất tử sau khi vỡ khiên
       if (s.phase === "play" && s.t < s.invulnUntil && Math.floor(s.t * 16) % 2 === 0) {
         ctx.save();
         ctx.globalAlpha = 0.45;
@@ -548,16 +600,17 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         ctx.save();
       }
 
-      let im = imgs.glide;
-      if (s.phase === "over") im = imgs.dizzy;
-      else if (s.phase === "ready") im = Math.sin(s.t * 6.4) > 0.25 && !reduce ? imgs.up : imgs.glide;
-      else if (s.t - s.flapAt < 0.2) im = imgs.up;
-      else if (s.vy > 235) im = imgs.fall;
+      const cs = chars[charRef.current];
+      const sincePick = (performance.now() - pickAtRef.current) / 1000;
+      let im = cs.glide;
+      if (s.phase === "over") im = cs.dizzy;
+      else if (s.phase === "ready") im = (sincePick < 0.35 || Math.sin(s.t * 6.4) > 0.25) && !reduce ? cs.up : cs.glide;
+      else if (s.t - s.flapAt < 0.2) im = cs.up;
+      else if (s.vy > 235) im = cs.fall;
 
       const tilt = s.phase === "play" ? Math.max(-0.28, Math.min(0.42, s.vy / 1050)) : 0;
-      ctx.translate(BIRD_X, s.y);
+      ctx.translate(s.x, s.y);
 
-      // Khiên bảo hộ "Ly Chút Mát" quanh Bé Chút
       if (s.shield) {
         const pulse = reduce ? 0 : Math.sin(s.t * 6) * 2;
         const sr = SPRITE * 0.54 + pulse;
@@ -575,10 +628,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
 
       ctx.rotate(reduce ? 0 : tilt);
+      const sz = s.phase === "ready" ? SPRITE + 8 : SPRITE;
       if (ready(im)) {
         const r = im.naturalWidth / im.naturalHeight;
-        const w = r >= 1 ? SPRITE : SPRITE * r;
-        const h = r >= 1 ? SPRITE / r : SPRITE;
+        const w = r >= 1 ? sz : sz * r;
+        const h = r >= 1 ? sz / r : sz;
         ctx.drawImage(im, -w / 2, -h / 2, w, h);
       } else {
         ctx.fillStyle = "#FFF4DC";
@@ -634,7 +688,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       drawEffects();
     };
 
-    // ---- khung hình: bước cố định, dừng khi tab ẩn ----
     let raf = 0;
     let last = 0;
     let acc = 0;
@@ -684,6 +737,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       if (e.key === "Escape") {
         e.preventDefault();
         close();
+      } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && phaseRef.current === "ready") {
+        e.preventDefault();
+        const next: CharId = charRef.current === "che" ? "chut" : "che";
+        pickChar(next);
       } else if (e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
         if ((e.target as HTMLElement)?.tagName === "BUTTON" && e.code === "Space") return;
         e.preventDefault();
@@ -697,7 +754,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       lenis?.start();
       prevFocus?.focus?.();
     };
-  }, [close]);
+  }, [close, pickChar]);
 
   return (
     <div
@@ -742,42 +799,87 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        {/* màn hình bắt đầu */}
+        {/* màn hình bắt đầu: tiêu đề trên cùng */}
         {phase === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 top-[8.5%] flex flex-col items-center gap-2.5 px-6 text-center">
-            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3.5 py-1 text-[13px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-[0_2px_0_#48190C]">
+          <div className="pointer-events-none absolute inset-x-0 top-[5.5%] flex flex-col items-center gap-2 px-6 text-center">
+            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3.5 py-1 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-[0_2px_0_#48190C]">
               Bay một Chút!
             </span>
-            <h2 className="font-display text-[44px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C]">
+            <h2 className="font-display text-[42px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C]">
               CHÚT BAY
             </h2>
           </div>
         )}
+
+        {/* màn hình bắt đầu: chọn nhân vật Bé Chè / Bé Chút + chú thích vật phẩm */}
         {phase === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[12%] flex flex-col items-center gap-2.5 px-4 text-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[10.5%] flex flex-col items-center gap-2 px-3.5 text-center">
+            <p className="rounded-full bg-cream/85 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-brown">
+              Chọn nhân vật bay cùng bạn
+            </p>
+
+            <div
+              role="radiogroup"
+              aria-label="Chọn nhân vật"
+              className="pointer-events-auto grid w-full max-w-[272px] grid-cols-2 gap-2.5"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              {CHAR_IDS.map((id) => {
+                const on = id === char;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    data-sound="off"
+                    onClick={() => pickChar(id)}
+                    className={`relative flex items-center justify-center gap-2 rounded-full border-[2.5px] border-brown px-3 py-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-95 ${
+                      on
+                        ? "-translate-y-0.5 bg-yellow shadow-[0_4px_0_#48190C]"
+                        : "bg-cream/95 opacity-92 shadow-[0_2px_0_#48190C] hover:-translate-y-0.5 hover:opacity-100"
+                    }`}
+                  >
+                    <span className="flex size-10 shrink-0 items-end justify-center overflow-hidden rounded-full border-[1.5px] border-brown/40 bg-paper">
+                      <Image src={charSrc(id, "icon")} alt="" width={40} height={40} className="size-9 translate-y-0.5 object-contain" />
+                    </span>
+                    <span className="text-[15px] font-extrabold leading-none text-brown">{CHARS[id].name}</span>
+                    {on && (
+                      <span
+                        aria-hidden
+                        className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full border-[1.5px] border-brown bg-red-deep text-[11px] font-black leading-none text-cream"
+                      >
+                        ✓
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* chú thích 3 vật phẩm Chè Chút */}
-            <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-brown bg-cream/92 px-3 py-1.5 text-[12px] font-bold text-brown shadow-[0_3px_0_#48190C]">
+            <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-brown bg-cream/92 px-3 py-1 text-[11.5px] font-bold text-brown shadow-[0_2px_0_#48190C]">
               <span className="inline-flex items-center gap-1">
-                <Image src="/images/game/item-bowl.webp" alt="Chén chè" width={22} height={22} className="size-5 object-contain" />
+                <Image src="/images/game/item-bowl.webp" alt="Chén chè" width={20} height={20} className="size-4 object-contain" />
                 +2đ
               </span>
               <span className="text-brown/30">|</span>
               <span className="inline-flex items-center gap-1">
-                <Image src="/images/game/item-cup.webp" alt="Ly Chút Mát" width={22} height={22} className="size-5 object-contain" />
+                <Image src="/images/game/item-cup.webp" alt="Ly Chút Mát" width={20} height={20} className="size-4 object-contain" />
                 Khiên
               </span>
               <span className="text-brown/30">|</span>
               <span className="inline-flex items-center gap-1">
-                <Image src="/images/game/item-met.webp" alt="Mẹt Chút" width={22} height={22} className="size-5 object-contain" />
+                <Image src="/images/game/item-met.webp" alt="Mẹt Chút" width={20} height={20} className="size-4 object-contain" />
                 +5đ
               </span>
             </div>
 
-            <p className="animate-[game-bob_1.2s_ease-in-out_infinite] rounded-full border-2 border-brown bg-yellow px-4 py-2 text-[14px] font-extrabold text-brown shadow-[0_3px_0_#48190C] motion-reduce:animate-none">
+            <p className="animate-[game-bob_1.2s_ease-in-out_infinite] rounded-full border-2 border-brown bg-yellow px-4 py-1.5 text-[13.5px] font-extrabold text-brown shadow-[0_3px_0_#48190C] motion-reduce:animate-none">
               Chạm màn hình hoặc nhấn Space để bay
             </p>
             {best > 0 && (
-              <p className="rounded-full bg-brown-deep/80 px-3 py-0.5 text-[13px] font-semibold text-cream">
+              <p className="rounded-full bg-brown-deep/80 px-3 py-0.5 text-[12.5px] font-semibold text-cream">
                 Kỷ lục của bạn: <span className="tabular font-bold text-yellow">{best}</span>
               </p>
             )}
@@ -792,9 +894,15 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           >
             <div className="w-full max-w-[288px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-[22px] border-[3px] border-brown bg-cream p-5 text-center shadow-[6px_6px_0_#48190C]">
               <div className="mx-auto -mt-12 mb-1 flex size-20 items-center justify-center rounded-full border-[3px] border-brown bg-yellow shadow-[0_3px_0_#48190C]">
-                <Image src="/images/game/chut-dizzy.webp" alt="Bé Chút choáng váng" width={64} height={64} className="size-16 object-contain" />
+                <Image
+                  src={charSrc(char, "dizzy")}
+                  alt={`${CHARS[char].name} choáng váng`}
+                  width={64}
+                  height={64}
+                  className="size-16 object-contain"
+                />
               </div>
-              <p className="font-display text-[26px] font-black leading-tight text-red-deep">Ối, té mất rồi!</p>
+              <p className="font-display text-[25px] font-black leading-tight text-red-deep">Ối, {CHARS[char].name} té rồi!</p>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="rounded-[14px] border border-brown/15 bg-paper py-2.5">
                   <p className="text-[13px] font-semibold text-brown-soft">Điểm</p>
@@ -822,9 +930,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 onClick={() => restartRef.current()}
                 className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[17px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
               >
-                Chơi lại
+                Chơi lại / Đổi nhân vật
               </button>
-              <p className="mt-2 text-[12px] font-medium text-brown-soft">Nhấn Space hoặc chạm để thử lại</p>
+              <p className="mt-2 text-[12px] font-medium text-brown-soft">Nhấn Space hoặc chạm để về màn chọn</p>
             </div>
           </div>
         )}
