@@ -11,6 +11,8 @@
 > 18/12 rà mobile 375px: sửa **tràn ngang 81px** (poster dòng xoay 3D ở Menu thò ra mép phải → trang bị thu nhỏ trên điện thoại) bằng `overflow-x-clip` cho `#menu`; ảnh mặt nạ kiến trúc `overlay/*-mask.webp` (chỉ giữ kênh alpha, alpha_quality 70: 600KB → 315KB); câu tính cách dòng chè 15px, tự xuống dòng trên mobile; dòng "Mua lẻ / Tiết kiệm" của Set không ngắt giữa chữ. Đã kiểm: vùng chạm ≥ 44px, chữ ≥ 14px, ô nhập 16px (iPhone không tự phóng to), bàn phím số cho SĐT.
 > 18/12: Popup khuyến mãi dùng `CTKM (60x90) .pdf` (bản RGB, bỏ dòng "Giảm từ 15-50%" bị lặp) → `posters/promo-deal-ngot-ngao-1812b.webp`. Thêm dòng "Ấn vào vùng bất kỳ để đóng" dưới nút; ấn vào poster hoặc nền tối đều đóng popup. Thư mục "GỬI IN - CMYK" là bản in, không dùng cho web.
 > 18/12: "Không gian nhà Chút" ẩn ảnh **Bốn dòng Chút** (`kg-tuong-poster`, poster trong ảnh ghi set 89k cũ). Lưới còn 5 ảnh: hàng trên Mặt tiền + Bên trong quán, hàng dưới Quầy chè + Chén chè & ly + Mẹt Chút; mobile vuốt 5 ảnh. File ảnh vẫn giữ trong `public/images/khong-gian/`.
+> 18/12: Ngồi Chút mobile (< 768px): ảnh album 2:3 rộng `min(62vw, 340px, (100svh − header − 7rem) × 2/3)`, ảnh Không gian 4:3 rộng `min(84vw, (100svh − header − 7rem) × 4/3)` → luôn thấy trọn ảnh trong màn hình (trước ở khổ ~550px ảnh cao hơn màn hình).
+> 18/12: 2 dải ảnh mobile ở Ngồi Chút (album + Không gian) **tự trượt chậm phải → trái, lặp vòng** (`src/lib/useAutoScroll.ts`, 28px/giây; danh sách render 2 lần, bản sau aria-hidden). Chạm / vuốt / lăn chuột / focus → dừng cho khách lướt nhanh, buông tay 2,2 giây thì trượt tiếp. Chỉ chạy khi dải đang trong màn hình và tab đang mở; tắt khi prefers-reduced-motion. Bỏ snap để trượt mượt.
 ---
 
 ## 1. Quy tắc làm việc (chủ quán đã dặn)

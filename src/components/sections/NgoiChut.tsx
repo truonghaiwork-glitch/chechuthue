@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SiteContent } from "@/data/content";
 import { SITE } from "@/data/content";
 import { IconPhone } from "@/components/ui/Icons";
+import { useAutoScroll } from "@/lib/useAutoScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,6 +34,11 @@ const SPACE_ROWS = [SPACE.slice(0, 2), SPACE.slice(2)];
 
 export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"] }) {
   const root = useRef<HTMLElement>(null);
+  // 2 dải ảnh mobile tự trượt chậm phải → trái, lặp vòng; chạm/vuốt thì dừng cho người dùng lướt (xem useAutoScroll)
+  const albumStrip = useRef<HTMLDivElement>(null);
+  const spaceStrip = useRef<HTMLUListElement>(null);
+  useAutoScroll(albumStrip);
+  useAutoScroll(spaceStrip);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -120,11 +126,11 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
           ))}
         </div>
 
-        {/* Mobile: vuốt ngang */}
-        <div tabIndex={0} role="region" aria-label="Album ảnh quán, vuốt ngang để xem thêm" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden">
-          {ALBUM.slice(0, 9).map((src) => (
-            <div key={src} className="relative aspect-[2/3] w-[62vw] shrink-0 snap-center overflow-hidden rounded-[16px]">
-              <Image src={src} alt={ALTS} fill sizes="62vw" className="object-cover" />
+        {/* Mobile: vuốt ngang. Mỗi ảnh rộng theo màn hình nhưng không cao quá phần nhìn thấy (trừ header + lề) → luôn xem trọn ảnh 2:3 */}
+        <div ref={albumStrip} tabIndex={0} role="region" aria-label="Album ảnh quán, tự trượt, vuốt ngang để xem nhanh" className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden">
+          {[...ALBUM.slice(0, 9), ...ALBUM.slice(0, 9)].map((src, i) => (
+            <div key={`${src}-${i}`} aria-hidden={i >= 9 || undefined} className="relative aspect-[2/3] w-[min(62vw,340px,calc((100svh-var(--header-h)-7rem)*2/3))] shrink-0 overflow-hidden rounded-[16px]">
+              <Image src={src} alt={i >= 9 ? "" : ALTS} fill sizes="(max-width: 767px) 340px, 1px" className="object-cover" />
             </div>
           ))}
         </div>
@@ -161,12 +167,13 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
 
         <ul
           tabIndex={0}
-          aria-label="Ảnh không gian quán, vuốt ngang để xem thêm"
-          className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden"
+          ref={spaceStrip}
+          aria-label="Ảnh không gian quán, tự trượt, vuốt ngang để xem nhanh"
+          className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden"
         >
-          {SPACE.map((s) => (
-            <li key={s.src} className="relative aspect-[4/3] w-[84vw] shrink-0 snap-center overflow-hidden rounded-[16px]">
-              <Image src={`/images/khong-gian/kg-${s.src}.webp`} alt={s.alt} fill sizes="84vw" style={{ objectPosition: s.pos }} className="object-cover" />
+          {[...SPACE, ...SPACE].map((s, i) => (
+            <li key={`${s.src}-${i}`} aria-hidden={i >= SPACE.length || undefined} className="relative aspect-[4/3] w-[min(84vw,calc((100svh-var(--header-h)-7rem)*4/3))] shrink-0 overflow-hidden rounded-[16px]">
+              <Image src={`/images/khong-gian/kg-${s.src}.webp`} alt={i >= SPACE.length ? "" : s.alt} fill sizes="84vw" style={{ objectPosition: s.pos }} className="object-cover" />
             </li>
           ))}
         </ul>
