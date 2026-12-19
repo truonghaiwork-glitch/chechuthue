@@ -27,7 +27,7 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
 
   return (
     <div
-      className="absolute inset-0 z-20 flex items-center justify-center bg-brown-deep/60 p-4 backdrop-blur-[2px]"
+      className="absolute inset-0 z-20 flex items-center justify-center bg-brown-deep/65 p-4"
       onPointerDown={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget) onClose();
@@ -38,7 +38,9 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
         aria-modal="true"
         aria-label="Bảng xếp hạng Chút Bay"
         onPointerDown={(e) => e.stopPropagation()}
-        className="flex max-h-[84%] w-full max-w-[310px] animate-[game-pop_.34s_cubic-bezier(.34,1.56,.64,1)] flex-col rounded-[22px] border-[3px] border-brown bg-cream px-4 pb-4 pt-5 text-center shadow-[6px_6px_0_#48190C]"
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+        className="flex max-h-[86%] w-full max-w-[310px] animate-[game-pop_.34s_cubic-bezier(.34,1.56,.64,1)] flex-col rounded-[22px] border-[3px] border-brown bg-cream px-4 pb-4 pt-5 text-center shadow-[6px_6px_0_#48190C]"
       >
         <div className="mx-auto -mt-11 mb-1.5 flex size-14 shrink-0 items-center justify-center rounded-full border-[3px] border-brown bg-yellow text-brown shadow-[0_3px_0_#48190C]">
           <IconTrophy size={26} strokeWidth={2.2} />
@@ -49,7 +51,12 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
         </h3>
         <p className="mt-1 text-[12px] font-bold text-brown-soft">Top kỷ lục Chút Bay</p>
 
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-0.5">
+        <div
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          className="mt-3 max-h-[min(320px,46svh)] min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-1 [-webkit-overflow-scrolling:touch]"
+        >
           {loading && visible.length === 0 ? (
             <div className="rounded-2xl border border-brown/12 bg-paper/75 px-3 py-8 text-[13px] font-bold text-brown-soft">
               Đang tải bảng xếp hạng...

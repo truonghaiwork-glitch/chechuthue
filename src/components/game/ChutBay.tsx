@@ -371,11 +371,74 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
   // ---- vòng lặp game ----
   useEffect(() => {
     const cv = canvas.current!;
-    const ctx = cv.getContext("2d")!;
+    const ctx = (cv.getContext("2d", { alpha: false }) ?? cv.getContext("2d"))!;
     const imgs = loadImages();
     const bowlImgs = loadBowls();
     const chars = loadChars();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Cache gradient cột tre & hào quang vật phẩm/khiên 1 lần khi khởi tạo để tránh cấp phát GPU mỗi frame trên mobile
+    const poleGrad = ctx.createLinearGradient(0, 0, POLE_W, 0);
+    poleGrad.addColorStop(0, "#245A33");
+    poleGrad.addColorStop(0.35, "#54A463");
+    poleGrad.addColorStop(0.62, "#3B8049");
+    poleGrad.addColorStop(1, "#1D4628");
+
+    const makeHaloSprite = (inner: string, outer: string, sz = 72) => {
+      const off = document.createElement("canvas");
+      off.width = sz;
+      off.height = sz;
+      const octx = off.getContext("2d");
+      if (octx) {
+        const half = sz / 2;
+        const g = octx.createRadialGradient(half, half, 4, half, half, half);
+        g.addColorStop(0, inner);
+        g.addColorStop(1, outer);
+        octx.fillStyle = g;
+        octx.beginPath();
+        octx.arc(half, half, half, 0, Math.PI * 2);
+        octx.fill();
+      }
+      return off;
+    };
+
+    const haloSprites: Record<ItemKind, HTMLCanvasElement> = {
+      bowl: makeHaloSprite("rgba(255, 244, 220, 0.7)", "rgba(255, 201, 60, 0)"),
+      cup: makeHaloSprite("rgba(140, 244, 255, 0.65)", "rgba(140, 244, 255, 0)"),
+      met: makeHaloSprite("rgba(255, 201, 60, 0.75)", "rgba(255, 201, 60, 0)"),
+    };
+
+    const shieldSprite = (() => {
+      const sz = 112;
+      const off = document.createElement("canvas");
+      off.width = sz;
+      off.height = sz;
+      const octx = off.getContext("2d");
+      if (octx) {
+        const half = sz / 2;
+        const r = half - 3;
+        const sg = octx.createRadialGradient(half, half, r * 0.35, half, half, r);
+        sg.addColorStop(0, "rgba(140, 244, 255, 0.06)");
+        sg.addColorStop(0.75, "rgba(110, 232, 248, 0.26)");
+        sg.addColorStop(1, "rgba(180, 250, 255, 0.55)");
+        octx.fillStyle = sg;
+        octx.beginPath();
+        octx.arc(half, half, r, 0, Math.PI * 2);
+        octx.fill();
+        octx.lineWidth = 2.4;
+        octx.strokeStyle = "rgba(220, 252, 255, 0.92)";
+        octx.stroke();
+      }
+      return off;
+    })();
+
+    const compact = <T,>(arr: T[], keep: (item: T) => boolean) => {
+      let w = 0;
+      for (let i = 0; i < arr.length; i++) {
+        if (keep(arr[i])) arr[w++] = arr[i];
+      }
+      arr.length = w;
+    };
 
     const s = {
       phase: "ready" as Phase,
@@ -628,22 +691,29 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         s.nightMix = targetNight > s.nightMix ? Math.min(1, s.nightMix + delta) : Math.max(0, s.nightMix - delta);
       }
 
-      for (const f of s.floats) {
-        f.age += dt;
-        f.y -= 42 * dt;
+      if (s.floats.length) {
+        for (let i = 0; i < s.floats.length; i++) {
+          s.floats[i].age += dt;
+          s.floats[i].y -= 42 * dt;
+        }
+        compact(s.floats, (f) => f.age < f.life);
       }
-      if (s.floats.length) s.floats = s.floats.filter((f) => f.age < f.life);
 
-      for (const sp of s.sparks) {
-        sp.age += dt;
-        sp.x += sp.vx * dt;
-        sp.y += sp.vy * dt;
-        sp.vy += 180 * dt;
+      if (s.sparks.length) {
+        for (let i = 0; i < s.sparks.length; i++) {
+          const sp = s.sparks[i];
+          sp.age += dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 180 * dt;
+        }
+        compact(s.sparks, (sp) => sp.age < sp.life);
       }
-      if (s.sparks.length) s.sparks = s.sparks.filter((sp) => sp.age < sp.life);
 
-      for (const pl of s.pulses) pl.age += dt;
-      if (s.pulses.length) s.pulses = s.pulses.filter((pl) => pl.age < pl.life);
+      if (s.pulses.length) {
+        for (let i = 0; i < s.pulses.length; i++) s.pulses[i].age += dt;
+        compact(s.pulses, (pl) => pl.age < pl.life);
+      }
 
       if (s.phase === "ready") {
         s.x = W * 0.5;
@@ -703,7 +773,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           collectItem(it, iy);
         }
       }
-      if (s.items.length) s.items = s.items.filter((it) => !it.taken && it.x > -70);
+      if (s.items.length) compact(s.items, (it) => !it.taken && it.x > -70);
 
       if (s.y - HIT_R < 0) {
         s.y = HIT_R;
@@ -783,39 +853,37 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     const drawPole = (x: number, y0: number, y1: number, capAtBottom: boolean) => {
       const h = y1 - y0;
       if (h <= 0) return;
-      const g = ctx.createLinearGradient(x, 0, x + POLE_W, 0);
-      g.addColorStop(0, "#245A33");
-      g.addColorStop(0.35, "#54A463");
-      g.addColorStop(0.62, "#3B8049");
-      g.addColorStop(1, "#1D4628");
-      ctx.fillStyle = g;
+      ctx.save();
+      ctx.translate(x, 0);
+      ctx.fillStyle = poleGrad;
       ctx.strokeStyle = "#48190C";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(x, y0, POLE_W, h, 6);
+      ctx.roundRect(0, y0, POLE_W, h, 6);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = "rgba(255,244,220,0.22)";
-      ctx.fillRect(x + 11, y0 + 4, 6, Math.max(0, h - 8));
+      ctx.fillRect(11, y0 + 4, 6, Math.max(0, h - 8));
 
       ctx.lineWidth = 2.5;
       const start = capAtBottom ? y1 - 40 : y0 + 40;
       const dir = capAtBottom ? -1 : 1;
       for (let yy = start; capAtBottom ? yy > y0 + 8 : yy < y1 - 8; yy += 46 * dir) {
         ctx.beginPath();
-        ctx.moveTo(x + 4, yy);
-        ctx.lineTo(x + POLE_W - 4, yy);
+        ctx.moveTo(4, yy);
+        ctx.lineTo(POLE_W - 4, yy);
         ctx.stroke();
       }
       const capY = capAtBottom ? y1 - 18 : y0;
       ctx.fillStyle = "#DD5323";
       ctx.beginPath();
-      ctx.roundRect(x - 7, capY, POLE_W + 14, 18, 9);
+      ctx.roundRect(-7, capY, POLE_W + 14, 18, 9);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "rgba(255,244,220,0.48)";
-      ctx.fillRect(x - 2, capY + 4, POLE_W + 4, 3);
+      ctx.fillRect(-2, capY + 4, POLE_W + 4, 3);
+      ctx.restore();
     };
 
     const drawItems = () => {
@@ -828,21 +896,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         ctx.save();
         ctx.translate(it.x, iy);
         const haloR = size * 0.62 + (reduce ? 0 : Math.sin(s.t * 5 + it.seed) * 2.5);
-        const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, haloR);
-        if (it.kind === "cup") {
-          grad.addColorStop(0, "rgba(140, 244, 255, 0.65)");
-          grad.addColorStop(1, "rgba(140, 244, 255, 0)");
-        } else if (it.kind === "met") {
-          grad.addColorStop(0, "rgba(255, 201, 60, 0.75)");
-          grad.addColorStop(1, "rgba(255, 201, 60, 0)");
-        } else {
-          grad.addColorStop(0, "rgba(255, 244, 220, 0.7)");
-          grad.addColorStop(1, "rgba(255, 201, 60, 0)");
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(haloSprites[it.kind], -haloR, -haloR, haloR * 2, haloR * 2);
 
         if (ready(im)) {
           const r = im.naturalWidth / im.naturalHeight;
@@ -901,17 +955,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       if (s.shield) {
         const pulse = reduce ? 0 : Math.sin(s.t * 6) * 2;
         const sr = SPRITE * 0.54 + pulse;
-        const sg = ctx.createRadialGradient(0, 0, sr * 0.35, 0, 0, sr);
-        sg.addColorStop(0, "rgba(140, 244, 255, 0.06)");
-        sg.addColorStop(0.75, "rgba(110, 232, 248, 0.26)");
-        sg.addColorStop(1, "rgba(180, 250, 255, 0.55)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(0, 0, sr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "rgba(220, 252, 255, 0.92)";
-        ctx.stroke();
+        ctx.drawImage(shieldSprite, -sr, -sr, sr * 2, sr * 2);
       }
 
       ctx.rotate(reduce ? 0 : tilt);
@@ -993,7 +1037,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     const DT = 1 / 120;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       acc += dt;
       while (acc >= DT) {
@@ -1003,11 +1047,12 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       draw();
     };
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = W * dpr;
-      cv.height = H * dpr;
+      const isTouch = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = isTouch ? "medium" : "high";
     };
     resize();
     const onVis = () => {
@@ -1031,8 +1076,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     const lenis = (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
     lenis?.stop();
     const html = document.documentElement;
-    const prevOverflow = html.style.overflow;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
     html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1078,7 +1126,8 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      html.style.overflow = prevOverflow;
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
       lenis?.start();
       prevFocus?.focus?.();
     };
@@ -1092,7 +1141,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-brown-deep/80 p-3 backdrop-blur-sm"
+      className="fixed inset-0 z-[120] flex items-center justify-center overscroll-none bg-brown-deep/88 p-3 md:bg-brown-deep/80 md:backdrop-blur-sm"
       onClick={close}
     >
       <div
@@ -1102,7 +1151,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         aria-label="Mini game Chút Bay"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative aspect-[9/16] h-[min(90svh,calc((100vw-1.5rem)*16/9),740px)] select-none overflow-hidden rounded-[24px] border-[3px] border-brown bg-brown-deep shadow-[8px_8px_0_#48190C] outline-none"
+        className="relative aspect-[9/16] h-[min(90svh,calc((100vw-1.5rem)*16/9),740px)] select-none overflow-hidden rounded-[24px] border-[3px] border-brown bg-brown-deep shadow-[8px_8px_0_#48190C] outline-none [contain:layout_paint]"
       >
         <canvas
           ref={canvas}
@@ -1411,21 +1460,20 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 </form>
               )}
 
-              <button
-                type="button"
-                data-sound="off"
-                autoFocus={!!cleanPlayerName || score === 0}
-                onClick={() => restartRef.current()}
-                className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[16px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
-              >
-                Chơi lại
-              </button>
-
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-3 flex flex-col gap-2">
+                <button
+                  type="button"
+                  data-sound="off"
+                  autoFocus={!!cleanPlayerName || score === 0}
+                  onClick={() => restartRef.current()}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[16px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
+                >
+                  Chơi lại
+                </button>
                 <button
                   type="button"
                   onClick={openBoard}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-3 text-[13px] font-extrabold text-brown shadow-[0_2px_0_#48190C] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
+                  className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-4 text-[13.5px] font-extrabold text-brown shadow-[0_2px_0_#48190C] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
                 >
                   <IconTrophy size={15} strokeWidth={2.3} />
                   <span>Xem BXH</span>
@@ -1436,9 +1484,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     close();
                     requestAnimationFrame(() => scrollToId("menu"));
                   }}
-                  className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-brown/25 bg-paper px-3 text-[13px] font-extrabold text-brown transition-colors hover:border-brown hover:bg-yellow/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
+                  className="inline-flex min-h-10 w-full items-center justify-center rounded-full border-2 border-brown/25 bg-paper px-4 text-[13.5px] font-extrabold text-brown transition-colors hover:border-brown hover:bg-yellow/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
                 >
-                  Menu chè →
+                  Thèm rồi? Xem Menu chọn chè →
                 </button>
               </div>
               <p className="mt-1.5 text-[11px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
