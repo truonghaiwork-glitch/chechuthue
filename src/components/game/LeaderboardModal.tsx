@@ -34,7 +34,8 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
       }}
     >
       <div
-        role="region"
+        role="dialog"
+        aria-modal="true"
         aria-label="Bảng xếp hạng Chút Bay"
         onPointerDown={(e) => e.stopPropagation()}
         className="flex max-h-[84%] w-full max-w-[310px] animate-[game-pop_.34s_cubic-bezier(.34,1.56,.64,1)] flex-col rounded-[22px] border-[3px] border-brown bg-cream px-4 pb-4 pt-5 text-center shadow-[6px_6px_0_#48190C]"

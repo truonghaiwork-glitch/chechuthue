@@ -54,6 +54,7 @@ html {
   color: var(--chut-brown);
   -webkit-tap-highlight-color: transparent;
   scroll-padding-top: var(--header-h);
+  overflow-x: clip;
 }
 html.lenis,
 html.lenis body {

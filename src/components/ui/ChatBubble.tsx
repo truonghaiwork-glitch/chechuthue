@@ -67,13 +67,13 @@ export default function ChatBubble() {
         tabIndex={deep ? 0 : -1}
         aria-hidden={!deep}
         className={`fixed left-1/2 z-[75] grid size-11 -translate-x-1/2 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-4 ${
-          hasMobileCartBar ? "bottom-[88px]" : "bottom-4"
+          hasMobileCartBar ? "max-md:bottom-[92px]" : "max-md:bottom-4"
         } ${
           deep
             ? away
-              ? "max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0 md:opacity-100"
+              ? "max-md:pointer-events-none max-md:translate-y-2 max-md:opacity-0 md:opacity-100"
               : "opacity-100"
-            : "pointer-events-none translate-y-4 opacity-0"
+            : "pointer-events-none translate-y-2 opacity-0"
         }`}
       >
         <svg
@@ -94,11 +94,11 @@ export default function ChatBubble() {
       {/* Bong bóng chat Zalo ở góc dưới phải */}
       <aside
         aria-label="Nhắn tin tư vấn"
-        className={`fixed right-4 z-[75] flex flex-col items-end gap-2 transition-[transform,opacity,bottom] duration-500 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 md:flex-row ${
-          hasMobileCartBar ? "bottom-[88px]" : "bottom-4"
+        className={`fixed right-4 z-[75] flex flex-col items-end gap-2 transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 md:flex-row ${
+          hasMobileCartBar ? "max-md:bottom-[92px]" : "max-md:bottom-4"
         } ${
           away
-            ? "max-md:pointer-events-none max-md:translate-y-[140%] max-md:opacity-0"
+            ? "max-md:pointer-events-none max-md:translate-y-2 max-md:opacity-0"
             : ""
         }`}
       >
