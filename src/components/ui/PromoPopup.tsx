@@ -1,16 +1,17 @@
 "use client";
-// Popup khuyến mãi "Chè Chút Ngon — DEAL Ngọt Ngào" (21–25/12/2026). (Poster "Ngồi Chút!" tập 5 đã ẩn 18/12.)
+// Popup khuyến mãi "Chè Chút x ShopeeFood — Voucher chỉ từ 9K". (Poster cũ đã thay 19/12.)
 // Nhiều ảnh: nút ‹ ›, chấm chuyển ảnh, phím ← →, vuốt ngang trên điện thoại.
 // Hiện một lần mỗi phiên, sau màn hình chờ; tự tắt hẳn sau khi hết đợt. Thêm `?promo` vào URL để xem lại.
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { cart } from "@/components/cart/store";
+import { cart, cartCount, useCart } from "@/components/cart/store";
+import { scrollToId } from "@/components/providers/SmoothScroll";
 import { IconArrow, IconClose } from "@/components/ui/Icons";
 
 const SLIDES = [
   {
-    src: "/images/posters/promo-deal-ngot-ngao-1812b.webp",
-    alt: "Poster khuyến mãi Chè Chút Ngon — DEAL Ngọt Ngào, giảm từ 15 đến 50% từ ngày 21 đến 25 tháng 12, Bé Chút cùng chén chè Đậu Ngự và Đậu Ván",
+    src: "/images/posters/promo-voucher-9k-1912.webp",
+    alt: "Poster ưu đãi Chè Chút x ShopeeFood — Freeship thả ga, Voucher chỉ từ 9K, nhập mã CHECHUTHUE cho đơn 99K giảm 15%",
   },
   // Ẩn 18/12 theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (bỏ comment để bật lại)
   /* {
@@ -19,11 +20,12 @@ const SLIDES = [
   }, */
 ];
 
-const KEY = "chechut-promo-deal-ngot-ngao";
+const KEY = "chechut-promo-voucher-9k";
 // Hết đợt: hết ngày 25/12/2026 giờ Việt Nam
 const END = new Date("2026-12-25T23:59:59+07:00").getTime();
 
 export default function PromoPopup() {
+  const cartState = useCart();
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
   const go = (d: number) => setIdx((i) => (i + d + SLIDES.length) % SLIDES.length);
@@ -178,7 +180,8 @@ export default function PromoPopup() {
             type="button"
             onClick={() => {
               setOpen(false);
-              cart.open();
+              if (cartCount(cartState) > 0) cart.open();
+              else requestAnimationFrame(() => scrollToId("menu"));
             }}
             className="btn btn-cream !min-h-12 !px-6"
           >
