@@ -1,0 +1,148 @@
+"use client";
+import Image from "next/image";
+import { IconTrophy } from "@/components/ui/Icons";
+import { charIconSrc } from "./chars";
+import { playerKey, type LeaderboardEntry } from "./leaderboard";
+
+type Props = {
+  entries: LeaderboardEntry[];
+  loading: boolean;
+  currentPlayerName: string;
+  onClose: () => void;
+};
+
+function rankBadgeClass(rank: number) {
+  if (rank === 1) return "border-brown bg-yellow text-brown shadow-[0_2px_0_#48190C]";
+  if (rank === 2) return "border-brown/60 bg-[#EFECE6] text-brown";
+  if (rank === 3) return "border-brown/60 bg-[#EBB88A] text-brown";
+  return "border-brown/15 bg-paper text-brown-soft";
+}
+
+export default function LeaderboardModal({ entries, loading, currentPlayerName, onClose }: Props) {
+  const meKey = playerKey(currentPlayerName);
+  const visible = entries.slice(0, 20);
+  const myIndex = meKey ? entries.findIndex((e) => e.id === meKey) : -1;
+  const myEntry = myIndex >= 0 ? entries[myIndex] : null;
+  const showPinnedMe = myEntry && myIndex >= visible.length;
+
+  return (
+    <div
+      className="absolute inset-0 z-20 flex items-center justify-center bg-brown-deep/60 p-4 backdrop-blur-[2px]"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="region"
+        aria-label="Bảng xếp hạng Chút Bay"
+        onPointerDown={(e) => e.stopPropagation()}
+        className="flex max-h-[84%] w-full max-w-[310px] animate-[game-pop_.34s_cubic-bezier(.34,1.56,.64,1)] flex-col rounded-[22px] border-[3px] border-brown bg-cream px-4 pb-4 pt-5 text-center shadow-[6px_6px_0_#48190C]"
+      >
+        <div className="mx-auto -mt-11 mb-1.5 flex size-14 shrink-0 items-center justify-center rounded-full border-[3px] border-brown bg-yellow text-brown shadow-[0_3px_0_#48190C]">
+          <IconTrophy size={26} strokeWidth={2.2} />
+        </div>
+
+        <h3 className="font-display text-[23px] font-black leading-none tracking-[0.02em] text-red-deep">
+          BẢNG XẾP HẠNG
+        </h3>
+        <p className="mt-1 text-[12px] font-bold text-brown-soft">Top kỷ lục Chút Bay</p>
+
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-0.5">
+          {loading && visible.length === 0 ? (
+            <div className="rounded-2xl border border-brown/12 bg-paper/75 px-3 py-8 text-[13px] font-bold text-brown-soft">
+              Đang tải bảng xếp hạng...
+            </div>
+          ) : visible.length === 0 ? (
+            <div className="rounded-2xl border border-brown/12 bg-paper/75 px-4 py-7 text-[13px] font-bold leading-relaxed text-brown-soft">
+              Chưa có kỷ lục nào.
+              <br />
+              Nhập tên và bay lên Top 1 nhé!
+            </div>
+          ) : (
+            <ol className="flex flex-col gap-1.5 text-left">
+              {visible.map((entry, idx) => {
+                const rank = idx + 1;
+                const isMe = !!meKey && entry.id === meKey;
+                return (
+                  <li
+                    key={entry.id}
+                    className={`flex items-center gap-2 rounded-2xl border px-2.5 py-2 transition-colors ${
+                      isMe
+                        ? "border-brown bg-yellow/35 shadow-[0_2px_0_#48190C]"
+                        : rank === 1
+                          ? "border-brown/30 bg-paper"
+                          : "border-brown/12 bg-paper/75"
+                    }`}
+                  >
+                    <span
+                      className={`tabular grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-black leading-none ${rankBadgeClass(
+                        rank
+                      )}`}
+                    >
+                      {rank}
+                    </span>
+
+                    <span className="flex size-8 shrink-0 items-end justify-center overflow-hidden rounded-full border border-brown/25 bg-cream">
+                      <Image
+                        src={charIconSrc(entry.char)}
+                        unoptimized
+                        alt=""
+                        width={32}
+                        height={32}
+                        className="size-7 translate-y-0.5 object-contain"
+                      />
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1">
+                        <span className="truncate text-[13.5px] font-extrabold leading-tight text-brown">
+                          {entry.name}
+                        </span>
+                        {isMe && (
+                          <span className="shrink-0 rounded-full bg-red-deep px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-cream">
+                            Bạn
+                          </span>
+                        )}
+                      </div>
+                      {entry.tasted > 0 && (
+                        <p className="text-[10.5px] font-semibold leading-tight text-brown-soft">
+                          Nếm {entry.tasted}/20 vị chè
+                        </p>
+                      )}
+                    </div>
+
+                    <span
+                      className={`tabular shrink-0 font-display text-[20px] font-black leading-none ${
+                        rank === 1 ? "text-red-deep" : "text-brown"
+                      }`}
+                    >
+                      {entry.score}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+
+        {showPinnedMe && myEntry && (
+          <div className="mt-2 flex items-center justify-between rounded-xl border-2 border-brown bg-yellow/40 px-3 py-1.5 text-[12.5px] font-extrabold text-brown">
+            <span className="truncate">
+              Hạng #{myIndex + 1} · {myEntry.name}
+            </span>
+            <span className="tabular font-display text-[17px] font-black text-red-deep">{myEntry.score}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-3 inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-red-deep px-4 text-[15px] font-bold text-cream shadow-[0_3px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
+        >
+          Quay lại
+        </button>
+      </div>
+    </div>
+  );
+}

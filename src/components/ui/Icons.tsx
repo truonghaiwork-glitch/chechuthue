@@ -131,3 +131,10 @@ export const IconMute = ({ size, ...p }: P) => (
     <path d="m16 9.5 5 5M21 9.5l-5 5" />
   </svg>
 );
+export const IconTrophy = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+    <path d="M7 6H4.5a1.5 1.5 0 0 0 0 3H7M17 6h2.5a1.5 1.5 0 0 1 0 3H17" />
+    <path d="M12 14v4M8.5 20h7" />
+  </svg>
+);

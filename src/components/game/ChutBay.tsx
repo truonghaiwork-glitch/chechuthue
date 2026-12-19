@@ -4,10 +4,22 @@
 // Chạm màn hình / chuột / Space / ↑ để vỗ cánh; ← / → ở màn chờ để đổi nhanh nhân vật.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IconClose } from "@/components/ui/Icons";
+import { IconClose, IconTrophy } from "@/components/ui/Icons";
 import { scrollToId } from "@/components/providers/SmoothScroll";
 import { sound } from "@/lib/sound";
 import { CHAR_EVENT, CHAR_IDS, CHAR_KEY, CHARS, type CharId } from "./chars";
+import LeaderboardModal from "./LeaderboardModal";
+import {
+  MAX_NAME_LEN,
+  PLAYER_NAME_KEY,
+  mergeLeaderboards,
+  playerKey,
+  readLocalLeaderboard,
+  sanitizePlayerName,
+  upsertRecord,
+  writeLocalLeaderboard,
+  type LeaderboardEntry,
+} from "./leaderboard";
 
 const W = 360;
 const H = 640;
@@ -25,11 +37,10 @@ const BIRD_X = 104;
 const HIT_R = 17; // bán kính va chạm cột (nhỏ hơn hình vẽ cho cảm giác công bằng)
 const PICKUP_R = 30; // bán kính ăn vật phẩm rộng rãi
 const SPRITE = 76; // cỡ vẽ nhân vật khi đang bay
-const SPRITE_READY = 114; // cỡ vẽ nhân vật to rõ ở màn hình đầu tiên
-const READY_Y = H * 0.345; // vị trí dọc cân giữa tiêu đề CHÚT BAY và cụm chọn nhân vật
+const SPRITE_READY = 104; // cỡ vẽ nhân vật to rõ ở màn hình đầu tiên
+const READY_Y = H * 0.31; // vị trí dọc cân giữa tiêu đề CHÚT BAY và cụm nhập tên + chọn nhân vật
 const DAY_NIGHT_SPAN = 10; // mỗi 10 điểm chuyển cảnh Hoàng hôn ↔ Đêm trăng Huế
 const LEGACY_BEST_KEY = "chechut-chut-bay-best";
-// Kỷ lục chỉ lưu trong bộ nhớ phiên tải trang hiện tại (đóng/mở popup vẫn giữ, F5 tải lại trang sẽ về 0)
 let visitBest = 0;
 
 type Phase = "ready" | "play" | "over";
@@ -136,12 +147,175 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
   const [hasShield, setHasShield] = useState(false);
   const [tastedIds, setTastedIds] = useState<number[]>([]);
   const [char, setChar] = useState<CharId>("chut");
+  const [playerName, setPlayerName] = useState("");
+  const [board, setBoard] = useState<LeaderboardEntry[]>([]);
+  const [boardLoading, setBoardLoading] = useState(true);
+  const [showBoard, setShowBoard] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [myRank, setMyRank] = useState<number | null>(null);
   const charRef = useRef<CharId>("chut");
+  const playerNameRef = useRef("");
+  const boardRef = useRef<LeaderboardEntry[]>([]);
+  const showBoardRef = useRef(false);
+  const bestRef = useRef(visitBest);
+  const onGameOverRef = useRef<(finalScore: number, usedChar: CharId, tastedCount: number) => void>(() => {});
   const pickAtRef = useRef<number>(-10);
   const phaseRef = useRef<Phase>("ready");
   const flapRef = useRef<() => void>(() => {});
   const restartRef = useRef<() => void>(() => {});
   const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
+
+  useEffect(() => {
+    showBoardRef.current = showBoard;
+  }, [showBoard]);
+
+  useEffect(() => {
+    bestRef.current = best;
+  }, [best]);
+
+  const updatePlayerName = useCallback((nextRaw: string) => {
+    const trimmed = nextRaw.slice(0, MAX_NAME_LEN);
+    setPlayerName(trimmed);
+    playerNameRef.current = trimmed;
+    try {
+      localStorage.setItem(PLAYER_NAME_KEY, trimmed);
+    } catch {
+      /* chế độ riêng tư */
+    }
+    const key = playerKey(trimmed);
+    if (key) {
+      const idx = boardRef.current.findIndex((e) => e.id === key);
+      if (idx >= 0) {
+        const rec = boardRef.current[idx].score;
+        setMyRank(idx + 1);
+        setBest(rec);
+        bestRef.current = rec;
+        visitBest = Math.max(visitBest, rec);
+        return;
+      }
+    }
+    setMyRank(null);
+  }, []);
+
+  const refreshBoard = useCallback(async () => {
+    setBoardLoading(true);
+    try {
+      const res = await fetch("/api/leaderboard", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { entries?: LeaderboardEntry[] };
+        if (Array.isArray(data.entries)) {
+          const merged = mergeLeaderboards(data.entries, readLocalLeaderboard());
+          boardRef.current = merged;
+          setBoard(merged);
+          writeLocalLeaderboard(merged);
+          const key = playerKey(playerNameRef.current);
+          if (key) {
+            const idx = merged.findIndex((e) => e.id === key);
+            if (idx >= 0) {
+              setMyRank(idx + 1);
+              const rec = Math.max(bestRef.current, merged[idx].score);
+              setBest(rec);
+              bestRef.current = rec;
+              visitBest = Math.max(visitBest, rec);
+            }
+          }
+        }
+      }
+    } catch {
+      /* giữ dữ liệu local khi offline */
+    } finally {
+      setBoardLoading(false);
+    }
+  }, []);
+
+  const submitScore = useCallback(
+    async (rawName: string, finalScore: number, usedChar: CharId, tastedCount: number) => {
+      const cleanName = sanitizePlayerName(rawName);
+      if (!cleanName || finalScore <= 0) return;
+
+      setPlayerName(cleanName);
+      playerNameRef.current = cleanName;
+      try {
+        localStorage.setItem(PLAYER_NAME_KEY, cleanName);
+      } catch {
+        /* chế độ riêng tư */
+      }
+
+      // Cập nhật ngay ở client để hiển thị hạng tức thì
+      const optimistic = upsertRecord(boardRef.current, {
+        name: cleanName,
+        score: finalScore,
+        char: usedChar,
+        tasted: tastedCount,
+      });
+      boardRef.current = optimistic.entries;
+      setBoard(optimistic.entries);
+      writeLocalLeaderboard(optimistic.entries);
+      setMyRank(optimistic.rank);
+      if (optimistic.personalBest > bestRef.current) {
+        setBest(optimistic.personalBest);
+        bestRef.current = optimistic.personalBest;
+        visitBest = Math.max(visitBest, optimistic.personalBest);
+      }
+      if (optimistic.isPersonalBest) setIsNewBest(true);
+      setSaveState("saving");
+
+      try {
+        const res = await fetch("/api/leaderboard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: cleanName,
+            score: finalScore,
+            char: usedChar,
+            tasted: tastedCount,
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            entries?: LeaderboardEntry[];
+            rank?: number | null;
+            personalBest?: number;
+          };
+          if (Array.isArray(data.entries)) {
+            const merged = mergeLeaderboards(data.entries, optimistic.entries);
+            boardRef.current = merged;
+            setBoard(merged);
+            writeLocalLeaderboard(merged);
+            const idx = merged.findIndex((e) => e.id === playerKey(cleanName));
+            setMyRank(idx >= 0 ? idx + 1 : data.rank ?? optimistic.rank);
+          } else if (typeof data.rank === "number") {
+            setMyRank(data.rank);
+          }
+          if (typeof data.personalBest === "number" && data.personalBest > bestRef.current) {
+            setBest(data.personalBest);
+            bestRef.current = data.personalBest;
+            visitBest = Math.max(visitBest, data.personalBest);
+          }
+        }
+      } catch {
+        /* giữ bản lưu cục bộ khi mất mạng */
+      } finally {
+        setSaveState("saved");
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    onGameOverRef.current = (finalScore, usedChar, tastedCount) => {
+      const cleanName = sanitizePlayerName(playerNameRef.current);
+      if (cleanName && finalScore > 0) {
+        void submitScore(cleanName, finalScore, usedChar, tastedCount);
+      } else {
+        setSaveState("idle");
+      }
+    };
+  }, [submitScore]);
 
   useEffect(() => {
     try {
@@ -151,10 +325,32 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         setChar(saved);
         charRef.current = saved;
       }
+      const savedName = localStorage.getItem(PLAYER_NAME_KEY);
+      if (savedName) {
+        const clean = savedName.slice(0, MAX_NAME_LEN);
+        setPlayerName(clean);
+        playerNameRef.current = clean;
+      }
+      const localEntries = readLocalLeaderboard();
+      if (localEntries.length > 0) {
+        boardRef.current = localEntries;
+        setBoard(localEntries);
+        const key = playerKey(savedName ?? "");
+        if (key) {
+          const idx = localEntries.findIndex((e) => e.id === key);
+          if (idx >= 0) {
+            setMyRank(idx + 1);
+            setBest(localEntries[idx].score);
+            bestRef.current = localEntries[idx].score;
+            visitBest = Math.max(visitBest, localEntries[idx].score);
+          }
+        }
+      }
     } catch {
       /* chế độ riêng tư */
     }
-  }, []);
+    void refreshBoard();
+  }, [refreshBoard]);
 
   const pickChar = useCallback((id: CharId) => {
     sound.unlock();
@@ -327,6 +523,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setHasShield(false);
       setTastedIds([]);
       setIsNewBest(false);
+      setSaveState("idle");
       setPhase("ready");
     };
 
@@ -352,14 +549,16 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setTastedIds(Array.from(s.tastedSet));
       navigator.vibrate?.(60);
       let beatRecord = false;
-      if (s.score > visitBest) {
-        visitBest = s.score;
+      if (s.score > bestRef.current) {
+        visitBest = Math.max(visitBest, s.score);
+        bestRef.current = s.score;
         setBest(s.score);
         setIsNewBest(true);
         beatRecord = true;
       }
       sound.play(beatRecord && s.score > 0 ? "success" : "bonk");
       setPhase("over");
+      onGameOverRef.current(s.score, charRef.current, s.tastedSet.size);
     };
 
     restartRef.current = () => {
@@ -836,12 +1035,22 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     html.style.overflow = "hidden";
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+
       if (e.key === "Escape") {
         e.preventDefault();
-        close();
+        if (showBoardRef.current) {
+          setShowBoard(false);
+          panel.current?.focus({ preventScroll: true });
+        } else {
+          close();
+        }
       } else if (e.key === "Tab" && panel.current) {
         const focusables = Array.from(
-          panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+          panel.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
         );
         if (focusables.length > 0) {
           const first = focusables[0];
@@ -854,12 +1063,14 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             first.focus();
           }
         }
+      } else if (isTyping || showBoardRef.current) {
+        return;
       } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && phaseRef.current === "ready") {
         e.preventDefault();
         const next: CharId = charRef.current === "che" ? "chut" : "che";
         pickChar(next);
       } else if (e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
-        if ((e.target as HTMLElement)?.tagName === "BUTTON" && e.code === "Space") return;
+        if (target?.tagName === "BUTTON" && e.code === "Space") return;
         e.preventDefault();
         if (!e.repeat) flapRef.current();
       }
@@ -872,6 +1083,12 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       prevFocus?.focus?.();
     };
   }, [close, pickChar]);
+
+  const cleanPlayerName = sanitizePlayerName(playerName);
+  const openBoard = () => {
+    setShowBoard(true);
+    void refreshBoard();
+  };
 
   return (
     <div
@@ -892,7 +1109,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           data-sound="off"
           className="block h-full w-full cursor-pointer touch-none select-none"
           onPointerDown={(e) => {
+            if (showBoardRef.current) return;
             e.preventDefault();
+            if (document.activeElement instanceof HTMLInputElement) {
+              document.activeElement.blur();
+            }
             flapRef.current();
           }}
           aria-hidden
@@ -949,31 +1170,69 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        {/* màn hình bắt đầu: huy hiệu kỷ lục góc trái trên (đối xứng nút × góc phải, không bao giờ đụng nhau ở 360px) */}
-        {phase === "ready" && best > 0 && (
-          <span className="pointer-events-none absolute left-3 top-3.5 inline-flex items-center gap-1 rounded-full border-2 border-brown bg-yellow px-2.5 py-1 text-[12px] font-extrabold leading-none text-brown shadow-[0_2px_0_#48190C]">
-            Kỷ lục: <span className="tabular">{best}</span>
-          </span>
+        {/* màn hình bắt đầu: nút mở BXH góc trái trên (đối xứng nút × góc phải, không đụng tiêu đề ở 360px) */}
+        {phase === "ready" && (
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={openBoard}
+            aria-label="Mở bảng xếp hạng"
+            className="absolute left-3 top-3 inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-3 text-[12.5px] font-extrabold leading-none text-brown shadow-[0_3px_0_#48190C] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream active:translate-y-[1px] active:scale-95"
+          >
+            <IconTrophy size={15} strokeWidth={2.3} />
+            <span>BXH</span>
+          </button>
         )}
 
         {/* màn hình bắt đầu: tiêu đề trên cùng */}
         {phase === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 top-[6%] flex flex-col items-center gap-2 px-14 text-center">
+          <div className="pointer-events-none absolute inset-x-0 top-[6%] flex flex-col items-center gap-1.5 px-14 text-center">
             <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3 py-0.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-[0_2px_0_#48190C]">
               Bay một Chút!
             </span>
-            <h2 className="whitespace-nowrap font-display text-[40px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C] sm:text-[42px]">
+            <h2 className="whitespace-nowrap font-display text-[38px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C] sm:text-[42px]">
               CHÚT BAY
             </h2>
           </div>
         )}
 
-        {/* màn hình bắt đầu: chọn nhân vật Bé Chè / Bé Chút + chú thích 20 chén chè / Khiên / Mẹt Chút */}
+        {/* màn hình bắt đầu: nhập tên lưu BXH + chọn nhân vật Bé Chè / Bé Chút + chú thích vật phẩm */}
         {phase === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[19%] flex flex-col items-center gap-2 px-3.5 text-center">
-            <p className="rounded-full bg-cream/85 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-brown">
-              Chọn nhân vật bay cùng bạn
-            </p>
+          <div className="pointer-events-none absolute inset-x-0 bottom-[11.5%] flex flex-col items-center gap-2 px-3.5 text-center">
+            {/* ô nhập tên người chơi để tự động lưu điểm kỷ lục vào BXH */}
+            <div
+              className="pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-full border-[2.5px] border-brown bg-cream/95 px-3 py-1 shadow-[0_3px_0_#48190C] focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <label htmlFor="chut-bay-player-name" className="sr-only">
+                Tên của bạn trên bảng xếp hạng
+              </label>
+              <input
+                id="chut-bay-player-name"
+                type="text"
+                value={playerName}
+                maxLength={MAX_NAME_LEN}
+                autoComplete="nickname"
+                placeholder="Nhập tên của bạn để lưu BXH..."
+                onChange={(e) => updatePlayerName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                    panel.current?.focus({ preventScroll: true });
+                  }
+                }}
+                className="min-w-0 flex-1 bg-transparent py-1 text-[13.5px] font-bold text-brown placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none"
+              />
+              {best > 0 && (
+                <span
+                  title="Điểm kỷ lục của bạn"
+                  className="tabular shrink-0 rounded-full border border-brown/30 bg-yellow/80 px-2 py-0.5 text-[11px] font-extrabold leading-none text-brown"
+                >
+                  Kỷ lục {best}
+                </span>
+              )}
+            </div>
 
             <div
               role="radiogroup"
@@ -991,16 +1250,16 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     aria-checked={on}
                     data-sound="off"
                     onClick={() => pickChar(id)}
-                    className={`relative flex min-h-12 items-center justify-center gap-2 rounded-full border-[2.5px] border-brown px-3 py-1.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-95 ${
+                    className={`relative flex min-h-11 items-center justify-center gap-2 rounded-full border-[2.5px] border-brown px-3 py-1 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-95 ${
                       on
                         ? "-translate-y-0.5 bg-yellow shadow-[0_4px_0_#48190C]"
                         : "bg-cream/95 opacity-92 shadow-[0_2px_0_#48190C] hover:-translate-y-0.5 hover:opacity-100"
                     }`}
                   >
-                    <span className="flex size-10 shrink-0 items-end justify-center overflow-hidden rounded-full border-[1.5px] border-brown/40 bg-paper">
-                      <Image src={charSrc(id, "icon")} unoptimized alt="" width={40} height={40} className="size-9 translate-y-0.5 object-contain" />
+                    <span className="flex size-9 shrink-0 items-end justify-center overflow-hidden rounded-full border-[1.5px] border-brown/40 bg-paper">
+                      <Image src={charSrc(id, "icon")} unoptimized alt="" width={36} height={36} className="size-8 translate-y-0.5 object-contain" />
                     </span>
-                    <span className="whitespace-nowrap text-[15px] font-extrabold leading-none text-brown">{CHARS[id].name}</span>
+                    <span className="whitespace-nowrap text-[14.5px] font-extrabold leading-none text-brown">{CHARS[id].name}</span>
                     {on && (
                       <span
                         aria-hidden
@@ -1032,7 +1291,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
               </span>
             </div>
 
-            <p className="animate-[game-bob_1.2s_ease-in-out_infinite] rounded-full border-2 border-brown bg-yellow px-4 py-1.5 text-[13.5px] font-extrabold text-brown shadow-[0_3px_0_#48190C] motion-reduce:animate-none">
+            <p className="animate-[game-bob_1.2s_ease-in-out_infinite] rounded-full border-2 border-brown bg-yellow px-4 py-1.5 text-[13px] font-extrabold text-brown shadow-[0_3px_0_#48190C] motion-reduce:animate-none">
               Chạm màn hình hoặc nhấn Space để bay
             </p>
           </div>
@@ -1041,39 +1300,39 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         {/* màn hình kết thúc */}
         {phase === "over" && (
           <div
-            className="absolute inset-0 flex items-center justify-center bg-brown-deep/45 p-5"
+            className="absolute inset-0 flex items-center justify-center bg-brown-deep/45 p-4"
             onPointerDown={(e) => {
               e.stopPropagation();
-              if (e.target === e.currentTarget) flapRef.current();
+              if (e.target === e.currentTarget && !showBoardRef.current) flapRef.current();
             }}
           >
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className="w-full max-w-[288px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-[22px] border-[3px] border-brown bg-cream p-5 text-center shadow-[6px_6px_0_#48190C]"
+              className="w-full max-w-[296px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-[22px] border-[3px] border-brown bg-cream p-4 text-center shadow-[6px_6px_0_#48190C]"
             >
-              <div className="mx-auto -mt-12 mb-1 flex size-20 items-center justify-center rounded-full border-[3px] border-brown bg-yellow shadow-[0_3px_0_#48190C]">
+              <div className="mx-auto -mt-11 mb-1 flex size-16 items-center justify-center rounded-full border-[3px] border-brown bg-yellow shadow-[0_3px_0_#48190C]">
                 <Image
                   src={charSrc(char, "dizzy")}
                   unoptimized
                   alt={`${CHARS[char].name} choáng váng`}
-                  width={64}
-                  height={64}
-                  className="size-16 object-contain"
+                  width={56}
+                  height={56}
+                  className="size-14 object-contain"
                 />
               </div>
-              <p className="font-display text-[25px] font-black leading-tight text-red-deep">Ối, {CHARS[char].name} té rồi!</p>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-[14px] border border-brown/15 bg-paper py-2.5">
-                  <p className="text-[13px] font-semibold text-brown-soft">Điểm</p>
-                  <p className="tabular font-display text-[38px] font-black leading-none text-brown">{score}</p>
+              <p className="font-display text-[23px] font-black leading-tight text-red-deep">Ối, {CHARS[char].name} té rồi!</p>
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <div className="rounded-[14px] border border-brown/15 bg-paper py-2">
+                  <p className="text-[12.5px] font-semibold text-brown-soft">Điểm</p>
+                  <p className="tabular font-display text-[34px] font-black leading-none text-brown">{score}</p>
                 </div>
-                <div className="rounded-[14px] border border-brown/15 bg-paper py-2.5">
-                  <p className="text-[13px] font-semibold text-brown-soft">Kỷ lục</p>
-                  <p className="tabular font-display text-[38px] font-black leading-none text-brown">{best}</p>
+                <div className="rounded-[14px] border border-brown/15 bg-paper py-2">
+                  <p className="text-[12.5px] font-semibold text-brown-soft">Kỷ lục</p>
+                  <p className="tabular font-display text-[34px] font-black leading-none text-brown">{best}</p>
                 </div>
               </div>
               {tastedIds.length > 0 && (
-                <div className="mt-2.5 flex flex-col items-center gap-1 rounded-xl border border-brown/12 bg-paper/70 px-2.5 py-1.5">
+                <div className="mt-2 flex flex-col items-center gap-1 rounded-xl border border-brown/12 bg-paper/70 px-2.5 py-1.5">
                   <div className="flex items-center justify-center gap-1">
                     {tastedIds.slice(0, 6).map((idx) => (
                       <Image
@@ -1082,9 +1341,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                         unoptimized
                         alt={BOWLS[idx].label}
                         title={BOWLS[idx].label}
-                        width={24}
-                        height={24}
-                        className="size-6 object-contain"
+                        width={22}
+                        height={22}
+                        className="size-5 object-contain"
                       />
                     ))}
                     {tastedIds.length > 6 && (
@@ -1093,38 +1352,110 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                       </span>
                     )}
                   </div>
-                  <p className="text-[12.5px] font-bold text-brown-soft">
+                  <p className="text-[12px] font-bold text-brown-soft">
                     Đã nếm <span className="tabular text-red-deep">{tastedIds.length}/20</span> vị chè Huế
                   </p>
                 </div>
               )}
-              {isNewBest && score > 0 && (
-                <p className="mt-2.5 rounded-xl bg-yellow/45 px-3 py-1.5 text-[13.5px] font-bold text-brown">
-                  Kỷ lục mới! Thưởng mình một Chút chè nha!
-                </p>
+
+              {/* trạng thái lưu kỷ lục BXH hoặc nhập tên lưu ngay nếu chưa nhập trước khi chơi */}
+              {score > 0 && saveState !== "idle" && cleanPlayerName && (
+                <div className="mt-2 rounded-xl border border-brown/15 bg-yellow/45 px-3 py-1.5 text-[12.5px] font-bold text-brown">
+                  {isNewBest ? (
+                    <p>
+                      Kỷ lục mới của <span className="font-extrabold text-red-deep">{cleanPlayerName}</span>!
+                    </p>
+                  ) : (
+                    <p>
+                      Đã lưu kỷ lục cho <span className="font-extrabold">{cleanPlayerName}</span>
+                    </p>
+                  )}
+                  <p className="mt-0.5 text-[11.5px] font-extrabold text-brown-soft">
+                    {saveState === "saving"
+                      ? "Đang đồng bộ lên BXH..."
+                      : myRank
+                        ? `Đang xếp Hạng #${myRank} trên BXH`
+                        : "Đã ghi nhận vào BXH"}
+                  </p>
+                </div>
               )}
+
+              {score > 0 && saveState === "idle" && (
+                <form
+                  className="mt-2 flex items-center gap-1.5"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!cleanPlayerName) return;
+                    void submitScore(cleanPlayerName, score, char, tastedIds.length);
+                  }}
+                >
+                  <label htmlFor="chut-bay-save-name" className="sr-only">
+                    Nhập tên để lưu kỷ lục vào BXH
+                  </label>
+                  <input
+                    id="chut-bay-save-name"
+                    type="text"
+                    value={playerName}
+                    maxLength={MAX_NAME_LEN}
+                    placeholder="Nhập tên lưu BXH..."
+                    onChange={(e) => updatePlayerName(e.target.value)}
+                    className="min-w-0 flex-1 rounded-full border-2 border-brown bg-paper px-3 py-1.5 text-[13px] font-bold text-brown placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none focus:ring-2 focus:ring-yellow"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!cleanPlayerName}
+                    className="shrink-0 rounded-full border-2 border-brown bg-yellow px-3.5 py-1.5 text-[12.5px] font-extrabold text-brown shadow-[0_2px_0_#48190C] transition-transform hover:-translate-y-0.5 active:translate-y-[1px] disabled:opacity-45"
+                  >
+                    Lưu
+                  </button>
+                </form>
+              )}
+
               <button
                 type="button"
                 data-sound="off"
-                autoFocus
+                autoFocus={!!cleanPlayerName || score === 0}
                 onClick={() => restartRef.current()}
-                className="mt-3.5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[17px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[16px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
               >
                 Chơi lại
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  close();
-                  requestAnimationFrame(() => scrollToId("menu"));
-                }}
-                className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-brown/25 bg-yellow/45 px-4 text-[14px] font-extrabold text-brown transition-colors hover:border-brown hover:bg-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
-              >
-                Thèm rồi? Xem Menu chọn chè →
-              </button>
-              <p className="mt-1.5 text-[11.5px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
+
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={openBoard}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-3 text-[13px] font-extrabold text-brown shadow-[0_2px_0_#48190C] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
+                >
+                  <IconTrophy size={15} strokeWidth={2.3} />
+                  <span>Xem BXH</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    requestAnimationFrame(() => scrollToId("menu"));
+                  }}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-brown/25 bg-paper px-3 text-[13px] font-extrabold text-brown transition-colors hover:border-brown hover:bg-yellow/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
+                >
+                  Menu chè →
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
             </div>
           </div>
+        )}
+
+        {showBoard && (
+          <LeaderboardModal
+            entries={board}
+            loading={boardLoading}
+            currentPlayerName={playerName}
+            onClose={() => {
+              setShowBoard(false);
+              panel.current?.focus({ preventScroll: true });
+            }}
+          />
         )}
 
         <button
