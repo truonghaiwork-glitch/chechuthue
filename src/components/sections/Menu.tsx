@@ -212,12 +212,15 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
             <div className="min-w-0">
               <p className="whitespace-nowrap font-sans text-[22px] font-bold leading-tight tracking-[-0.01em] text-[var(--line-ink)]">{line.metName}</p>
               <p className="font-label text-[15px] text-brown-soft">{SET_CUPS} chén cỡ M, đủ cả dòng</p>
-              <p className="flex flex-wrap gap-x-2 text-[14px] text-brown-soft">
-                <span className="whitespace-nowrap">
-                  Mua lẻ <span className="tabular line-through">{vnd(SET_ORIGINAL_PRICE)}</span>
-                </span>
-                <span className="whitespace-nowrap font-bold text-red-deep">Tiết kiệm {vnd(SET_ORIGINAL_PRICE - line.metPrice)}</span>
-              </p>
+              {/* chỉ hiện giá mua lẻ + tiết kiệm khi set thật sự rẻ hơn (tránh "Tiết kiệm -4.000đ" nếu admin nhập giá set cao) */}
+              {SET_ORIGINAL_PRICE > line.metPrice && (
+                <p className="flex flex-wrap gap-x-2 text-[14px] text-brown-soft">
+                  <span className="whitespace-nowrap">
+                    Mua lẻ <span className="tabular line-through">{vnd(SET_ORIGINAL_PRICE)}</span>
+                  </span>
+                  <span className="whitespace-nowrap font-bold text-red-deep">Tiết kiệm {vnd(SET_ORIGINAL_PRICE - line.metPrice)}</span>
+                </p>
+              )}
             </div>
             <button
               type="button"
