@@ -39,13 +39,16 @@ export default function VisitCounter() {
     };
   }, []);
 
+  // chưa có số thật (Supabase chưa nối/tạm ngưng → máy chủ trả 0) thì ẩn hẳn, tránh hiện "0" như lỗi
+  if (!count) return null;
+
   return (
     <p className="flex items-center gap-2 whitespace-nowrap text-[14px] text-cream/65">
       <span className="inline-block size-1.5 rounded-full bg-yellow/80" aria-hidden />
       <span>
         Lượt truy cập trang:{" "}
         <strong className="tabular font-semibold text-cream/85">
-          {count !== null ? count.toLocaleString("vi-VN") : "—"}
+          {count.toLocaleString("vi-VN")}
         </strong>
       </span>
     </p>

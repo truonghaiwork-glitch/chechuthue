@@ -37,8 +37,8 @@ const BIRD_X = 104;
 const HIT_R = 17; // bán kính va chạm cột (nhỏ hơn hình vẽ cho cảm giác công bằng)
 const PICKUP_R = 30; // bán kính ăn vật phẩm rộng rãi
 const SPRITE = 76; // cỡ vẽ nhân vật khi đang bay
-const SPRITE_READY = 104; // cỡ vẽ nhân vật to rõ ở màn hình đầu tiên
-const READY_Y = H * 0.31; // vị trí dọc cân giữa tiêu đề CHÚT BAY và cụm nhập tên + chọn nhân vật
+const SPRITE_READY = 184; // cỡ vẽ nhân vật to rõ ở màn hình đầu tiên, lấp khoảng trống giữa tiêu đề và cụm chọn nhân vật
+const READY_Y = H * 0.4; // tâm khoảng trống giữa tiêu đề CHÚT BAY (~17%) và cụm nhập tên + chọn nhân vật (~62%)
 const DAY_NIGHT_SPAN = 10; // mỗi 10 điểm chuyển cảnh Hoàng hôn ↔ Đêm trăng Huế
 const LEGACY_BEST_KEY = "chechut-chut-bay-best";
 let visitBest = 0;
@@ -1286,7 +1286,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     panel.current?.focus({ preventScroll: true });
                   }
                 }}
-                className="min-w-0 flex-1 bg-transparent py-1 text-[13.5px] font-bold text-brown placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent py-1 text-[16px] font-bold text-brown placeholder:text-[13.5px] placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none"
               />
               {best > 0 && (
                 <span
@@ -1463,7 +1463,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     maxLength={MAX_NAME_LEN}
                     placeholder="Nhập tên lưu BXH..."
                     onChange={(e) => updatePlayerName(e.target.value)}
-                    className="min-w-0 flex-1 rounded-full border-2 border-brown bg-paper px-3 py-1.5 text-[13px] font-bold text-brown placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none focus:ring-2 focus:ring-yellow"
+                    className="min-w-0 flex-1 rounded-full border-2 border-brown bg-paper px-3 py-1.5 text-[16px] font-bold text-brown placeholder:text-[13px] placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none focus:ring-2 focus:ring-yellow"
                   />
                   <button
                     type="submit"
