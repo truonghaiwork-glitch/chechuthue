@@ -5,7 +5,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconClose, IconTrophy } from "@/components/ui/Icons";
-import { scrollToId } from "@/components/providers/SmoothScroll";
 import { sound } from "@/lib/sound";
 import { CHAR_EVENT, CHAR_IDS, CHAR_KEY, CHARS, type CharId } from "./chars";
 import LeaderboardModal from "./LeaderboardModal";
@@ -1477,16 +1476,6 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 >
                   <IconTrophy size={15} strokeWidth={2.3} />
                   <span>Xem BXH</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    requestAnimationFrame(() => scrollToId("menu"));
-                  }}
-                  className="inline-flex min-h-10 w-full items-center justify-center rounded-full border-2 border-brown/25 bg-paper px-4 text-[13.5px] font-extrabold text-brown transition-colors hover:border-brown hover:bg-yellow/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
-                >
-                  Thèm rồi? Xem Menu chọn chè →
                 </button>
               </div>
               <p className="mt-1.5 text-[11px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
