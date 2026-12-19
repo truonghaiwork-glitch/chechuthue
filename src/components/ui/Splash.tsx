@@ -1,7 +1,7 @@
 "use client";
 // Màn hình chờ mở màn Chè Chút: nền Kem ấm có chiều sâu + khung viền nét mảnh kiểu Huế.
 // Giọt chè bóng mịn rơi xuống tâm → gợn sóng đồng tâm đỏ cam & vàng mật loang ra →
-// huy hiệu logo Chè Chút nổi lên kèm vệt sáng lụa + chữ viết tay "Ẩm thực Chè Huế" + "Chờ Chút nhé..."
+// huy hiệu logo Chè Chút nổi lên kèm vệt sáng lụa + chữ viết tay "Ẩm thực Chè Huế" (đã bỏ dòng "Chờ Chút nhé..." theo yêu cầu chủ quán 20/12)
 // và thanh nạp mảnh. Chạm màn hình sau 1.1s để mở ngay (đồng thời mở khóa audio mobile), hoặc tự mở vòng tròn khi tải xong.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -207,20 +207,6 @@ export default function Splash() {
             </div>
           </div>
         </div>
-
-        {/* Dòng chào chơi chữ "Chờ Chút nhé..." */}
-        <p className="splash-text relative mt-6 flex items-baseline gap-0.5 font-display text-[clamp(1.35rem,3vw,1.85rem)] font-extrabold tracking-[-0.01em] text-red-deep">
-          Chờ Chút nhé
-          <span className="splash-dot" aria-hidden>
-            .
-          </span>
-          <span className="splash-dot" aria-hidden style={{ animationDelay: "0.14s" }}>
-            .
-          </span>
-          <span className="splash-dot" aria-hidden style={{ animationDelay: "0.28s" }}>
-            .
-          </span>
-        </p>
 
         {/* Thanh nạp mảnh màu chuyển sắc đỏ cam → vàng mật */}
         <div className="splash-progress mt-4 h-1.5 w-36 overflow-hidden rounded-full bg-brown/10 ring-1 ring-brown/5" aria-hidden>
