@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { supabasePublic, supabaseService } from "@/lib/supabase/server";
 import {
+  SEED_LEADERBOARD,
+  mergeLeaderboards,
   playerKey,
   sanitizePlayerName,
   sortLeaderboard,
@@ -13,8 +15,8 @@ import {
 
 const CONTENT_KEY = "chut_bay_leaderboard";
 
-// Fallback trong tiến trình Node khi chưa cấu hình hoặc không kết nối được Supabase
-let memoryEntries: LeaderboardEntry[] = [];
+// Fallback trong tiến trình Node khi chưa cấu hình hoặc Supabase tạm ngưng/offline (khởi tạo kèm kỷ lục gốc)
+let memoryEntries: LeaderboardEntry[] = [...SEED_LEADERBOARD];
 
 function parseEntries(val: unknown): LeaderboardEntry[] {
   if (!val || typeof val !== "object") return [];
@@ -51,10 +53,15 @@ async function readSupabaseEntries(): Promise<LeaderboardEntry[] | null> {
 export async function GET() {
   const remote = await readSupabaseEntries();
   if (remote !== null) {
-    memoryEntries = remote;
+    memoryEntries = mergeLeaderboards(remote, SEED_LEADERBOARD);
+    return NextResponse.json(
+      { entries: memoryEntries, persisted: true },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   }
+  memoryEntries = mergeLeaderboards(memoryEntries, SEED_LEADERBOARD);
   return NextResponse.json(
-    { entries: memoryEntries },
+    { entries: memoryEntries, persisted: false },
     { headers: { "Cache-Control": "no-store" } }
   );
 }
@@ -93,17 +100,19 @@ export async function POST(req: Request) {
   }
 
   const remote = await readSupabaseEntries();
-  const base = remote !== null ? remote : memoryEntries;
+  const base = remote !== null ? mergeLeaderboards(remote, SEED_LEADERBOARD) : mergeLeaderboards(memoryEntries, SEED_LEADERBOARD);
   const result = upsertRecord(base, { name, score, char, tasted });
   memoryEntries = result.entries;
 
+  let persisted = false;
   const sb = supabaseService();
   if (sb) {
     try {
-      await sb.from("site_content").upsert(
+      const { error } = await sb.from("site_content").upsert(
         { key: CONTENT_KEY, value: { entries: memoryEntries } },
         { onConflict: "key" }
       );
+      if (!error) persisted = true;
     } catch {
       /* giữ memoryEntries khi Supabase lỗi mạng */
     }
@@ -115,6 +124,7 @@ export async function POST(req: Request) {
       rank: result.rank,
       isPersonalBest: result.isPersonalBest,
       personalBest: result.personalBest,
+      persisted,
     },
     { headers: { "Cache-Control": "no-store" } }
   );

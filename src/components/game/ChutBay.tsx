@@ -11,6 +11,8 @@ import LeaderboardModal from "./LeaderboardModal";
 import {
   MAX_NAME_LEN,
   PLAYER_NAME_KEY,
+  SEED_LEADERBOARD,
+  mergeLeaderboards,
   playerKey,
   readLocalLeaderboard,
   sanitizePlayerName,
@@ -146,14 +148,14 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
   const [tastedIds, setTastedIds] = useState<number[]>([]);
   const [char, setChar] = useState<CharId>("chut");
   const [playerName, setPlayerName] = useState("");
-  const [board, setBoard] = useState<LeaderboardEntry[]>([]);
+  const [board, setBoard] = useState<LeaderboardEntry[]>(() => SEED_LEADERBOARD);
   const [boardLoading, setBoardLoading] = useState(true);
   const [showBoard, setShowBoard] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [myRank, setMyRank] = useState<number | null>(null);
   const charRef = useRef<CharId>("chut");
   const playerNameRef = useRef("");
-  const boardRef = useRef<LeaderboardEntry[]>([]);
+  const boardRef = useRef<LeaderboardEntry[]>(SEED_LEADERBOARD);
   const showBoardRef = useRef(false);
   const bestRef = useRef(visitBest);
   const onGameOverRef = useRef<(finalScore: number, usedChar: CharId, tastedCount: number) => void>(() => {});
@@ -210,18 +212,21 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
     try {
       const res = await fetch("/api/leaderboard", { cache: "no-store" });
       if (res.ok) {
-        const data = (await res.json()) as { entries?: LeaderboardEntry[] };
+        const data = (await res.json()) as { entries?: LeaderboardEntry[]; persisted?: boolean };
         if (Array.isArray(data.entries)) {
-          // Lấy danh sách chính xác từ server làm nguồn chuẩn (không gộp ngược cache cũ từ localStorage)
-          const serverEntries = data.entries;
-          boardRef.current = serverEntries;
-          setBoard(serverEntries);
-          writeLocalLeaderboard(serverEntries);
+          // Nếu Supabase đang hoạt động (persisted=true): lấy danh sách chuẩn từ server (kèm kỷ lục gốc).
+          // Nếu server chỉ chạy bộ nhớ tạm (persisted=false): gộp thêm cache localStorage để không mất điểm khi redeploy/cold-start.
+          const synced = data.persisted
+            ? mergeLeaderboards(data.entries, SEED_LEADERBOARD)
+            : mergeLeaderboards(data.entries, readLocalLeaderboard(), SEED_LEADERBOARD);
+          boardRef.current = synced;
+          setBoard(synced);
+          writeLocalLeaderboard(synced);
           const key = playerKey(playerNameRef.current);
           if (key) {
-            const idx = serverEntries.findIndex((e) => e.id === key);
+            const idx = synced.findIndex((e) => e.id === key);
             if (idx >= 0) {
-              const rec = serverEntries[idx].score;
+              const rec = synced[idx].score;
               setMyRank(idx + 1);
               setBest(rec);
               bestRef.current = rec;
@@ -234,7 +239,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         }
       }
     } catch {
-      /* giữ dữ liệu local khi offline */
+      /* giữ dữ liệu local + kỷ lục gốc khi offline */
     } finally {
       setBoardLoading(false);
     }
@@ -286,19 +291,23 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             rank?: number | null;
             isPersonalBest?: boolean;
             personalBest?: number;
+            persisted?: boolean;
           };
           if (Array.isArray(data.entries)) {
-            boardRef.current = data.entries;
-            setBoard(data.entries);
-            writeLocalLeaderboard(data.entries);
-            const idx = data.entries.findIndex((e) => e.id === playerKey(cleanName));
+            const synced = data.persisted
+              ? mergeLeaderboards(data.entries, SEED_LEADERBOARD)
+              : mergeLeaderboards(data.entries, optimistic.entries, SEED_LEADERBOARD);
+            boardRef.current = synced;
+            setBoard(synced);
+            writeLocalLeaderboard(synced);
+            const idx = synced.findIndex((e) => e.id === playerKey(cleanName));
             setMyRank(idx >= 0 ? idx + 1 : data.rank ?? optimistic.rank);
+            if (idx >= 0) {
+              setBest(synced[idx].score);
+              bestRef.current = synced[idx].score;
+            }
           } else if (typeof data.rank === "number") {
             setMyRank(data.rank);
-          }
-          if (typeof data.personalBest === "number") {
-            setBest(data.personalBest);
-            bestRef.current = data.personalBest;
           }
           if (typeof data.isPersonalBest === "boolean") {
             setIsNewBest(data.isPersonalBest);
@@ -338,19 +347,16 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         setPlayerName(clean);
         playerNameRef.current = clean;
       }
-      const localEntries = readLocalLeaderboard();
-      if (localEntries.length > 0) {
-        boardRef.current = localEntries;
-        setBoard(localEntries);
-        const key = playerKey(savedName ?? "");
-        if (key) {
-          const idx = localEntries.findIndex((e) => e.id === key);
-          if (idx >= 0) {
-            setMyRank(idx + 1);
-            setBest(localEntries[idx].score);
-            bestRef.current = localEntries[idx].score;
-            visitBest = Math.max(visitBest, localEntries[idx].score);
-          }
+      const localEntries = mergeLeaderboards(readLocalLeaderboard(), SEED_LEADERBOARD);
+      boardRef.current = localEntries;
+      setBoard(localEntries);
+      const key = playerKey(savedName ?? "");
+      if (key) {
+        const idx = localEntries.findIndex((e) => e.id === key);
+        if (idx >= 0) {
+          setMyRank(idx + 1);
+          setBest(localEntries[idx].score);
+          bestRef.current = localEntries[idx].score;
         }
       }
     } catch {

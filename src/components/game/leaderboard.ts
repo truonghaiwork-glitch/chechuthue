@@ -14,6 +14,16 @@ export const LOCAL_BOARD_KEY = "chechut-chut-bay-leaderboard";
 export const MAX_NAME_LEN = 20;
 export const MAX_BOARD_SIZE = 50;
 
+/** Danh sách kỷ lục gốc đã được ghi nhận (đảm bảo không bao giờ mất khi serverless cold-start hoặc Supabase tạm gián đoạn) */
+export const SEED_LEADERBOARD: LeaderboardEntry[] = [
+  { id: "chin", name: "Chin", score: 74, char: "che", tasted: 12, updatedAt: "2026-12-19T09:30:00.000Z" },
+  { id: "chú hải", name: "Chú Hải", score: 71, char: "che", tasted: 8, updatedAt: "2026-12-19T09:31:00.000Z" },
+  { id: "thanh kiều", name: "Thanh Kiều", score: 52, char: "che", tasted: 9, updatedAt: "2026-12-19T09:32:00.000Z" },
+  { id: "cua cà mau", name: "CUA CÀ MAU", score: 45, char: "chut", tasted: 3, updatedAt: "2026-12-19T09:33:00.000Z" },
+  { id: "xanh sm", name: "Xanh SM", score: 44, char: "chut", tasted: 6, updatedAt: "2026-12-19T09:34:00.000Z" },
+  { id: "ppop", name: "PPOP", score: 42, char: "che", tasted: 10, updatedAt: "2026-12-19T09:35:00.000Z" },
+];
+
 /** Chuẩn hoá tên hiển thị: bỏ ký tự điều khiển, gom khoảng trắng, giới hạn độ dài */
 export function sanitizePlayerName(raw: string): string {
   return raw
@@ -97,15 +107,17 @@ export function upsertRecord(
   };
 }
 
-/** Gộp 2 danh sách BXH (ví dụ server + local fallback), giữ điểm cao nhất theo từng người chơi */
-export function mergeLeaderboards(a: LeaderboardEntry[], b: LeaderboardEntry[]): LeaderboardEntry[] {
+/** Gộp nhiều danh sách BXH, luôn giữ điểm kỷ lục cao nhất theo từng người chơi */
+export function mergeLeaderboards(...lists: LeaderboardEntry[][]): LeaderboardEntry[] {
   const map = new Map<string, LeaderboardEntry>();
-  for (const item of [...a, ...b]) {
-    const id = item.id || playerKey(item.name);
-    if (!id || item.score <= 0) continue;
-    const prev = map.get(id);
-    if (!prev || item.score > prev.score || (item.score === prev.score && item.updatedAt < prev.updatedAt)) {
-      map.set(id, { ...item, id });
+  for (const list of lists) {
+    for (const item of list) {
+      const id = item.id || playerKey(item.name);
+      if (!id || item.score <= 0) continue;
+      const prev = map.get(id);
+      if (!prev || item.score > prev.score || (item.score === prev.score && item.updatedAt < prev.updatedAt)) {
+        map.set(id, { ...item, id });
+      }
     }
   }
   return sortLeaderboard(Array.from(map.values())).slice(0, MAX_BOARD_SIZE);
