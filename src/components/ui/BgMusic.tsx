@@ -1,22 +1,18 @@
 "use client";
-// Nhạc nền nhẹ chạy xuyên suốt trang.
-// - Thử phát ngay khi vào trang. Trình duyệt thường chặn tự phát có tiếng với khách mới → bị chặn thì phát ở lần
-//   chạm / bấm đầu tiên. Vuốt để cuộn trên điện thoại KHÔNG được tính là tương tác, nên giữ lắng nghe cho tới khi
-//   phát được thật sự (trước đây gỡ ngay sau lần chạm đầu → khách vuốt trước thì nhạc vào rất trễ).
-// - iPhone/iPad bỏ qua audio.volume (luôn 100%) → trên các máy đó đi qua Web Audio (GainNode) để giữ âm lượng nhẹ và
-//   làm mờ vào/ra được. Máy khác dùng audio.volume như bình thường.
-// - Dùng chung nút loa trên header (lib/sound): tắt loa = dừng nhạc, bật lại = phát tiếp; lựa chọn được nhớ.
-// - Tạm lặng khi tab bị ẩn và khi khách bật tiếng một video trên trang, rồi quay lại sau đó.
-// - File đã cắt đoạn lặng cuối bài theo sóng âm (141s), 64kbps (~1,1MB) để điện thoại tải nhanh.
+// Nhạc nền nhẹ chạy xuyên suốt trang — tối ưu cho cả Desktop lẫn Mobile (iOS Safari, Android Chrome, Zalo/FB in-app).
+// - Thử tự phát ngay khi vào trang. Nếu trình duyệt mobile chặn tự phát trước lần chạm đầu tiên:
+//   1) Báo BGM_BLOCKED_EVENT để nút loa trên header hiện chấm nhịp nhẹ và bật ngay trong 1 chạm (không bị bấm nhầm thành tắt).
+//   2) Lắng nghe ở pha capture (touchstart, pointerdown, touchend, click, keydown) để BẤT KỲ cú chạm đầu tiên nào
+//      (kể cả bấm đóng PromoPopup có stopPropagation) đều mở khoá và phát nhạc ngay lập tức.
+// - Trên iOS (không hỗ trợ chỉnh audio.volume): phát trực tiếp qua thẻ <audio> thuần, KHÔNG bọc qua Web Audio
+//   (createMediaElementSource) vì Web Audio trên iOS bị tắt hoàn toàn khi gạt nút im lặng (Silent Switch) ở cạnh máy.
+// - Tạm lặng khi tab bị ẩn hoặc khi khách bật tiếng video trên trang, rồi tự phát lại mềm mại.
 import { useEffect, useRef } from "react";
-import { sound, VIDEO_SOUND_EVENT } from "@/lib/sound";
+import { BGM_BLOCKED_EVENT, BGM_START_EVENT, sound, VIDEO_SOUND_EVENT } from "@/lib/sound";
 
 const SRC = "/audio/nhac-nen-v3.mp3";
-const VOLUME = 0.1; // rất nhẹ, chỉ làm nền
-const FADE_IN = 900;
-const FADE_OUT = 600;
-
-type Win = Window & { webkitAudioContext?: typeof AudioContext };
+const FADE_IN = 800;
+const FADE_OUT = 500;
 
 export default function BgMusic() {
   const ref = useRef<HTMLAudioElement>(null);
@@ -25,44 +21,36 @@ export default function BgMusic() {
     const el = ref.current;
     if (!el) return;
     let started = false;
+    let blocked = false;
     let timer = 0;
     const loudVideos = new Set<HTMLVideoElement>();
-    const loudEmbeds = new Set<string>(); // video YouTube (AutoVideo) đang phát có tiếng
+    const loudEmbeds = new Set<string>();
 
-    // Máy có chỉnh được audio.volume không (iOS: không)
+    const isMobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    const targetVolume = isMobile ? 0.22 : 0.12;
+
+    // Kiểm tra máy có chỉnh được audio.volume không (iOS: không -> luôn trả về 1)
     el.volume = 0.5;
     const volumeWorks = Math.abs(el.volume - 0.5) < 0.01;
-    el.volume = 0;
-    let ctx: AudioContext | null = null;
-    let gain: GainNode | null = null;
-    // tạo Web Audio — chỉ gọi trong lúc khách vừa chạm (trình duyệt mới cho chạy)
-    const ensureGraph = () => {
-      if (volumeWorks) return;
-      if (!ctx) {
-        const AC = window.AudioContext ?? (window as Win).webkitAudioContext;
-        if (!AC) return;
-        ctx = new AC();
-        gain = ctx.createGain();
-        gain.gain.value = 0;
-        ctx.createMediaElementSource(el).connect(gain).connect(ctx.destination);
-        el.volume = 1;
-      }
-      if (ctx.state !== "running") void ctx.resume();
-    };
-    const getVol = () => (gain ? gain.gain.value : el.volume);
-    const setVol = (v: number) => {
-      if (gain) gain.gain.value = v;
-      else el.volume = v;
+    el.volume = volumeWorks ? 0 : 1;
+
+    const setBlocked = (next: boolean) => {
+      if (blocked === next) return;
+      blocked = next;
+      window.dispatchEvent(new CustomEvent<boolean>(BGM_BLOCKED_EVENT, { detail: next }));
     };
 
-    // Đổi âm lượng bằng setInterval (không dùng rAF: rAF bị dừng khi khung hình không vẽ, làm kẹt âm lượng ở 0)
     const fadeTo = (target: number, ms: number, done?: () => void) => {
       window.clearInterval(timer);
-      const from = getVol();
+      if (!volumeWorks) {
+        done?.();
+        return;
+      }
+      const from = el.volume;
       const t0 = performance.now();
       timer = window.setInterval(() => {
         const k = Math.min(1, (performance.now() - t0) / ms);
-        setVol(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+        el.volume = Math.max(0, Math.min(1, from + (target - from) * (1 - Math.pow(1 - k, 3))));
         if (k >= 1) {
           window.clearInterval(timer);
           done?.();
@@ -72,40 +60,63 @@ export default function BgMusic() {
 
     const shouldPlay = () => started && sound.isOn() && !document.hidden && loudVideos.size === 0 && loudEmbeds.size === 0;
 
-    const sync = () => {
-      if (shouldPlay()) {
-        if (el.paused) {
-          setVol(0);
-          el.play()
-            .then(() => {
-              off();
-              // trong lúc chờ play() có thể một video vừa bật tiếng → kiểm tra lại, đừng tăng âm lượng đè lên
-              if (shouldPlay()) fadeTo(VOLUME, FADE_IN);
-              else el.pause();
-            })
-            .catch(() => {});
-        } else fadeTo(VOLUME, FADE_IN);
-      } else if (!el.paused) {
-        fadeTo(0, FADE_OUT, () => {
-          if (!shouldPlay()) el.pause();
+    // Lắng nghe ở pha capture để không bị stopPropagation() trên PromoPopup / nút bấm chặn mất lần chạm đầu
+    const evs = ["touchstart", "pointerdown", "touchend", "click", "keydown"] as const;
+    const off = () => evs.forEach((e) => window.removeEventListener(e, unlock, true));
+
+    const tryPlay = () => {
+      if (!shouldPlay()) return;
+      if (!el.paused) {
+        setBlocked(false);
+        off();
+        fadeTo(targetVolume, FADE_IN);
+        return;
+      }
+      el.muted = false;
+      if (volumeWorks) el.volume = 0;
+      const p = el.play();
+      if (p) {
+        p.then(() => {
+          setBlocked(false);
+          off();
+          if (shouldPlay()) fadeTo(targetVolume, FADE_IN);
+          else el.pause();
+        }).catch(() => {
+          if (shouldPlay()) setBlocked(true);
         });
       }
     };
 
-    // Chạm / bấm: thử phát; chỉ gỡ lắng nghe khi đã phát được (xem sync)
-    const evs = ["touchend", "pointerup", "click", "keydown"] as const;
-    const off = () => evs.forEach((e) => window.removeEventListener(e, unlock));
-    const unlock = () => {
-      ensureGraph();
-      sync();
+    const sync = () => {
+      if (shouldPlay()) {
+        tryPlay();
+      } else {
+        setBlocked(false);
+        if (!el.paused) {
+          fadeTo(0, FADE_OUT, () => {
+            if (!shouldPlay()) el.pause();
+          });
+        }
+      }
     };
-    evs.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
+
+    const unlock = () => {
+      sound.unlock();
+      if (shouldPlay() && el.paused) tryPlay();
+    };
+    evs.forEach((e) => window.addEventListener(e, unlock, { capture: true, passive: true }));
+
+    // Bấm nút loa khi đang bị trình duyệt chặn tự phát → bật nhạc ngay trong 1 chạm
+    const onForceStart = () => {
+      sound.unlock();
+      tryPlay();
+    };
+    window.addEventListener(BGM_START_EVENT, onForceStart);
 
     // Thử phát ngay khi vào trang
     started = true;
     if (sound.isOn()) sync();
 
-    // Video trên trang bật tiếng → nhạc nền nhường chỗ
     const onMedia = (e: Event) => {
       const v = e.target;
       if (!(v instanceof HTMLVideoElement)) return;
@@ -114,7 +125,7 @@ export default function BgMusic() {
       sync();
     };
     ["play", "pause", "ended", "volumechange"].forEach((t) => document.addEventListener(t, onMedia, true));
-    // Video YouTube nhúng không phát sự kiện media lên trang → AutoVideo tự báo qua VIDEO_SOUND_EVENT
+
     const onEmbed = (e: Event) => {
       const d = (e as CustomEvent<{ id: string; loud: boolean }>).detail;
       if (!d) return;
@@ -125,7 +136,6 @@ export default function BgMusic() {
     window.addEventListener(VIDEO_SOUND_EVENT, onEmbed);
 
     const unsub = sound.subscribe(() => {
-      ensureGraph(); // bật loa cũng là một lần chạm
       sync();
     });
     document.addEventListener("visibilitychange", sync);
@@ -134,13 +144,13 @@ export default function BgMusic() {
       off();
       unsub();
       window.clearInterval(timer);
+      window.removeEventListener(BGM_START_EVENT, onForceStart);
       document.removeEventListener("visibilitychange", sync);
       ["play", "pause", "ended", "volumechange"].forEach((t) => document.removeEventListener(t, onMedia, true));
       window.removeEventListener(VIDEO_SOUND_EVENT, onEmbed);
       el.pause();
-      void ctx?.close();
     };
   }, []);
 
-  return <audio ref={ref} src={SRC} loop preload="auto" aria-hidden className="hidden" />;
+  return <audio ref={ref} src={SRC} loop preload="auto" playsInline aria-hidden className="hidden" />;
 }

@@ -181,3 +181,6 @@ export const sound = {
 
 // Video nhúng (AutoVideo) báo đang phát có tiếng hay không → nhạc nền (BgMusic) nhường chỗ
 export const VIDEO_SOUND_EVENT = "chut:video-sound";
+// BgMusic báo trạng thái đang chờ tương tác đầu tiên (trình duyệt mobile chặn tự phát) → SoundToggle hỗ trợ bật ngay trong 1 chạm
+export const BGM_BLOCKED_EVENT = "chut:bgm-blocked";
+export const BGM_START_EVENT = "chut:bgm-start";
