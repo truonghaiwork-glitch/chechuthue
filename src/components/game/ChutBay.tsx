@@ -337,7 +337,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setHasShield(false);
       navigator.vibrate?.(35);
       sound.play("shieldBreak");
-      addFloat(s.x, s.y - 28, "Khiên đỡ!", "#7CEEFF");
+      addFloat(s.x, s.y - 28, "Khiên đỡ", "#7CEEFF");
       addBurst(s.x, s.y, ["#7CEEFF", "#FFFFFF", "#FFC93C"], 14);
     };
 
@@ -396,12 +396,12 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         awardScore(2);
         sound.play("pickup");
         const dish = BOWLS[it.bowlIdx];
-        addFloat(it.x, iy - 12, `+2 ${dish.label}!`, "#FFC93C");
+        addFloat(it.x, iy - 12, `+2 ${dish.label}`, "#FFC93C");
         addBurst(it.x, iy, ["#FFC93C", "#FFF4DC", "#DD5323"], 10);
       } else if (it.kind === "met") {
         awardScore(5);
         sound.play("jackpot");
-        addFloat(it.x, iy - 14, "Mẹt Chút +5!", "#FFC93C");
+        addFloat(it.x, iy - 14, "Mẹt Chút +5", "#FFC93C");
         addBurst(it.x, iy, ["#FFC93C", "#C8102E", "#A874D8", "#54A463"], 16);
       } else {
         // Ly Chút bật Khiên (nếu đang có sẵn Khiên thì thưởng +3 điểm)
@@ -409,11 +409,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           s.shield = true;
           setHasShield(true);
           sound.play("shield");
-          addFloat(it.x, iy - 12, "Khiên!", "#8CF4FF");
+          addFloat(it.x, iy - 12, "Khiên", "#8CF4FF");
         } else {
           awardScore(3);
           sound.play("pickup");
-          addFloat(it.x, iy - 12, "Khiên +3!", "#8CF4FF");
+          addFloat(it.x, iy - 12, "Khiên +3", "#8CF4FF");
         }
         addBurst(it.x, iy, ["#7CEEFF", "#FFF4DC", "#40C9E0"], 12);
       }
