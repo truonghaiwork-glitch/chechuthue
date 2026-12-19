@@ -20,7 +20,7 @@ function rankBadgeClass(rank: number) {
 
 export default function LeaderboardModal({ entries, loading, currentPlayerName, onClose }: Props) {
   const meKey = playerKey(currentPlayerName);
-  const visible = entries.slice(0, 20);
+  const visible = entries.slice(0, 50);
   const myIndex = meKey ? entries.findIndex((e) => e.id === meKey) : -1;
   const myEntry = myIndex >= 0 ? entries[myIndex] : null;
   const showPinnedMe = myEntry && myIndex >= visible.length;
@@ -49,13 +49,15 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
         <h3 className="font-display text-[23px] font-black leading-none tracking-[0.02em] text-red-deep">
           BẢNG XẾP HẠNG
         </h3>
-        <p className="mt-1 text-[12px] font-bold text-brown-soft">Top kỷ lục Chút Bay</p>
+        <p className="mt-1 text-[12px] font-bold text-brown-soft">
+          {visible.length > 0 ? `Top kỷ lục Chút Bay · ${visible.length} người chơi` : "Top kỷ lục Chút Bay"}
+        </p>
 
         <div
           data-lenis-prevent
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className="mt-3 max-h-[min(320px,46svh)] min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-1 [-webkit-overflow-scrolling:touch]"
+          className="mt-3 max-h-[min(320px,46svh)] min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-0.5 [-webkit-overflow-scrolling:touch]"
         >
           {loading && visible.length === 0 ? (
             <div className="rounded-2xl border border-brown/12 bg-paper/75 px-3 py-8 text-[13px] font-bold text-brown-soft">
@@ -68,7 +70,7 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
               Nhập tên và bay lên Top 1 nhé!
             </div>
           ) : (
-            <ol className="flex flex-col gap-1.5 text-left">
+            <ol className="flex flex-col gap-1.5 pb-2 pt-0.5 text-left">
               {visible.map((entry, idx) => {
                 const rank = idx + 1;
                 const isMe = !!meKey && entry.id === meKey;

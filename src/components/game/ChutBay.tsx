@@ -11,7 +11,6 @@ import LeaderboardModal from "./LeaderboardModal";
 import {
   MAX_NAME_LEN,
   PLAYER_NAME_KEY,
-  mergeLeaderboards,
   playerKey,
   readLocalLeaderboard,
   sanitizePlayerName,
@@ -193,11 +192,17 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         setMyRank(idx + 1);
         setBest(rec);
         bestRef.current = rec;
-        visitBest = Math.max(visitBest, rec);
         return;
       }
+      // Đổi sang tên mới chưa có trên BXH → reset kỷ lục cá nhân về 0 (không giữ nhầm điểm của người chơi trước)
+      setMyRank(null);
+      setBest(0);
+      bestRef.current = 0;
+      return;
     }
     setMyRank(null);
+    setBest(visitBest);
+    bestRef.current = visitBest;
   }, []);
 
   const refreshBoard = useCallback(async () => {
@@ -207,19 +212,23 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       if (res.ok) {
         const data = (await res.json()) as { entries?: LeaderboardEntry[] };
         if (Array.isArray(data.entries)) {
-          const merged = mergeLeaderboards(data.entries, readLocalLeaderboard());
-          boardRef.current = merged;
-          setBoard(merged);
-          writeLocalLeaderboard(merged);
+          // Lấy danh sách chính xác từ server làm nguồn chuẩn (không gộp ngược cache cũ từ localStorage)
+          const serverEntries = data.entries;
+          boardRef.current = serverEntries;
+          setBoard(serverEntries);
+          writeLocalLeaderboard(serverEntries);
           const key = playerKey(playerNameRef.current);
           if (key) {
-            const idx = merged.findIndex((e) => e.id === key);
+            const idx = serverEntries.findIndex((e) => e.id === key);
             if (idx >= 0) {
+              const rec = serverEntries[idx].score;
               setMyRank(idx + 1);
-              const rec = Math.max(bestRef.current, merged[idx].score);
               setBest(rec);
               bestRef.current = rec;
-              visitBest = Math.max(visitBest, rec);
+            } else {
+              setMyRank(null);
+              setBest(0);
+              bestRef.current = 0;
             }
           }
         }
@@ -255,12 +264,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setBoard(optimistic.entries);
       writeLocalLeaderboard(optimistic.entries);
       setMyRank(optimistic.rank);
-      if (optimistic.personalBest > bestRef.current) {
-        setBest(optimistic.personalBest);
-        bestRef.current = optimistic.personalBest;
-        visitBest = Math.max(visitBest, optimistic.personalBest);
-      }
-      if (optimistic.isPersonalBest) setIsNewBest(true);
+      setBest(optimistic.personalBest);
+      bestRef.current = optimistic.personalBest;
+      setIsNewBest(optimistic.isPersonalBest);
       setSaveState("saving");
 
       try {
@@ -278,22 +284,24 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           const data = (await res.json()) as {
             entries?: LeaderboardEntry[];
             rank?: number | null;
+            isPersonalBest?: boolean;
             personalBest?: number;
           };
           if (Array.isArray(data.entries)) {
-            const merged = mergeLeaderboards(data.entries, optimistic.entries);
-            boardRef.current = merged;
-            setBoard(merged);
-            writeLocalLeaderboard(merged);
-            const idx = merged.findIndex((e) => e.id === playerKey(cleanName));
+            boardRef.current = data.entries;
+            setBoard(data.entries);
+            writeLocalLeaderboard(data.entries);
+            const idx = data.entries.findIndex((e) => e.id === playerKey(cleanName));
             setMyRank(idx >= 0 ? idx + 1 : data.rank ?? optimistic.rank);
           } else if (typeof data.rank === "number") {
             setMyRank(data.rank);
           }
-          if (typeof data.personalBest === "number" && data.personalBest > bestRef.current) {
+          if (typeof data.personalBest === "number") {
             setBest(data.personalBest);
             bestRef.current = data.personalBest;
-            visitBest = Math.max(visitBest, data.personalBest);
+          }
+          if (typeof data.isPersonalBest === "boolean") {
+            setIsNewBest(data.isPersonalBest);
           }
         }
       } catch {
@@ -612,7 +620,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       navigator.vibrate?.(60);
       let beatRecord = false;
       if (s.score > bestRef.current) {
-        visitBest = Math.max(visitBest, s.score);
+        if (!sanitizePlayerName(playerNameRef.current)) {
+          visitBest = Math.max(visitBest, s.score);
+        }
         bestRef.current = s.score;
         setBest(s.score);
         setIsNewBest(true);
@@ -1415,7 +1425,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     </p>
                   ) : (
                     <p>
-                      Đã lưu kỷ lục cho <span className="font-extrabold">{cleanPlayerName}</span>
+                      Kỷ lục của <span className="font-extrabold">{cleanPlayerName}</span>: <span className="tabular font-extrabold text-red-deep">{best}</span>
                     </p>
                   )}
                   <p className="mt-0.5 text-[11.5px] font-extrabold text-brown-soft">

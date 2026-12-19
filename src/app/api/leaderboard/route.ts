@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { supabasePublic, supabaseService } from "@/lib/supabase/server";
 import {
-  mergeLeaderboards,
   playerKey,
   sanitizePlayerName,
   sortLeaderboard,
@@ -52,10 +51,10 @@ async function readSupabaseEntries(): Promise<LeaderboardEntry[] | null> {
 export async function GET() {
   const remote = await readSupabaseEntries();
   if (remote !== null) {
-    memoryEntries = mergeLeaderboards(remote, memoryEntries);
+    memoryEntries = remote;
   }
   return NextResponse.json(
-    { entries: memoryEntries.slice(0, 30) },
+    { entries: memoryEntries },
     { headers: { "Cache-Control": "no-store" } }
   );
 }
@@ -94,7 +93,7 @@ export async function POST(req: Request) {
   }
 
   const remote = await readSupabaseEntries();
-  const base = remote !== null ? mergeLeaderboards(remote, memoryEntries) : memoryEntries;
+  const base = remote !== null ? remote : memoryEntries;
   const result = upsertRecord(base, { name, score, char, tasted });
   memoryEntries = result.entries;
 
@@ -112,7 +111,7 @@ export async function POST(req: Request) {
 
   return NextResponse.json(
     {
-      entries: memoryEntries.slice(0, 30),
+      entries: memoryEntries,
       rank: result.rank,
       isPersonalBest: result.isPersonalBest,
       personalBest: result.personalBest,
