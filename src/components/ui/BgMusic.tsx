@@ -152,5 +152,5 @@ export default function BgMusic() {
     };
   }, []);
 
-  return <audio ref={ref} src={SRC} loop preload="auto" playsInline aria-hidden className="hidden" />;
+  return <audio ref={ref} src={SRC} loop preload="none" playsInline aria-hidden className="hidden" />;
 }

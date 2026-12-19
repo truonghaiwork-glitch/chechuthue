@@ -113,7 +113,7 @@ function ItemRow({ p }: { p: Product }) {
             alt={`Chén ${p.name}`}
             fill
             sizes="104px"
-            className="object-contain drop-shadow-[0_12px_12px_rgb(43_20_11/0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:rotate-[-4deg]"
+            className="object-contain transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:rotate-[-4deg] md:drop-shadow-[0_12px_12px_rgb(43_20_11/0.22)]"
           />
         ) : (
           <div className="grid size-full place-items-center rounded-full bg-red/10 text-red-deep" title="Ảnh đang được chụp">
@@ -320,7 +320,7 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
         {/* Bộ lọc — nền kem mờ luôn sạch sẽ khi dính dưới header, kèm fade mép phải trên mobile */}
         <div ref={sentinel} aria-hidden className="mt-8 h-px" />
         <div
-          className={`sticky top-[var(--header-h)] z-30 -mx-4 bg-cream/95 px-4 py-3 backdrop-blur-md transition-shadow duration-300 md:-mx-8 md:px-8 ${
+          className={`sticky top-[var(--header-h)] z-30 -mx-4 bg-cream px-4 py-3 transition-shadow duration-300 md:-mx-8 md:bg-cream/95 md:px-8 md:backdrop-blur-md ${
             stuck ? "border-b border-brown/10 shadow-[0_10px_22px_-16px_rgb(43_20_11/0.45)]" : ""
           }`}
         >

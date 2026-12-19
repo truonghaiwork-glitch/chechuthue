@@ -101,7 +101,7 @@ export default function PromoPopup() {
 
   return (
     <div className="promo-pop fixed inset-0 z-[120] grid place-items-center p-4" onClick={() => setOpen(false)}>
-      <div aria-hidden className="absolute inset-0 bg-brown-deep/70 backdrop-blur-[2px]" />
+      <div aria-hidden className="absolute inset-0 bg-brown-deep/80 md:bg-brown-deep/70 md:backdrop-blur-[2px]" />
       <div
         ref={panel}
         role="dialog"

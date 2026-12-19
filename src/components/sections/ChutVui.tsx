@@ -3,7 +3,7 @@
 // Trình bày như 2 tấm ảnh lấy liền viền trắng, nghiêng nhẹ; rê chuột (hoặc Tab tới) thì thẳng lại và phóng to để xem rõ.
 // Giảm chuyển động → hiện ảnh tĩnh, không tự chạy.
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const CLIPS = [
   { src: "/images/vui/chut-vui-2.mp4", poster: "/images/vui/chut-vui-2.jpg", alt: "Cô gái mặc áo dài trắng cười tươi, múc chè bên mẹt Chút", tilt: "-rotate-[4deg]", caption: "Múc một Chút" },
@@ -12,6 +12,8 @@ const CLIPS = [
 
 export default function ChutVui() {
   const [reduced, setReduced] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(mq.matches);
@@ -20,8 +22,29 @@ export default function ChutVui() {
     return () => mq.removeEventListener("change", on);
   }, []);
 
+  // Chỉ phát 2 video vòng lặp khi section đang trong vùng nhìn thấy (tiết kiệm GPU/giải mã video trên điện thoại)
+  useEffect(() => {
+    if (reduced || !rootRef.current) return;
+    const el = rootRef.current;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const videos = el.querySelectorAll("video");
+        videos.forEach((v) => {
+          if (entry.isIntersecting) {
+            void v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      },
+      { rootMargin: "120px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+
   return (
-    <section id="chut-vui" aria-labelledby="vui-title" className="on-dark relative overflow-hidden bg-red-deep py-20 text-cream md:py-28">
+    <section id="chut-vui" ref={rootRef} aria-labelledby="vui-title" className="on-dark relative overflow-hidden bg-red-deep py-20 text-cream md:py-28">
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 id="vui-title" className="title-gilroy text-[clamp(2.4rem,5.6vw,4.6rem)] text-yellow">
@@ -37,7 +60,7 @@ export default function ChutVui() {
             <figure
               key={c.src}
               tabIndex={0}
-              className={`group relative w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(43_20_11/0.6)] transition-[transform,box-shadow] duration-[700ms] ease-[cubic-bezier(.16,1,.3,1)] will-change-transform hover:z-10 hover:-translate-y-2 hover:rotate-0 hover:scale-[1.22] hover:shadow-[0_44px_70px_-26px_rgb(43_20_11/0.75)] focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-[1.22] motion-reduce:transition-none sm:p-3 sm:pb-4 ${i === 0 ? "origin-right" : "mt-10 origin-left"}`}
+              className={`group relative w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(43_20_11/0.6)] transition-[transform,box-shadow] duration-[700ms] ease-[cubic-bezier(.16,1,.3,1)] hover:z-10 hover:-translate-y-2 hover:rotate-0 hover:scale-[1.22] hover:shadow-[0_44px_70px_-26px_rgb(43_20_11/0.75)] focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-[1.22] motion-reduce:transition-none sm:p-3 sm:pb-4 ${i === 0 ? "origin-right" : "mt-10 origin-left"}`}
             >
               <div className="relative aspect-[354/720] overflow-hidden rounded-[12px] bg-paper">
                 {reduced ? (
@@ -47,11 +70,10 @@ export default function ChutVui() {
                     className="absolute inset-0 size-full object-cover"
                     src={c.src}
                     poster={c.poster}
-                    autoPlay
                     muted
                     loop
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     aria-label={c.alt}
                   />
                 )}

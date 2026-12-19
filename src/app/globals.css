@@ -310,6 +310,14 @@ summary,
 .on-dark .mascot-shadow {
   filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.42)) drop-shadow(0 4px 8px rgb(0 0 0 / 0.25));
 }
+@media (max-width: 767px) {
+  .mascot-shadow {
+    filter: drop-shadow(0 8px 10px rgb(43 20 11 / 0.22));
+  }
+  .on-dark .mascot-shadow {
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.32));
+  }
+}
 /* Ảnh nhân vật không đứng trên mép chuyển trang: mờ dần về phía chân */
 .fade-foot {
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);

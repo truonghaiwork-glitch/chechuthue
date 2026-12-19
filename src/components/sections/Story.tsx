@@ -29,9 +29,13 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
       const img = imgs[i];
       if (!img || !img.complete || i === current) return;
       current = i;
-      // khớp canvas với kích thước thật của frame để không bao giờ bị kéo giãn sai tỷ lệ
-      const w = img.naturalWidth || FW;
-      const h = img.naturalHeight || FH;
+      // khớp tỷ lệ frame; trên mobile giảm độ phân giải đệm xuống tối đa 512px rộng (giảm ~75% pixel vẽ mỗi lần cuộn)
+      const natW = img.naturalWidth || FW;
+      const natH = img.naturalHeight || FH;
+      const isMobile = window.innerWidth < 768;
+      const scale = isMobile && natW > 512 ? 512 / natW : 1;
+      const w = Math.round(natW * scale);
+      const h = Math.round(natH * scale);
       if (c.width !== w || c.height !== h) {
         c.width = w;
         c.height = h;
@@ -94,10 +98,10 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
     <section id="cau-chuyen" ref={root} aria-labelledby="story-title" className="on-dark relative isolate overflow-hidden bg-brown-deep text-cream lg:h-[100svh]">
       {/* ảnh gốc chỉ rộng 735px: làm mờ mạnh có chủ đích + phủ màu Nâu ấm để không lộ vỡ hạt khi phóng full màn hình */}
       <Image src="/images/story/cau-truong-tien.webp" alt="" fill sizes="100vw" quality={90} className="-z-20 object-cover object-[50%_55%]" />
-      {/* Lớp ảnh mờ phủ lên, mờ đậm bên trái và tan dần sang phải để ảnh rõ dần về bên phải */}
+      {/* Lớp ảnh mờ phủ lên (chỉ bật từ md trở lên để tránh GPU mobile phải xử lý blur-[14px] + mask khi ghim cuộn) */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-20 overflow-hidden [mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)] [-webkit-mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)]"
+        className="absolute inset-0 -z-20 hidden overflow-hidden [mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)] [-webkit-mask-image:linear-gradient(to_right,#000_0%,#000_25%,transparent_80%)] md:block"
       >
         <Image src="/images/story/cau-truong-tien.webp" alt="" fill sizes="100vw" quality={90} className="object-cover object-[50%_55%] blur-[14px]" />
       </div>
@@ -117,8 +121,8 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
                 <article
                   key={ch.heading}
                   aria-hidden={i !== chapter}
-                  className={`absolute inset-x-0 top-0 rounded-[24px] border-2 border-yellow/70 bg-brown-deep/70 p-5 backdrop-blur-[3px] transition-[opacity,transform,filter] md:p-8 duration-700 ease-[var(--ease-out)] ${
-                    i === chapter ? "opacity-100 blur-0" : i < chapter ? "-translate-y-6 opacity-0 blur-[3px]" : "translate-y-6 opacity-0 blur-[3px]"
+                  className={`absolute inset-x-0 top-0 rounded-[24px] border-2 border-yellow/70 bg-brown-deep/85 p-5 transition-[opacity,transform] md:bg-brown-deep/70 md:p-8 md:backdrop-blur-[3px] md:transition-[opacity,transform,filter] duration-700 ease-[var(--ease-out)] ${
+                    i === chapter ? "opacity-100 md:blur-0" : i < chapter ? "-translate-y-6 opacity-0 md:blur-[3px]" : "translate-y-6 opacity-0 md:blur-[3px]"
                   }`}
                 >
                   <h3 className="whitespace-nowrap font-display text-[clamp(1.1rem,5vw,2.1rem)] font-bold leading-tight md:text-[clamp(1.25rem,2.6vw,2.1rem)]">{ch.heading}</h3>
@@ -129,7 +133,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
           ) : (
             <div className="mt-10 max-w-[620px] space-y-5">
               {chapters.map((ch) => (
-                <article key={ch.heading} className="rounded-[24px] border-2 border-yellow/70 bg-brown-deep/70 p-5 backdrop-blur-[3px] md:p-8">
+                <article key={ch.heading} className="rounded-[24px] border-2 border-yellow/70 bg-brown-deep/85 p-5 md:bg-brown-deep/70 md:p-8 md:backdrop-blur-[3px]">
                   <h3 className="whitespace-nowrap font-display text-[clamp(1.1rem,5vw,1.5rem)] font-bold">{ch.heading}</h3>
                   <p className="text-justify-body mt-3 max-w-[60ch] text-[17px] leading-relaxed text-cream/85">{ch.body}</p>
                 </article>

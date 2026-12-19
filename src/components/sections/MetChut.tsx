@@ -131,7 +131,7 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
               onKeyDown={onKey}
               className={`absolute inset-0 touch-pan-y select-none rounded-[28px] outline-offset-4 ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
             >
-              <Image src={met.image} alt="" fill draggable={false} sizes="(max-width: 1023px) 92vw, 620px" className="pointer-events-none object-contain drop-shadow-[0_40px_50px_rgb(43_20_11/0.3)]" />
+              <Image src={met.image} alt="" fill draggable={false} sizes="(max-width: 1023px) 92vw, 620px" className="pointer-events-none object-contain md:drop-shadow-[0_40px_50px_rgb(43_20_11/0.3)]" />
             </div>
           </div>
           {/* gợi ý thao tác, ẩn sau lần xoay đầu tiên */}

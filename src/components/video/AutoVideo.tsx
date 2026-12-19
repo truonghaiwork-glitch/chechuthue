@@ -431,7 +431,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
         aria-pressed={!muted}
         aria-label={muted ? `Bật tiếng video ${clip.title}` : `Tắt tiếng video ${clip.title}`}
         title={muted ? "Bật tiếng" : "Tắt tiếng"}
-        className="absolute left-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-brown-deep/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-brown-deep/85 active:scale-95 md:left-4 md:top-4 md:size-12"
+        className="absolute left-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-brown-deep/80 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] transition-[background-color,transform] duration-200 hover:bg-brown-deep/85 active:scale-95 md:left-4 md:top-4 md:size-12 md:bg-brown-deep/70 md:backdrop-blur-[2px]"
       >
         {muted ? <IconSoundOff /> : <IconSoundOn />}
       </button>
@@ -442,7 +442,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
         rel="noopener noreferrer"
         aria-label={`Xem ${clip.title} trên YouTube (mở tab mới)`}
         title="Xem trên YouTube"
-        className="absolute right-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-brown-deep/70 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] backdrop-blur-[2px] transition-[background-color,transform] duration-200 hover:bg-brown-deep/85 active:scale-95 md:right-4 md:top-4 md:size-12"
+        className="absolute right-2.5 top-2.5 grid size-11 place-items-center rounded-full bg-brown-deep/80 text-cream shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] transition-[background-color,transform] duration-200 hover:bg-brown-deep/85 active:scale-95 md:right-4 md:top-4 md:size-12 md:bg-brown-deep/70 md:backdrop-blur-[2px]"
       >
         <IconExternal />
       </a>

@@ -40,6 +40,8 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Trên điện thoại/màn hình cảm ứng: dùng cuộn gốc của hệ điều hành (mượt hơn, không tốn vòng lặp RAF cho Lenis)
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     const lenis = new Lenis({ lerp: 0.11, smoothWheel: true, anchors: { offset: -64 } });
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);

@@ -53,7 +53,9 @@ export default function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-[80] isolate [transform:translateZ(0)] transition-[background-color,box-shadow] duration-300 ${
-        scrolled || open ? "on-dark bg-brown-deep/95 shadow-[0_8px_24px_-14px_rgb(0_0_0/0.6)] backdrop-blur-sm" : "on-dark bg-brown-deep/95 backdrop-blur-sm"
+        scrolled || open
+          ? "on-dark bg-brown-deep shadow-[0_8px_24px_-14px_rgb(0_0_0/0.6)] md:bg-brown-deep/95 md:backdrop-blur-sm"
+          : "on-dark bg-brown-deep md:bg-brown-deep/95 md:backdrop-blur-sm"
       }`}
     >
       <div className="mx-auto flex h-[var(--header-h)] max-w-[1320px] items-center gap-4 px-4 md:px-8">
