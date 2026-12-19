@@ -52,7 +52,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[80] transition-[background-color,box-shadow] duration-300 ${
+      className={`fixed inset-x-0 top-0 z-[80] isolate [transform:translateZ(0)] transition-[background-color,box-shadow] duration-300 ${
         scrolled || open ? "on-dark bg-brown-deep/95 shadow-[0_8px_24px_-14px_rgb(0_0_0/0.6)] backdrop-blur-sm" : "on-dark bg-brown-deep/95 backdrop-blur-sm"
       }`}
     >
@@ -108,9 +108,10 @@ export default function Header() {
       <nav
         id="mobile-nav"
         aria-label="Điều hướng di động"
+        aria-hidden={!open}
         className={`grid overflow-hidden transition-[grid-template-rows] duration-500 ease-[var(--ease-out)] lg:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
-        <ul className="min-h-0 px-4 pb-1" inert={!open}>
+        <ul className={`min-h-0 px-4 ${open ? "pb-3" : "pb-0"}`} inert={!open}>
           {NAV.map((n) => (
             <li key={n.id} className="border-t border-cream/15 first:border-t-0">
               <a href={`#${n.id}`} onClick={go(n.id)} className="flex min-h-12 items-center font-display text-xl font-semibold text-cream">

@@ -9,7 +9,8 @@ import { quoteShipping } from "@/lib/shipping";
 import { METHOD_LABEL, type Method } from "@/lib/order";
 import { SITE } from "@/data/content";
 import { sound } from "@/lib/sound";
-import { IconBowl, IconCheck, IconClose, IconMinus, IconPlus } from "@/components/ui/Icons";
+import { scrollToId } from "@/components/providers/SmoothScroll";
+import { IconBowl, IconCheck, IconClose, IconGift, IconMinus, IconPlus } from "@/components/ui/Icons";
 
 type Step = "cart" | "form" | "done";
 
@@ -46,13 +47,13 @@ function Line({ it }: { it: CartItem }) {
           )}
           {editable && !(it.canHot && it.canCold) && <span className="font-label text-[14px] text-brown-soft">{it.temp === "lanh" ? "Lạnh" : "Nóng"}</span>}
           <div className="ml-auto inline-flex items-center rounded-full border border-brown/20">
-            <button type="button" onClick={() => cart.setQty(it.key, it.qty - 1)} aria-label={`Bớt một ${it.name}`} className="grid size-10 place-items-center rounded-full text-brown hover:bg-paper">
+            <button type="button" onClick={() => cart.setQty(it.key, it.qty - 1)} aria-label={`Bớt một ${it.name}`} className="grid size-11 place-items-center rounded-full text-brown hover:bg-paper">
               <IconMinus size={16} />
             </button>
             <span className="tabular w-6 text-center font-semibold" aria-live="polite">
               {it.qty}
             </span>
-            <button type="button" onClick={() => cart.setQty(it.key, it.qty + 1)} aria-label={`Thêm một ${it.name}`} className="grid size-10 place-items-center rounded-full text-brown hover:bg-paper">
+            <button type="button" onClick={() => cart.setQty(it.key, it.qty + 1)} aria-label={`Thêm một ${it.name}`} className="grid size-11 place-items-center rounded-full text-brown hover:bg-paper">
               <IconPlus size={16} />
             </button>
           </div>
@@ -99,9 +100,19 @@ export default function CartDrawer() {
 
   const count = cartCount(s);
   const subtotal = cartSubtotal(s);
+  // Đếm tổng số chén chè thực tế trong giỏ (Set Chút = 5 chén, Mẹt Chút = 14 chén, món lẻ = 1 chén) để gợi mốc "Mua 5 tặng 1"
+  const cupsInCart = s.items.reduce((sum, it) => {
+    const perUnit = it.productId === "met-chut" ? 14 : it.productId.startsWith("met-") ? 5 : 1;
+    return sum + perUnit * it.qty;
+  }, 0);
+  const cupsToReward = Math.max(0, 5 - cupsInCart);
   const ship = method === "delivery" ? quoteShipping(km === "" ? null : Number(km.replace(",", "."))) : null;
   const shipFee = ship && ship.ok ? ship.fee : 0;
   const total = subtotal + shipFee;
+
+  useEffect(() => {
+    if (step === "form" && count === 0) setStep("cart");
+  }, [step, count]);
 
   useEffect(() => {
     if (!s.open) return;
@@ -229,7 +240,15 @@ export default function CartDrawer() {
                   <Image src="/images/mascot/de-thuong.webp" alt="Bé Chút làm dáng dễ thương" width={622} height={960} sizes="140px" className="mascot-shadow h-auto w-[120px]" />
                   <p className="mt-4 font-display text-xl font-bold text-brown">Giỏ đang trống trơn</p>
                   <p className="mt-1 text-brown-soft">Thêm một Chút chè cho đời thêm ngọt nha.</p>
-                  <a href="#menu" onClick={close} className="btn btn-red mt-6">
+                  <a
+                    href="#menu"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      close();
+                      requestAnimationFrame(() => scrollToId("menu"));
+                    }}
+                    className="btn btn-red mt-6"
+                  >
                     Xem Menu Chút
                   </a>
                 </div>
@@ -242,11 +261,32 @@ export default function CartDrawer() {
             </div>
             {s.items.length > 0 && (
               <div className="border-t border-brown/12 px-5 py-4">
+                {/* Thanh tiến độ tâm lý: gợi nhắc ưu đãi "Mua 5 chén tặng 1 chén" ngay lúc xem giỏ */}
+                <div className="mb-3 rounded-[14px] border border-brown/12 bg-paper/80 px-3.5 py-2.5">
+                  <div className="flex items-center gap-2 text-[13.5px] font-semibold text-brown">
+                    <IconGift size={16} className="shrink-0 text-red-deep" />
+                    {cupsToReward === 0 ? (
+                      <span>
+                        Đủ mốc <strong className="text-red-deep">5 chén</strong> — nhớ đọc SĐT để tích điểm nhận <strong>1 chén tặng</strong> nha!
+                      </span>
+                    ) : (
+                      <span>
+                        Thêm <strong className="tabular text-red-deep">{cupsToReward} chén</strong> nữa là đủ mốc <strong>5 chén tặng 1 chén</strong>!
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brown/12" aria-hidden>
+                    <div
+                      className="h-full rounded-full bg-red-deep transition-[width] duration-500 ease-[var(--ease-out)]"
+                      style={{ width: `${Math.min(100, (cupsInCart / 5) * 100)}%` }}
+                    />
+                  </div>
+                </div>
                 <div className="flex items-baseline justify-between">
                   <span className="text-brown">Tạm tính ({count} món)</span>
                   <span className="tabular font-display text-2xl font-extrabold text-brown">{vnd(subtotal)}</span>
                 </div>
-                <button type="button" className="btn btn-red mt-4 w-full" onClick={() => setStep("form")}>
+                <button type="button" className="btn btn-red mt-3.5 w-full" onClick={() => setStep("form")}>
                   Thanh toán
                 </button>
                 <p className="mt-2 text-center text-[14px] text-brown-soft">Trả tiền khi nhận chè hoặc tại quán — chưa cần trả online.</p>
@@ -303,6 +343,31 @@ export default function CartDrawer() {
                       {ship?.label}
                     </span>
                   </label>
+                  {/* Gợi ý chọn nhanh khoảng cách giảm thao tác nhập tay trên điện thoại */}
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setKm("3")}
+                      className={`min-h-11 rounded-full border px-3 text-[13px] font-semibold transition-colors ${km === "3" ? "border-red bg-red/10 text-red-deep" : "border-brown/20 bg-paper/70 text-brown hover:bg-paper"}`}
+                    >
+                      Dưới 5 km · Freeship
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setKm("8")}
+                      className={`min-h-11 rounded-full border px-3 text-[13px] font-semibold transition-colors ${km === "8" ? "border-red bg-red/10 text-red-deep" : "border-brown/20 bg-paper/70 text-brown hover:bg-paper"}`}
+                    >
+                      5–15 km · 30.000đ
+                    </button>
+                    <a
+                      href={SITE.mapLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-full px-2.5 text-[13px] font-semibold text-blue underline-offset-4 hover:underline"
+                    >
+                      Xem bản đồ ↗
+                    </a>
+                  </div>
                 </>
               )}
               <label className="block font-label text-[16px] font-semibold text-brown">

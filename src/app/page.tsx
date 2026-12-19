@@ -16,6 +16,7 @@ import Loyalty from "@/components/sections/Loyalty";
 import OrderCta from "@/components/sections/OrderCta";
 import Footer from "@/components/sections/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
+import MobileCartBar from "@/components/cart/MobileCartBar";
 import MascotBuddy from "@/components/mascot/MascotBuddy";
 import ChatBubble from "@/components/ui/ChatBubble";
 import Splash from "@/components/ui/Splash";
@@ -79,6 +80,7 @@ export default async function Home() {
       </main>
       <Footer />
       <CartDrawer />
+      <MobileCartBar />
       <MascotBuddy />
       <ChatBubble />
       <PromoPopup />

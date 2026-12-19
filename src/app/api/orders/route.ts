@@ -61,25 +61,29 @@ export async function POST(req: Request) {
   let saved = false;
   const sb = supabaseService() ?? supabasePublic();
   if (sb) {
-    const { error } = await sb.from("orders").insert({
-      code,
-      customer_name: o.name,
-      phone: o.phone,
-      method: o.method,
-      address: o.method === "delivery" ? o.address : null,
-      distance_km: o.method === "delivery" ? o.distanceKm : null,
-      note: o.note || null,
-      items: lines,
-      subtotal,
-      ship_fee: shipFee,
-      total,
-      status: "new",
-    });
-    if (error) {
-      console.error("order insert failed", error.message);
-      return NextResponse.json({ error: "Chưa lưu được đơn, bạn nhắn Zalo 086 550 7760 giúp mình nha." }, { status: 500 });
+    try {
+      const { error } = await sb.from("orders").insert({
+        code,
+        customer_name: o.name,
+        phone: o.phone,
+        method: o.method,
+        address: o.method === "delivery" ? o.address : null,
+        distance_km: o.method === "delivery" ? o.distanceKm : null,
+        note: o.note || null,
+        items: lines,
+        subtotal,
+        ship_fee: shipFee,
+        total,
+        status: "new",
+      });
+      if (error) {
+        console.error("order insert fallback (still returning Zalo order text):", error.message);
+      } else {
+        saved = true;
+      }
+    } catch (err) {
+      console.error("order insert exception:", err);
     }
-    saved = true;
   }
   return NextResponse.json({ code, total, text, saved });
 }

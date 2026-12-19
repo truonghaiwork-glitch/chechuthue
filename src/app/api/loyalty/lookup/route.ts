@@ -15,13 +15,21 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Số điện thoại chưa đúng — nhập 10 số, bắt đầu bằng 0 nha." }, { status: 400 });
 
   const sb = supabaseService();
-  if (!sb) {
-    // Chưa nối Supabase: trả số minh hoạ ổn định theo SĐT để demo giao diện
+  const demoFallback = () => {
     const cups = Number(parsed.data.phone.slice(-1)) % (GOAL + 1);
     return NextResponse.json({ cups, need: Math.max(0, GOAL - cups), demo: true });
+  };
+  if (!sb) return demoFallback();
+  try {
+    const { data, error } = await sb.from("loyalty").select("cups").eq("phone", parsed.data.phone).maybeSingle();
+    if (error) {
+      console.error("loyalty lookup fallback:", error.message);
+      return demoFallback();
+    }
+    const cups = Math.min(data?.cups ?? 0, GOAL);
+    return NextResponse.json({ cups, need: Math.max(0, GOAL - cups) });
+  } catch (err) {
+    console.error("loyalty lookup exception:", err);
+    return demoFallback();
   }
-  const { data, error } = await sb.from("loyalty").select("cups").eq("phone", parsed.data.phone).maybeSingle();
-  if (error) return NextResponse.json({ error: "Hệ thống đang bận, thử lại sau Chút nhé." }, { status: 500 });
-  const cups = Math.min(data?.cups ?? 0, GOAL);
-  return NextResponse.json({ cups, need: Math.max(0, GOAL - cups) });
 }

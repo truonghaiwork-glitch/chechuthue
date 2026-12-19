@@ -6,13 +6,16 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SiteContent } from "@/data/content";
 import { SITE } from "@/data/content";
-import { cart } from "@/components/cart/store";
+import { cart, cartCount, useCart } from "@/components/cart/store";
+import { scrollToId } from "@/components/providers/SmoothScroll";
 import { IconBag, IconPhone } from "@/components/ui/Icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
   const root = useRef<HTMLElement>(null);
+  const state = useCart();
+  const count = cartCount(state);
 
   useEffect(() => {
     const mm = gsap.matchMedia(root.current ?? undefined); // scope selector trong phần này
@@ -39,8 +42,12 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
           </h2>
           <p className="mt-4 max-w-[42ch] text-pretty text-[17px] leading-relaxed text-cream md:text-lg">{content.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-cream !min-h-14 !px-7 !text-lg" onClick={() => cart.open()}>
-              <IconBag /> Đặt chè ngay
+            <button
+              type="button"
+              className="btn btn-cream !min-h-14 !px-7 !text-lg"
+              onClick={() => (count > 0 ? cart.open() : scrollToId("menu"))}
+            >
+              <IconBag /> {count > 0 ? `Đặt chè ngay (${count} món)` : "Chọn món đặt ngay"}
             </button>
             <a href={`tel:${SITE.hotlineRaw}`} className="btn btn-ghost !text-cream">
               <IconPhone size={18} /> {SITE.hotline}

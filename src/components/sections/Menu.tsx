@@ -6,7 +6,7 @@ import { SET_CUPS, SET_ORIGINAL_PRICE, type Line, type LineId, type Product } fr
 import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart, type Size, type Temp } from "@/components/cart/store";
-import { IconBowl, IconCold, IconHot, IconPlus, IconStar } from "@/components/ui/Icons";
+import { IconBowl, IconCheck, IconCold, IconHot, IconPlus, IconStar } from "@/components/ui/Icons";
 import ImageZoom from "@/components/ui/ImageZoom";
 import LinePosters from "@/components/menu/LinePosters";
 
@@ -94,7 +94,16 @@ function Seg<T extends string>({ value, options, onChange, name }: { value: T; o
 function ItemRow({ p }: { p: Product }) {
   const [size, setSize] = useState<Size>("M");
   const [temp, setTemp] = useState<Temp>(p.cold ? "lanh" : "nong");
+  const [justAdded, setJustAdded] = useState(false);
+  const addTimer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(addTimer.current), []);
   const price = size === "M" ? p.priceM : p.priceL;
+  const onAdd = () => {
+    cart.addProduct(p, size, temp);
+    setJustAdded(true);
+    window.clearTimeout(addTimer.current);
+    addTimer.current = window.setTimeout(() => setJustAdded(false), 1100);
+  };
   return (
     <li className="group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-4 border-b border-brown/15 py-4 max-md:items-start md:py-5 md:grid-cols-[96px_minmax(0,1fr)] md:gap-5">
       <div className="relative aspect-square">
@@ -128,12 +137,21 @@ function ItemRow({ p }: { p: Product }) {
           )}
           <button
             type="button"
-            onClick={() => cart.addProduct(p, size, temp)}
-            className="btn btn-red ml-auto !min-h-11 !gap-1.5 !px-3 !text-[16px] md:ml-1 md:!px-4"
+            onClick={onAdd}
+            className={`btn ml-auto !min-h-11 !gap-1.5 !px-3 !text-[16px] transition-colors md:ml-1 md:!px-4 ${justAdded ? "bg-green text-cream shadow-[0_4px_0_var(--chut-brown)]" : "btn-red"}`}
             aria-label={`Thêm ${p.name} size ${size} ${temp === "lanh" ? "lạnh" : "nóng"}, ${vnd(price)}`}
           >
-            <IconPlus size={16} />
-            <span className="tabular">{vnd(price)}</span>
+            {justAdded ? (
+              <>
+                <IconCheck size={16} />
+                <span>Đã thêm</span>
+              </>
+            ) : (
+              <>
+                <IconPlus size={16} />
+                <span className="tabular">{vnd(price)}</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -142,9 +160,18 @@ function ItemRow({ p }: { p: Product }) {
 }
 
 function LineBlock({ line, items }: { line: Line; items: Product[] }) {
+  const [setAdded, setSetAdded] = useState(false);
+  const setTimer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(setTimer.current), []);
+  const onAddSet = () => {
+    cart.addSet(`met-${line.id}`, line.metName, line.metImage, line.metPrice);
+    setSetAdded(true);
+    window.clearTimeout(setTimer.current);
+    setTimer.current = window.setTimeout(() => setSetAdded(false), 1100);
+  };
   return (
-    <section id={`dong-${line.id}`} aria-labelledby={`line-${line.id}`} style={lineVars(line.id)} className="grid scroll-mt-[calc(var(--header-h)+5rem)] gap-8 border-t-4 border-[var(--line-edge)] pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
-      <div className="lg:sticky lg:top-[calc(var(--header-h)+5.5rem)] lg:self-start">
+    <section id={`dong-${line.id}`} aria-labelledby={`line-${line.id}`} style={lineVars(line.id)} className="grid scroll-mt-[calc(var(--header-h)+6rem)] gap-8 border-t-4 border-[var(--line-edge)] pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
+      <div className="lg:sticky lg:top-[calc(var(--header-h)+6.25rem)] lg:self-start">
         {/* Chữ dòng là SVG một màu: dùng làm mask để tô theo màu dòng, đặt trên nhãn dán */}
         <h3 id={`line-${line.id}`} className="m-0 inline-flex rounded-[14px] border-2 border-brown bg-[var(--line)] px-4 py-2.5 shadow-[4px_4px_0_var(--chut-brown)]">
           <span className="sr-only">{line.name}</span>
@@ -194,12 +221,21 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
             </div>
             <button
               type="button"
-              onClick={() => cart.addSet(`met-${line.id}`, line.metName, line.metImage, line.metPrice)}
-              className="btn btn-red mt-2 !min-h-11 shrink-0 !px-4 !text-[16px] lg:mt-0"
+              onClick={onAddSet}
+              className={`btn mt-2 !min-h-11 shrink-0 !px-4 !text-[16px] transition-colors lg:mt-0 ${setAdded ? "bg-green text-cream shadow-[0_4px_0_var(--chut-brown)]" : "btn-red"}`}
               aria-label={`Thêm ${line.metName}, ${vnd(line.metPrice)}`}
             >
-              <IconPlus size={16} />
-              <span className="tabular">{vnd(line.metPrice)}</span>
+              {setAdded ? (
+                <>
+                  <IconCheck size={16} />
+                  <span>Đã thêm</span>
+                </>
+              ) : (
+                <>
+                  <IconPlus size={16} />
+                  <span className="tabular">{vnd(line.metPrice)}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -289,7 +325,10 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
           }`}
         >
           <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Lọc menu">
-            <Chip active={f.line === "all"} onClick={() => setF({ ...f, line: "all" })}>
+            <Chip
+              active={f.line === "all" && !f.hot && !f.cold && !f.sig}
+              onClick={() => setF({ line: "all", hot: false, cold: false, sig: false })}
+            >
               Tất cả
             </Chip>
             {lines.map((l) => (

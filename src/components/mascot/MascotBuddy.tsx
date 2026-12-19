@@ -105,7 +105,7 @@ export default function MascotBuddy() {
         {reaction?.kind === "added" ? `Đã thêm ${reaction.text} vào giỏ` : reaction?.text ?? ""}
       </div>
       <div
-        className={`pointer-events-none fixed bottom-0 left-2 z-[70] flex items-end gap-1 transition-[transform,opacity] duration-500 ease-[var(--ease-spring)] md:left-6 ${
+        className={`pointer-events-none fixed bottom-[76px] left-2 z-[70] flex items-end gap-1 transition-[transform,opacity] duration-500 ease-[var(--ease-spring)] md:bottom-0 md:left-6 ${
           shown ? "translate-y-0 opacity-100" : "translate-y-[70%] opacity-0"
         } ${/* mobile: màn hẹp, lời nhắc theo từng phần sẽ che chữ đang đọc → chỉ hiện khi Bé Chút phản ứng (thêm món, đặt đơn) */ !reaction ? "max-md:hidden" : ""}`}
         aria-hidden

@@ -22,15 +22,21 @@ export async function supabaseServer() {
   });
 }
 
+/** Tránh treo SSR/API 7–15s khi Supabase đang ngủ hoặc mạng chập chờn → tự chuyển sang fallback nhanh */
+const timedFetch: typeof fetch = (input, init) => {
+  const signal = init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(2500)]) : AbortSignal.timeout(2500);
+  return fetch(input, { ...init, signal });
+};
+
 /** Client ẩn danh không cookie — đọc dữ liệu public (menu, nội dung), cache được */
 export function supabasePublic() {
   if (!hasSupabase) return null;
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: timedFetch } });
 }
 
 /** Client service role — CHỈ ở server (API tạo đơn, tra cứu điểm). Không bao giờ import vào client. */
 export function supabaseService() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!SUPABASE_URL || !key) return null;
-  return createClient(SUPABASE_URL, key, { auth: { persistSession: false } });
+  return createClient(SUPABASE_URL, key, { auth: { persistSession: false }, global: { fetch: timedFetch } });
 }
