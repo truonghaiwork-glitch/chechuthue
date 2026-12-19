@@ -62,6 +62,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
   const [src, setSrc] = useState("");
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [inViewState, setInViewState] = useState(false);
   const [started, setStarted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [reduced, setReduced] = useState(false);
@@ -154,7 +155,8 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     }, 1500);
   }, [send, noCaptions, fadeVol]);
 
-  // cuộn tới → tự bật tiếng (nếu được phép)
+  // cuộn tới → tự bật tiếng (nếu được phép). Chỉ gửi unMute khi YouTube đã thực sự vào trạng thái đang phát (state === 1),
+  // tránh gửi unMute sớm lúc iframe mới nạp (khiến YouTube bỏ qua lệnh hoặc tự dừng trên các video nằm sâu như Viral clip).
   const autoSoundOn = useCallback(() => {
     if (!inView.current || !mutedRef.current) return;
     if (reducedRef.current || !sound.isOn() || userMuted.current || autoBlocked.current) return;
@@ -162,7 +164,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     mutedRef.current = false;
     setMuted(false);
     window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: clip.id }));
-    if (ready.current) unmuteNow();
+    if (ready.current && lastState.current === 1) unmuteNow();
     else pendingSound.current = true;
   }, [clip.id, unmuteNow]);
 
@@ -225,7 +227,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
           near.disconnect();
         }
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "1000px 0px" },
     );
     near.observe(el);
     const vis = new IntersectionObserver(
@@ -234,11 +236,14 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
         if (on && !red) {
           const entering = !inView.current;
           inView.current = true;
+          setInViewState(true);
+          setMounted(true);
           play();
           if (entering) autoSoundOn();
         } else if (!on) {
           const leaving = inView.current;
           inView.current = false;
+          setInViewState(false);
           if (leaving) autoSoundOff();
           else pause();
         }
@@ -248,7 +253,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     vis.observe(el);
     const onOther = (ev: Event) => {
       if ((ev as CustomEvent<string>).detail !== clip.id && !mutedRef.current) {
-        pause();
+        autoSoundOff();
       }
     };
     window.addEventListener(PLAY_EVENT, onOther);
@@ -257,8 +262,8 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       if (ev.target instanceof Node && el.contains(ev.target)) return;
       autoSoundOn();
     };
-    const gestures = ["pointerdown", "keydown", "touchend"] as const;
-    gestures.forEach((g) => window.addEventListener(g, onGesture, { passive: true }));
+    const gestures = ["touchstart", "pointerdown", "keydown", "touchend"] as const;
+    gestures.forEach((g) => window.addEventListener(g, onGesture, { capture: true, passive: true }));
     // loa trên header: tắt → video cũng tắt tiếng; bật lại → video đang trên màn hình có tiếng lại
     const unsub = sound.subscribe((onSound) => {
       if (!onSound && !mutedRef.current) {
@@ -271,7 +276,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       near.disconnect();
       vis.disconnect();
       window.removeEventListener(PLAY_EVENT, onOther);
-      gestures.forEach((g) => window.removeEventListener(g, onGesture));
+      gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
       unsub();
     };
   }, [clip.id, play, pause, autoSoundOn, autoSoundOff, send]);
@@ -294,7 +299,6 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
           ready.current = true;
           noCaptions();
           send(want.current === "play" ? "playVideo" : "pauseVideo");
-          if (pendingSound.current && !mutedRef.current) unmuteNow();
         }
       }
       const info = (typeof data.info === "object" && data.info) || null;
@@ -302,10 +306,13 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       if (typeof state === "number") {
         lastState.current = state;
         setPlaying(state === 1 || state === 3);
-        // YouTube nạp phụ đề (kể cả phụ đề tự động) khi bắt đầu phát → gỡ lại mỗi lần phát
+        // YouTube nạp phụ đề (kể cả phụ đề tự động) khi bắt đầu phát → gỡ lại mỗi lần phát;
+        // đồng thời mở tiếng đúng thời điểm video đã thực sự chạy (state === 1) để YouTube không bỏ qua lệnh unMute
         if (state === 1) {
           setStarted(true);
           noCaptions();
+          if (pendingSound.current && !mutedRef.current) unmuteNow();
+          else if (!mutedRef.current && info?.muted === true && !userMuted.current && !autoBlocked.current) unmuteNow();
         }
       }
       if (info && typeof info.currentTime === "number" && info.duration) setProgress(Math.min(1, info.currentTime / info.duration));
@@ -325,11 +332,11 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
     };
   }, [mounted, clip.id, send, noCaptions, unmuteNow]);
 
-  // Video đang phát có tiếng → báo cho nhạc nền web nhường chỗ; tắt tiếng / dừng / xem xong → nhạc nền bật lại
+  // Video đang trong màn hình (hoặc đang phát) với tiếng bật → báo nhạc nền web nhường chỗ ngay; cuộn qua / tắt tiếng → nhạc nền bật lại
   useEffect(() => {
-    const loud = playing && !muted;
+    const loud = (playing || inViewState) && !muted;
     window.dispatchEvent(new CustomEvent(VIDEO_SOUND_EVENT, { detail: { id: clip.id, loud } }));
-  }, [playing, muted, clip.id]);
+  }, [playing, inViewState, muted, clip.id]);
   useEffect(() => () => void window.dispatchEvent(new CustomEvent(VIDEO_SOUND_EVENT, { detail: { id: clip.id, loud: false } })), [clip.id]);
 
   const toggleSound = () => {
