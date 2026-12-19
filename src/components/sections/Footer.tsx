@@ -2,6 +2,7 @@ import Image from "next/image";
 import { SITE } from "@/data/content";
 import PopBubble from "@/components/ui/PopBubble";
 import ArchOverlay from "@/components/ui/ArchOverlay";
+import VisitCounter from "@/components/ui/VisitCounter";
 import { IconClock, IconFacebook, IconInstagram, IconPhone, IconPin } from "@/components/ui/Icons";
 
 export default function Footer() {
@@ -85,11 +86,12 @@ export default function Footer() {
           />
         </div>
       </div>
-      <div className="relative mx-auto mt-14 flex max-w-[1320px] flex-wrap items-center justify-between gap-3 border-t border-cream/15 px-4 py-6 text-[15px] text-cream/70 md:px-8">
+      <div className="relative mx-auto mt-14 flex max-w-[1320px] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-cream/15 px-4 pb-24 pt-6 text-[15px] text-cream/70 md:px-8 md:pb-24">
         <p>
           <span className="whitespace-nowrap">© 2026 Chè Chút</span> · <span className="whitespace-nowrap">{SITE.handle}</span> ·{" "}
           <span className="whitespace-nowrap">Ẩm thực Chè Huế</span>
         </p>
+        <VisitCounter />
       </div>
     </footer>
   );

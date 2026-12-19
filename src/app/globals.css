@@ -746,12 +746,9 @@ summary,
   100% { opacity: 0.85; transform: scale(0.9) rotate(25deg); }
 }
 
-/* Tagline + chữ "Chờ Chút nhé..." + thanh tiến trình + chân trang */
-.splash-tagline {
-  animation: splash-rise 0.55s var(--ease-out) 0.92s both;
-}
+/* Chữ "Chờ Chút nhé..." + thanh tiến trình + chân trang */
 .splash-text {
-  animation: splash-rise 0.55s var(--ease-out) 1.04s both;
+  animation: splash-rise 0.55s var(--ease-out) 0.94s both;
 }
 .splash-progress {
   animation: splash-fade-in 0.45s var(--ease-out) 0.65s both;
@@ -799,7 +796,6 @@ summary,
   .splash-logo,
   .sp-glint,
   .sp-sparkle,
-  .splash-tagline,
   .splash-text,
   .splash-progress,
   .splash-progress-bar,

@@ -81,6 +81,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => cart.open()}
+            aria-label={count > 0 ? `Mở giỏ hàng (${count} món)` : "Mở giỏ hàng"}
             className="btn relative !min-h-11 !px-4 bg-yellow text-brown shadow-[0_4px_0_var(--chut-brown)] hover:bg-cream"
           >
             <IconBag />

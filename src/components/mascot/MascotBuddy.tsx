@@ -114,6 +114,7 @@ export default function MascotBuddy() {
           <button
             type="button"
             tabIndex={-1}
+            aria-label="Mở giỏ hàng"
             onClick={() => cart.open()}
             className="pointer-events-auto relative h-[118px] w-[84px] md:h-[150px] md:w-[108px]"
           >

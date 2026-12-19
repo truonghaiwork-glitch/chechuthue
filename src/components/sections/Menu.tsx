@@ -317,14 +317,14 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
           <LinePosters lines={lines} active={f.line} onPick={(id) => setF((cur) => ({ ...cur, line: id }))} />
         </div>
 
-        {/* Bộ lọc — trong suốt khi nằm yên (thấy hoạ tiết nền); khi dính dưới header thì phủ nền kem hết chiều ngang */}
+        {/* Bộ lọc — nền kem mờ luôn sạch sẽ khi dính dưới header, kèm fade mép phải trên mobile */}
         <div ref={sentinel} aria-hidden className="mt-8 h-px" />
         <div
-          className={`sticky top-[var(--header-h)] z-30 -mx-4 px-4 py-3 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-cream/95 before:shadow-[0_8px_20px_-16px_rgb(43_20_11/0.5)] before:backdrop-blur-sm before:transition-opacity before:duration-300 md:-mx-8 md:px-8 ${
-            stuck ? "before:opacity-100" : "before:opacity-0"
+          className={`sticky top-[var(--header-h)] z-30 -mx-4 bg-cream/95 px-4 py-3 backdrop-blur-md transition-shadow duration-300 md:-mx-8 md:px-8 ${
+            stuck ? "border-b border-brown/10 shadow-[0_10px_22px_-16px_rgb(43_20_11/0.45)]" : ""
           }`}
         >
-          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Lọc menu">
+          <div className="flex gap-2 overflow-x-auto pr-6 [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_88%,transparent_100%)] md:pr-0" role="group" aria-label="Lọc menu">
             <Chip
               active={f.line === "all" && !f.hot && !f.cold && !f.sig}
               onClick={() => setF({ line: "all", hot: false, cold: false, sig: false })}

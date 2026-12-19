@@ -1,12 +1,15 @@
 "use client";
 // Bong bóng chat nhỏ ở góc dưới phải: mở Zalo nhà Chút. Lời chào tự hiện sau vài giây, đóng được.
-// Nút "Lên đầu trang" nằm ngay trên bong bóng: chỉ hiện khi đã cuộn qua Banner.
-// Mobile: tự lặn xuống khi khách cuộn xuống (để không che nút "+ giá" của món), hiện lại khi cuộn lên.
+// Nút "Lên đầu trang" nằm độc lập ở mép dưới giữa màn hình: chỉ hiện khi đã cuộn qua Banner.
+// Mobile: tự lặn xuống khi khách cuộn xuống (để không che nội dung), tự nhích lên trên thanh giỏ hàng nếu giỏ đang có món.
 import { useEffect, useState } from "react";
+import { cartCount, useCart } from "@/components/cart/store";
 import { SITE } from "@/data/content";
 import { IconChat, IconClose } from "./Icons";
 
 export default function ChatBubble() {
+  const cartState = useCart();
+  const hasMobileCartBar = cartCount(cartState) > 0 && !cartState.open;
   const [hint, setHint] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [away, setAway] = useState(false);
@@ -27,8 +30,8 @@ export default function ChatBubble() {
     let last = window.scrollY;
     let raf = 0;
     const onScroll = () => {
-      // nút lên đầu trang: cập nhật ngay, không chờ khung hình
-      setDeep(window.scrollY > window.innerHeight * 0.8);
+      // nút lên đầu trang: chỉ hiện sau khi đã cuộn hẳn qua Banner (tránh đè mũi tên cuộn xuống)
+      setDeep(window.scrollY > window.innerHeight * 1.15);
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
@@ -55,53 +58,63 @@ export default function ChatBubble() {
   }, []);
 
   return (
-    <aside
-      aria-label="Nhắn tin tư vấn"
-      className={`fixed bottom-[96px] right-4 z-[75] flex items-end gap-2 transition-[transform,opacity] duration-500 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 ${
-        away
-          ? "max-md:pointer-events-none max-md:translate-y-[140%] max-md:opacity-0"
-          : ""
-      }`}
-    >
-      {hint && !dismissed && (
-        <div className="relative mb-2 flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-brown shadow-[0_12px_28px_-12px_rgb(43_20_11/0.55)] ring-1 ring-brown/10">
-          <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
-          <button
-            type="button"
-            aria-label="Ẩn lời nhắn"
-            onClick={() => setDismissed(true)}
-            className="relative grid size-8 place-items-center rounded-full after:absolute after:-inset-1.5 after:content-[''] text-brown-soft hover:bg-paper hover:text-brown"
-          >
-            <IconClose size={14} />
-          </button>
-        </div>
-      )}
-      {/* mobile: hai nút nằm ngang để cụm nút chỉ cao bằng một nút, ít che nút "+" ở mép phải; desktop: chồng dọc */}
-      <div className="flex items-center gap-2 md:flex-col md:gap-3">
-        <button
-          type="button"
-          onClick={toTop}
-          aria-label="Lên đầu trang"
-          tabIndex={deep ? 0 : -1}
-          aria-hidden={!deep}
-          className={`grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 ${
-            deep ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0 max-md:hidden"
-          }`}
+    <>
+      {/* Nút "Lên đầu trang" ở mép dưới giữa màn hình */}
+      <button
+        type="button"
+        onClick={toTop}
+        aria-label="Lên đầu trang"
+        tabIndex={deep ? 0 : -1}
+        aria-hidden={!deep}
+        className={`fixed left-1/2 z-[75] grid size-11 -translate-x-1/2 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-4 ${
+          hasMobileCartBar ? "bottom-[88px]" : "bottom-4"
+        } ${
+          deep
+            ? away
+              ? "max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0 md:opacity-100"
+              : "opacity-100"
+            : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        <svg
+          aria-hidden
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <svg
-            aria-hidden
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 19V5M5 12l7-7 7 7" />
-          </svg>
-        </button>
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+      </button>
+
+      {/* Bong bóng chat Zalo ở góc dưới phải */}
+      <aside
+        aria-label="Nhắn tin tư vấn"
+        className={`fixed right-4 z-[75] flex flex-col items-end gap-2 transition-[transform,opacity,bottom] duration-500 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 md:flex-row ${
+          hasMobileCartBar ? "bottom-[88px]" : "bottom-4"
+        } ${
+          away
+            ? "max-md:pointer-events-none max-md:translate-y-[140%] max-md:opacity-0"
+            : ""
+        }`}
+      >
+        {hint && !dismissed && (
+          <div className="relative flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-brown shadow-[0_12px_28px_-12px_rgb(43_20_11/0.55)] ring-1 ring-brown/10 md:mb-2">
+            <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
+            <button
+              type="button"
+              aria-label="Ẩn lời nhắn"
+              onClick={() => setDismissed(true)}
+              className="relative grid size-8 place-items-center rounded-full after:absolute after:-inset-1.5 after:content-[''] text-brown-soft hover:bg-paper hover:text-brown"
+            >
+              <IconClose size={14} />
+            </button>
+          </div>
+        )}
         <a
           href={SITE.zalo}
           target="_blank"
@@ -111,7 +124,7 @@ export default function ChatBubble() {
         >
           <IconChat size={26} />
         </a>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }

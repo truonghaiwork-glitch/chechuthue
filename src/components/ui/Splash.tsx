@@ -208,17 +208,8 @@ export default function Splash() {
           </div>
         </div>
 
-        {/* Tagline viết tay di sản Huế */}
-        <div className="splash-tagline mt-6 flex items-center gap-3">
-          <span className="h-[1.5px] w-7 rounded-full bg-red/35" aria-hidden />
-          <span className="font-script text-[clamp(1.25rem,2.8vw,1.65rem)] leading-none text-brown-soft">
-            Ẩm thực Chè Huế
-          </span>
-          <span className="h-[1.5px] w-7 rounded-full bg-red/35" aria-hidden />
-        </div>
-
         {/* Dòng chào chơi chữ "Chờ Chút nhé..." */}
-        <p className="splash-text relative mt-2 flex items-baseline gap-0.5 font-display text-[clamp(1.35rem,3vw,1.85rem)] font-extrabold tracking-[-0.01em] text-red-deep">
+        <p className="splash-text relative mt-6 flex items-baseline gap-0.5 font-display text-[clamp(1.35rem,3vw,1.85rem)] font-extrabold tracking-[-0.01em] text-red-deep">
           Chờ Chút nhé
           <span className="splash-dot" aria-hidden>
             .
