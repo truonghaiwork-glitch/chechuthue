@@ -1375,7 +1375,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                   <p className="tabular font-display text-[34px] font-black leading-none text-brown">{score}</p>
                 </div>
                 <div className="rounded-[14px] border border-brown/15 bg-paper py-2">
-                  <p className="text-[12.5px] font-semibold text-brown-soft">Kỷ lục</p>
+                  <p className="text-[12.5px] font-semibold text-brown-soft">Kỷ lục của bạn</p>
                   <p className="tabular font-display text-[34px] font-black leading-none text-brown">{best}</p>
                 </div>
               </div>
