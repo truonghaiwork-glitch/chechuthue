@@ -4,6 +4,12 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "./env";
 
+/** Tránh treo SSR/API/Admin khi Supabase đang ngủ hoặc mạng chập chờn → tự chuyển sang fallback nhanh */
+const timedFetch: typeof fetch = (input, init) => {
+  const signal = init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(3000)]) : AbortSignal.timeout(3000);
+  return fetch(input, { ...init, signal });
+};
+
 /** Client theo phiên đăng nhập (cookie) — dùng trong admin, chịu RLS */
 export async function supabaseServer() {
   if (!hasSupabase) return null;
@@ -19,14 +25,9 @@ export async function supabaseServer() {
         }
       },
     },
+    global: { fetch: timedFetch },
   });
 }
-
-/** Tránh treo SSR/API 7–15s khi Supabase đang ngủ hoặc mạng chập chờn → tự chuyển sang fallback nhanh */
-const timedFetch: typeof fetch = (input, init) => {
-  const signal = init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(2500)]) : AbortSignal.timeout(2500);
-  return fetch(input, { ...init, signal });
-};
 
 /** Client ẩn danh không cookie — đọc dữ liệu public (menu, nội dung), cache được */
 export function supabasePublic() {

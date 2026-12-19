@@ -23,17 +23,30 @@ const loginSchema = z.object({ email: z.string().email("Email chưa đúng"), pa
 
 export async function signIn(_: ActionState, fd: FormData): Promise<ActionState> {
   const sb = await supabaseServer();
-  if (!sb) return { error: "Chưa cấu hình Supabase — xem README phần biến môi trường." };
+  if (!sb) return { error: "Chưa cấu hình Supabase — kiểm tra biến môi trường trong .env.local." };
   const parsed = loginSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { error } = await sb.auth.signInWithPassword(parsed.data);
-  if (error) return { error: "Sai email hoặc mật khẩu." };
+  try {
+    const { error } = await sb.auth.signInWithPassword(parsed.data);
+    if (error) {
+      if (/fetch|network|timeout|abort/i.test(error.message)) {
+        return { error: "Không kết nối được máy chủ Supabase. Vui lòng kiểm tra lại dự án Supabase hoặc kết nối mạng." };
+      }
+      return { error: "Sai email hoặc mật khẩu." };
+    }
+  } catch {
+    return { error: "Không kết nối được máy chủ Supabase (hết thời gian chờ). Vui lòng thử lại sau." };
+  }
   redirect("/admin");
 }
 
 export async function signOut() {
   const sb = await supabaseServer();
-  await sb?.auth.signOut();
+  try {
+    await sb?.auth.signOut();
+  } catch {
+    /* bỏ qua nếu mất mạng */
+  }
   redirect("/admin/login");
 }
 
@@ -42,11 +55,18 @@ const statusSchema = z.object({
   id: z.string().uuid(),
   status: z.enum(["new", "confirmed", "making", "delivering", "done", "cancelled"]),
 });
-export async function updateOrderStatus(fd: FormData) {
-  const { sb } = await db();
-  const p = statusSchema.parse({ id: fd.get("id"), status: fd.get("status") });
-  await sb.from("orders").update({ status: p.status }).eq("id", p.id);
-  revalidatePath("/admin");
+export async function updateOrderStatus(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { sb } = await db();
+    const p = statusSchema.parse({ id: fd.get("id"), status: fd.get("status") });
+    const { error } = await sb.from("orders").update({ status: p.status }).eq("id", p.id);
+    if (error) return { error: `Lỗi cập nhật: ${error.message}` };
+    revalidatePath("/admin");
+    return { ok: true, message: "Đã cập nhật trạng thái" };
+  } catch (e) {
+    unstable_rethrow(e);
+    return { error: e instanceof z.ZodError ? "Trạng thái không hợp lệ" : (e as Error).message };
+  }
 }
 
 // ───── Menu ─────
@@ -119,6 +139,7 @@ export async function saveLine(_: ActionState, fd: FormData): Promise<ActionStat
     const { error } = await sb.from("categories").update(update).eq("id", l.id);
     if (error) return { error: error.message };
     revalidatePath("/");
+    revalidatePath("/admin/menu");
     return { ok: true, message: "Đã lưu" };
   } catch (e) {
     unstable_rethrow(e);
@@ -159,6 +180,7 @@ export async function saveContent(_: ActionState, fd: FormData): Promise<ActionS
     const { error } = await sb.from("site_content").upsert({ key, value, updated_at: new Date().toISOString() });
     if (error) return { error: error.message };
     revalidatePath("/");
+    revalidatePath("/admin/content");
     return { ok: true, message: "Đã lưu" };
   } catch (e) {
     unstable_rethrow(e);

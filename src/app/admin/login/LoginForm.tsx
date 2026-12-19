@@ -1,26 +1,57 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { signIn } from "../actions";
 import { Submit, field, label } from "../ui";
 
 export default function LoginForm() {
   const [state, action] = useActionState(signIn, null);
+  const [showPass, setShowPass] = useState(false);
+
   return (
     <form action={action} className="mt-6 space-y-4">
       <label className={label}>
-        Email
-        <input name="email" type="email" autoComplete="username" spellCheck={false} required className={field} />
+        Email quản trị
+        <input
+          name="email"
+          type="email"
+          autoComplete="username"
+          spellCheck={false}
+          placeholder="admin@chechut.vn"
+          required
+          className={field}
+        />
       </label>
-      <label className={label}>
-        Mật khẩu
-        <input name="password" type="password" autoComplete="current-password" required className={field} />
-      </label>
+      <div>
+        <label className={label} htmlFor="admin-password">
+          Mật khẩu
+        </label>
+        <div className="relative mt-1">
+          <input
+            id="admin-password"
+            name="password"
+            type={showPass ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            className={`${field} !mt-0 pr-16`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPass((v) => !v)}
+            aria-label={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            className="absolute right-1 top-1/2 min-h-10 -translate-y-1/2 rounded-[8px] px-2.5 text-[13px] font-bold text-brown-soft transition-colors hover:bg-paper hover:text-brown"
+          >
+            {showPass ? "Ẩn" : "Hiện"}
+          </button>
+        </div>
+      </div>
       {state?.error && (
-        <p role="alert" className="text-[15px] text-red-deep">
+        <p role="alert" className="rounded-[12px] border border-red/25 bg-red/10 px-3.5 py-2.5 text-[14px] font-semibold text-red-deep">
           {state.error}
         </p>
       )}
-      <Submit className="w-full">Đăng nhập</Submit>
+      <Submit pendingLabel="Đang đăng nhập…" className="w-full">
+        Đăng nhập
+      </Submit>
     </form>
   );
 }
