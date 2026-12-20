@@ -1,7 +1,7 @@
 "use client";
 // Màn hình chờ mở màn Chè Chút (làm lại 21/12 cho bớt "máy móc": bỏ khung 4 góc, huy hiệu tròn, vòng xoay, tia lấp lánh, thanh nạp).
 // Một nhịp duy nhất như cảnh mở logo TVC: giọt chè có trọng lượng rơi xuống → bẹp lại, bắn vài giọt nhỏ →
-// gợn sóng elip như mặt nước nhìn nghiêng loang ra → logo dương bản trồi lên từ tâm gợn → slogan viết tay hiện dần.
+// gợn sóng elip như mặt nước nhìn nghiêng loang ra → logo dương bản trồi lên từ tâm gợn → chữ viết tay "Ẩm thực chè Huế" hiện dần.
 // Chạm màn hình sau ~1s để mở ngay (đồng thời mở khóa audio mobile), hoặc tự mở vòng tròn khi tải xong.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -159,7 +159,7 @@ export default function Splash() {
         </div>
 
         <p className="sp-tagline mt-3 font-script text-[clamp(26px,6.6vw,36px)] leading-tight text-red-deep">
-          Làm một Chút, mát lòng nhau!
+          Ẩm thực chè Huế
         </p>
       </div>
 

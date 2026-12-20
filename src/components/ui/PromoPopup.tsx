@@ -9,14 +9,14 @@ import { scrollToId } from "@/components/providers/SmoothScroll";
 import { IconArrow, IconClose } from "@/components/ui/Icons";
 
 const SLIDES = [
-  {
-    src: "/images/posters/promo-voucher-9k-1912.webp",
-    alt: "Poster ưu đãi Chè Chút x ShopeeFood — Freeship thả ga, Voucher chỉ từ 9K, nhập mã CHECHUTHUE cho đơn 99K giảm 15%",
-  },
-  // bật lại 21/12 theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (4:5, thấp hơn khung → dải trống phủ bằng chính poster làm mờ)
+  // bật lại 21/12 và đưa lên đầu theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (4:5, thấp hơn khung → dải trống phủ bằng chính poster làm mờ)
   {
     src: "/images/posters/ngoi-chut-tap-5.webp",
     alt: "Poster truyền hình Ngồi Chút! tập 5 — khám phá đặc sản chè Huế cùng khách mời Remvy và Saomai, phát sóng 20 giờ ngày 6 tháng 12 trên kênh Shopee.tivi",
+  },
+  {
+    src: "/images/posters/promo-voucher-9k-1912.webp",
+    alt: "Poster ưu đãi Chè Chút x ShopeeFood — Freeship thả ga, Voucher chỉ từ 9K, nhập mã CHECHUTHUE cho đơn 99K giảm 15%",
   },
 ];
 
