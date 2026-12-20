@@ -87,8 +87,8 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
           </h2>
           {/* Khung viền (chỉ stroke) giống phần Chuyện nhà Chút */}
           <div className="mt-6 max-w-[560px] rounded-[24px] border-2 border-brown p-5 bg-cream shadow-[6px_6px_0_var(--chut-brown)] md:p-8">
-          <p className="text-balance text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
-          <ul className="mt-6 space-y-3 text-balance text-[17px]">
+          <p className="text-pretty text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
+          <ul className="mt-6 space-y-3 text-pretty text-[17px]">
             <li className="flex gap-3">
               <span className="mt-2 size-2 shrink-0 rounded-full bg-red" aria-hidden />
               Mở cửa 8:00 – 22:00 mỗi ngày
@@ -140,7 +140,7 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
       <div className="mx-auto max-w-[1320px] px-4 pt-16 md:px-8 md:pb-28 md:pt-20">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 md:mb-9">
           <h3 className="title-gilroy text-[clamp(1.9rem,3.6vw,3rem)] text-brown">Không gian nhà Chút</h3>
-          <p className="max-w-[440px] text-balance text-[17px] leading-relaxed text-brown-soft">
+          <p className="max-w-[440px] text-pretty text-[17px] leading-relaxed text-brown-soft">
             Góc phố An Cựu, tường gạch, đèn nón lá và bốn dòng Chút trên tường. Ghé Chút là thấy Huế liền.
           </p>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 // Bong bóng chat nhỏ ở góc dưới phải: mở Zalo nhà Chút. Lời chào tự hiện sau vài giây, đóng được.
-// Nút "Lên đầu trang" nằm độc lập ở mép dưới giữa màn hình: chỉ hiện khi đã cuộn qua Banner.
+// Nút "Lên đầu trang" xếp ngay trên bong bóng chat ở góc phải (21/12: bỏ vị trí giữa đáy màn hình vì đè lên nội dung,
+// vd. nhãn Best-seller trong menu): chỉ hiện khi đã cuộn qua Banner.
 // Mobile: tự lặn xuống khi khách cuộn xuống (để không che nội dung), tự nhích lên trên thanh giỏ hàng nếu giỏ đang có món.
 import { useEffect, useState } from "react";
 import { cartCount, useCart } from "@/components/cart/store";
@@ -59,21 +60,23 @@ export default function ChatBubble() {
 
   return (
     <>
-      {/* Nút "Lên đầu trang" ở mép dưới giữa màn hình */}
+      {/* Nút "Lên đầu trang": xếp thẳng hàng phía trên nút chat (chat 56px, nút này 44px → lệch vào 6px cho thẳng tâm) */}
       <button
         type="button"
         onClick={toTop}
         aria-label="Lên đầu trang"
         tabIndex={deep ? 0 : -1}
         aria-hidden={!deep}
-        className={`fixed left-1/2 z-[75] grid size-11 -translate-x-1/2 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-4 ${
-          hasMobileCartBar ? "max-md:bottom-[92px]" : "max-md:bottom-4"
+        className={`fixed right-[22px] z-[75] grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-[90px] md:right-[30px] ${
+          hasMobileCartBar ? "max-md:bottom-[158px]" : "max-md:bottom-[82px]"
         } ${
-          deep
+          deep && !(hint && !dismissed)
             ? away
               ? "max-md:pointer-events-none max-md:translate-y-2 max-md:opacity-0 md:opacity-100"
               : "opacity-100"
-            : "pointer-events-none translate-y-2 opacity-0"
+            : deep
+              ? "max-md:pointer-events-none max-md:opacity-0 md:opacity-100"
+              : "pointer-events-none translate-y-2 opacity-0"
         }`}
       >
         <svg
