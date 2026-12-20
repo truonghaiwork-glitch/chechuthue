@@ -9,13 +9,15 @@ import { scrollToId } from "@/components/providers/SmoothScroll";
 import { IconArrow, IconClose } from "@/components/ui/Icons";
 
 const SLIDES = [
-  // bật lại 21/12 và đưa lên đầu theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (4:5, thấp hơn khung → dải trống phủ bằng chính poster làm mờ)
+  // bật lại 21/12 và đưa lên đầu theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (4:5; khung tự đổi tỉ lệ theo poster, xem `ratio`)
   {
     src: "/images/posters/ngoi-chut-tap-5.webp",
+    ratio: "1100 / 1375",
     alt: "Poster truyền hình Ngồi Chút! tập 5 — khám phá đặc sản chè Huế cùng khách mời Remvy và Saomai, phát sóng 20 giờ ngày 6 tháng 12 trên kênh Shopee.tivi",
   },
   {
     src: "/images/posters/promo-voucher-9k-1912.webp",
+    ratio: "1100 / 1651",
     alt: "Poster ưu đãi Chè Chút x ShopeeFood — Freeship thả ga, Voucher chỉ từ 9K, nhập mã CHECHUTHUE cho đơn 99K giảm 15%",
   },
 ];
@@ -116,7 +118,9 @@ export default function PromoPopup() {
         <div
           aria-roledescription="carousel"
           onClick={() => setOpen(false)}
-          className="relative aspect-[1100/1652] cursor-pointer overflow-hidden rounded-[20px] bg-brown-deep shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream"
+          // khung viền co giãn đúng tỉ lệ poster đang xem (Ngồi Chút 4:5 thấp hơn voucher) → viền kem ôm sát poster
+          style={{ aspectRatio: SLIDES[idx].ratio }}
+          className="relative cursor-pointer overflow-hidden rounded-[20px] bg-brown-deep shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream transition-[aspect-ratio] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchX.current === null) return;
@@ -140,7 +144,7 @@ export default function PromoPopup() {
                 aria-hidden={i !== idx}
                 className={`relative h-full w-full shrink-0 overflow-hidden bg-brown-deep ${i === idx ? "" : "pointer-events-none"}`}
               >
-                {/* poster khác tỷ lệ (4:5): dải trống trên/dưới phủ bằng chính poster đó phóng to + làm mờ */}
+                {/* lớp mờ của chính poster: chỉ lộ ra thoáng chốc khi khung đang co giãn giữa 2 tỉ lệ */}
                 <Image src={sl.src} alt="" aria-hidden fill sizes="120px" loading="eager" className="scale-125 object-cover opacity-70 blur-xl" />
                 <Image src={sl.src} alt={sl.alt} fill sizes="440px" loading="eager" className="object-contain" />
               </div>
