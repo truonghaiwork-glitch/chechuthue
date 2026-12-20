@@ -16,7 +16,14 @@ export type SoundName =
   | "pickup"
   | "shield"
   | "shieldBreak"
-  | "jackpot";
+  | "jackpot"
+  | "flapChut"
+  | "flapChe"
+  | "hitChut"
+  | "hitChe"
+  | "fallChut"
+  | "fallChe"
+  | "thud";
 
 const KEY = "chechut-sound";
 let ctx: AudioContext | null = null;
@@ -134,6 +141,36 @@ const RECIPES: Record<SoundName, () => void> = {
   // ăn Mẹt Chút Vàng (+5đ): hợp âm vàng rộn ràng
   jackpot: () => {
     [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, f, 0.24, "sine", 0.17, i * 0.055));
+  },
+  // ---- tiếng riêng từng nhân vật trong Chút Bay ----
+  // Bé Chút vỗ cánh: tiếng "phạch" trầm, khoẻ + gió vạt áo
+  flapChut: () => {
+    tone(210, 430, 0.085, "triangle", 0.17);
+    noise(0.09, 700, 1600, 0.07);
+  },
+  // Bé Chè vỗ cánh: tiếng "píu" cao, trong trẻo + lấp lánh nhẹ
+  flapChe: () => {
+    tone(560, 940, 0.07, "sine", 0.14);
+    tone(1250, 1580, 0.05, "sine", 0.06, 0.035);
+  },
+  // Bé Chút va chạm: "bốp" + tiếng "oái" trầm trượt xuống
+  hitChut: () => {
+    noise(0.12, 900, 220, 0.26);
+    tone(430, 150, 0.3, "triangle", 0.2, 0.03);
+  },
+  // Bé Chè va chạm: "bộp" nhẹ hơn + tiếng "ối" cao trượt xuống
+  hitChe: () => {
+    noise(0.1, 1300, 380, 0.2);
+    tone(920, 330, 0.3, "triangle", 0.18, 0.03);
+    tone(1240, 560, 0.18, "sine", 0.07, 0.06);
+  },
+  // rơi từ trên xuống sau khi đâm cột: tiếng còi trượt kiểu hoạt hình
+  fallChut: () => tone(720, 170, 0.6, "sine", 0.11, 0.08),
+  fallChe: () => tone(1150, 280, 0.6, "sine", 0.1, 0.08),
+  // chạm đất: "bịch" trầm
+  thud: () => {
+    tone(150, 52, 0.2, "sine", 0.34);
+    noise(0.11, 420, 120, 0.2);
   },
 };
 

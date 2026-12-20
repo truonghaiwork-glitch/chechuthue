@@ -13,11 +13,11 @@ const SLIDES = [
     src: "/images/posters/promo-voucher-9k-1912.webp",
     alt: "Poster ưu đãi Chè Chút x ShopeeFood — Freeship thả ga, Voucher chỉ từ 9K, nhập mã CHECHUTHUE cho đơn 99K giảm 15%",
   },
-  // Ẩn 18/12 theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (bỏ comment để bật lại)
-  /* {
+  // bật lại 21/12 theo yêu cầu chủ quán — poster "Ngồi Chút!" tập 5 (4:5, thấp hơn khung → dải trống phủ bằng chính poster làm mờ)
+  {
     src: "/images/posters/ngoi-chut-tap-5.webp",
     alt: "Poster truyền hình Ngồi Chút! tập 5 — khám phá đặc sản chè Huế cùng khách mời Remvy và Saomai, phát sóng 20 giờ ngày 6 tháng 12 trên kênh Shopee.tivi",
-  }, */
+  },
 ];
 
 const KEY = "chechut-promo-voucher-9k";
@@ -125,21 +125,27 @@ export default function PromoPopup() {
             if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
           }}
         >
-          {SLIDES.map((sl, i) => (
-            <div
-              key={sl.src}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} / ${SLIDES.length}`}
-              aria-hidden={i !== idx}
-              className={`absolute inset-0 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                i === idx ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-[1.03]"
-              }`}
-            >
-              {/* poster khác tỷ lệ (4:5) → đặt giữa khung, không cắt chữ */}
-              <Image src={sl.src} alt={sl.alt} fill sizes="440px" loading="eager" className="object-contain" />
-            </div>
-          ))}
+          {/* Dải trượt ngang: mỗi ảnh chiếm trọn khung và có nền đặc riêng, ảnh trước trượt hẳn ra ngoài
+              (khung overflow-hidden) → không bao giờ lộ viền/mép ảnh trước khi chuyển sang ảnh kia */}
+          <div
+            className="flex h-full transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(-${idx * 100}%)` }}
+          >
+            {SLIDES.map((sl, i) => (
+              <div
+                key={sl.src}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} / ${SLIDES.length}`}
+                aria-hidden={i !== idx}
+                className={`relative h-full w-full shrink-0 overflow-hidden bg-brown-deep ${i === idx ? "" : "pointer-events-none"}`}
+              >
+                {/* poster khác tỷ lệ (4:5): dải trống trên/dưới phủ bằng chính poster đó phóng to + làm mờ */}
+                <Image src={sl.src} alt="" aria-hidden fill sizes="120px" loading="eager" className="scale-125 object-cover opacity-70 blur-xl" />
+                <Image src={sl.src} alt={sl.alt} fill sizes="440px" loading="eager" className="object-contain" />
+              </div>
+            ))}
+          </div>
         </div>
         {/* nút chuyển ảnh nằm ngoài poster (hàng dưới), không đè lên ảnh */}
         {SLIDES.length > 1 && (

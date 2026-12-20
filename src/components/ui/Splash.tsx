@@ -1,8 +1,8 @@
 "use client";
-// Màn hình chờ mở màn Chè Chút: nền Kem ấm có chiều sâu + khung viền nét mảnh kiểu Huế.
-// Giọt chè bóng mịn rơi xuống tâm → gợn sóng đồng tâm đỏ cam & vàng mật loang ra →
-// huy hiệu logo Chè Chút nổi lên kèm vệt sáng lụa + chữ viết tay "Ẩm thực Chè Huế" (đã bỏ dòng "Chờ Chút nhé..." theo yêu cầu chủ quán 20/12)
-// và thanh nạp mảnh. Chạm màn hình sau 1.1s để mở ngay (đồng thời mở khóa audio mobile), hoặc tự mở vòng tròn khi tải xong.
+// Màn hình chờ mở màn Chè Chút (làm lại 21/12 cho bớt "máy móc": bỏ khung 4 góc, huy hiệu tròn, vòng xoay, tia lấp lánh, thanh nạp).
+// Một nhịp duy nhất như cảnh mở logo TVC: giọt chè có trọng lượng rơi xuống → bẹp lại, bắn vài giọt nhỏ →
+// gợn sóng elip như mặt nước nhìn nghiêng loang ra → logo dương bản trồi lên từ tâm gợn → slogan viết tay hiện dần.
+// Chạm màn hình sau ~1s để mở ngay (đồng thời mở khóa audio mobile), hoặc tự mở vòng tròn khi tải xong.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sound } from "@/lib/sound";
@@ -14,21 +14,15 @@ const SKIP_AFTER_MS = 1050; // cho phép chạm để vào ngay sau khi logo đ�
 
 type Phase = "loading" | "opening" | "done";
 
-const RINGS = [
-  { delay: "0.50s", cls: "sp-ring sp-ring-1" },
-  { delay: "0.61s", cls: "sp-ring sp-ring-2" },
-  { delay: "0.74s", cls: "sp-ring sp-ring-3" },
-];
+// 2 vòng gợn: vòng đầu đậm và nhanh, vòng sau mảnh và chậm hơn
+const RINGS = ["sp-ring sp-ring-1", "sp-ring sp-ring-2"];
 
-const SPRAYS = [
-  { a: 18, r: 62, s: 10, gold: false },
-  { a: 62, r: 78, s: 7, gold: true },
-  { a: 108, r: 58, s: 9, gold: false },
-  { a: 155, r: 74, s: 6, gold: true },
-  { a: 202, r: 64, s: 10, gold: false },
-  { a: 248, r: 80, s: 7, gold: true },
-  { a: 294, r: 60, s: 8, gold: false },
-  { a: 336, r: 72, s: 6, gold: true },
+// giọt bắn văng theo đường cong rồi rơi lại mặt nước (dx: văng ngang, h: độ cao, s: cỡ)
+const DROPLETS = [
+  { dx: -46, h: 54, s: 7, d: "0s" },
+  { dx: -20, h: 78, s: 5, d: "0.02s" },
+  { dx: 24, h: 70, s: 6, d: "0.01s" },
+  { dx: 52, h: 46, s: 5, d: "0.03s" },
 ];
 
 export default function Splash() {
@@ -124,105 +118,56 @@ export default function Splash() {
       aria-live="polite"
       aria-label="Đang tải Chè Chút"
     >
-      {/* Nền Kem ấm nhiều lớp: radial vignette ấm + hoạ tiết sóng trượt dịu */}
-      <div className="splash-bg-vignette pointer-events-none absolute inset-0" aria-hidden />
-      <div className="splash-pattern pointer-events-none absolute inset-0" aria-hidden />
-
-      {/* Khung viền mảnh kiểu nhãn di sản Huế ở 4 mép */}
-      <div className="splash-frame pointer-events-none absolute inset-3 sm:inset-5 rounded-[22px] border border-brown/12" aria-hidden>
-        <span className="splash-corner splash-corner-tl" />
-        <span className="splash-corner splash-corner-tr" />
-        <span className="splash-corner splash-corner-bl" />
-        <span className="splash-corner splash-corner-br" />
-      </div>
-
-      {/* Nội dung trung tâm */}
+      {/* Nội dung trung tâm: một sân khấu vuông, tâm là điểm giọt chè chạm mặt nước = tâm logo */}
       <div className="splash-content relative flex flex-col items-center px-6 text-center">
-        <div className="relative grid place-items-center">
-          {/* Lớp nước & ánh sáng đặt đúng tâm logo */}
+        <div className="sp-stage relative grid place-items-center">
           <div className="sp-water" aria-hidden>
-            <div className="sp-pool" />
-            <div className="sp-glow" />
-            {RINGS.map((r) => (
-              <div key={r.delay} className={r.cls} style={{ animationDelay: r.delay }} />
+            {RINGS.map((cls) => (
+              <div key={cls} className={cls} />
             ))}
-            {SPRAYS.map((s) => (
-              <div
-                key={s.a}
-                className={`sp-spray ${s.gold ? "sp-spray-gold" : ""}`}
+            {DROPLETS.map((p) => (
+              <span
+                key={p.dx}
+                className="sp-droplet"
                 style={
                   {
-                    "--a": `${s.a}deg`,
-                    "--r": `${s.r}px`,
-                    width: `${s.s}px`,
-                    height: `${s.s}px`,
-                    left: `${-s.s / 2}px`,
-                    top: `${-s.s / 2}px`,
+                    "--dx": `${p.dx}px`,
+                    "--h": `${p.h}px`,
+                    width: `${p.s}px`,
+                    height: `${p.s}px`,
+                    left: `${-p.s / 2}px`,
+                    top: `${-p.s / 2}px`,
+                    animationDelay: p.d,
                   } as React.CSSProperties
                 }
               />
             ))}
             <svg className="sp-drop" viewBox="0 0 28 42" fill="none">
-              <defs>
-                <linearGradient id="sp-drop-grad" x1="14" y1="2" x2="14" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#ffc93c" />
-                  <stop offset="32%" stopColor="#dd5323" />
-                  <stop offset="100%" stopColor="#9e2a0c" />
-                </linearGradient>
-              </defs>
-              <path d="M14 1C14 1 1 18.5 1 28a13 13 0 0 0 26 0C27 18.5 14 1 14 1Z" fill="url(#sp-drop-grad)" />
-              <ellipse cx="9.2" cy="27" rx="2.6" ry="5" fill="#fff4dc" opacity="0.58" transform="rotate(-14 9.2 27)" />
-              <circle cx="11.5" cy="18.5" r="1.3" fill="#fff4dc" opacity="0.6" />
+              <path d="M14 1C14 1 1 18.5 1 28a13 13 0 0 0 26 0C27 18.5 14 1 14 1Z" fill="#b23a15" />
+              <ellipse cx="9.4" cy="27.5" rx="2.4" ry="4.6" fill="#fff4dc" opacity="0.5" transform="rotate(-14 9.4 27.5)" />
             </svg>
           </div>
 
-          {/* Huy hiệu tròn sứ kem + vòng nét mảnh xoay chậm + logo + vệt sáng lụa */}
-          <div className="splash-badge relative grid place-items-center">
-            <svg className="sp-halo pointer-events-none absolute" viewBox="0 0 260 260" fill="none" aria-hidden>
-              <circle cx="130" cy="130" r="122" stroke="#b23a15" strokeOpacity="0.22" strokeWidth="1.25" strokeDasharray="4 7" />
-              <circle cx="130" cy="130" r="112" stroke="#ffc93c" strokeOpacity="0.45" strokeWidth="1" />
-            </svg>
-
-            {/* 3 tia lấp lánh 4 cánh nở đúng lúc logo đáp xuống */}
-            <svg className="sp-sparkle sp-sparkle-1 pointer-events-none absolute" viewBox="0 0 20 20" fill="none" aria-hidden>
-              <path d="M10 0L12.2 7.8L20 10L12.2 12.2L10 20L7.8 12.2L0 10L7.8 7.8L10 0Z" fill="#ffc93c" />
-            </svg>
-            <svg className="sp-sparkle sp-sparkle-2 pointer-events-none absolute" viewBox="0 0 20 20" fill="none" aria-hidden>
-              <path d="M10 0L12.2 7.8L20 10L12.2 12.2L10 20L7.8 12.2L0 10L7.8 7.8L10 0Z" fill="#dd5323" />
-            </svg>
-            <svg className="sp-sparkle sp-sparkle-3 pointer-events-none absolute" viewBox="0 0 20 20" fill="none" aria-hidden>
-              <path d="M10 0L12.2 7.8L20 10L12.2 12.2L10 20L7.8 12.2L0 10L7.8 7.8L10 0Z" fill="#ffc93c" />
-            </svg>
-
-            <div className="splash-logo relative grid aspect-square w-[clamp(164px,32vw,236px)] place-items-center overflow-hidden rounded-full bg-cream/92 p-6 sm:p-8 shadow-[0_18px_45px_rgba(72,25,12,0.12),inset_0_1px_0_rgba(255,255,255,0.88)] ring-1 ring-brown/10">
-              <Image
-                src="/brand/logo-chinh-duong.svg"
-                alt="Chè Chút"
-                width={220}
-                height={195}
-                priority
-                className="relative z-10 h-auto w-[84%] drop-shadow-[0_6px_12px_rgba(72,25,12,0.1)]"
-              />
-              <span className="sp-glint pointer-events-none absolute inset-y-0 -left-1/2 z-20 w-1/2" aria-hidden />
-            </div>
-          </div>
+          <Image
+            src="/brand/logo-chinh-duong.svg"
+            alt="Chè Chút"
+            width={220}
+            height={195}
+            priority
+            className="sp-logo relative h-auto w-[clamp(176px,44vw,260px)]"
+          />
         </div>
 
-        {/* Thanh nạp mảnh màu chuyển sắc đỏ cam → vàng mật */}
-        <div className="splash-progress mt-4 h-1.5 w-36 overflow-hidden rounded-full bg-brown/10 ring-1 ring-brown/5" aria-hidden>
-          <div className="splash-progress-bar h-full rounded-full" />
-        </div>
+        <p className="sp-tagline mt-3 font-script text-[clamp(26px,6.6vw,36px)] leading-tight text-red-deep">
+          Làm một Chút, mát lòng nhau!
+        </p>
       </div>
 
-      {/* Dấu ấn địa chỉ chân trang + gợi ý chạm mở nhanh */}
-      <div className="splash-footer pointer-events-none absolute bottom-6 sm:bottom-8 flex flex-col items-center gap-1 px-4 text-center">
-        <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-brown-soft/75">
-          75 Võ Nguyên Giáp · An Cựu, Huế
-        </span>
+      {/* chân trang: địa chỉ + gợi ý chạm mở nhanh */}
+      <div className="splash-footer pointer-events-none absolute bottom-7 sm:bottom-9 flex flex-col items-center gap-1 px-4 text-center">
+        <span className="text-[12px] font-medium text-brown-soft">75 Võ Nguyên Giáp · An Cựu, Huế</span>
         {canSkip && phase === "loading" && (
-          <span className="splash-skip-hint text-[11px] font-medium text-red-deep/75">
-            Chạm màn hình để vào ngay
-          </span>
+          <span className="splash-skip-hint text-[12px] font-semibold text-red-deep">Chạm để vào ngay</span>
         )}
       </div>
     </div>

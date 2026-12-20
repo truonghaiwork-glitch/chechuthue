@@ -39,7 +39,7 @@ const PICKUP_R = 30; // bán kính ăn vật phẩm rộng rãi
 const SPRITE = 76; // cỡ vẽ nhân vật khi đang bay
 const SPRITE_READY = 184; // cỡ vẽ nhân vật to rõ ở màn hình đầu tiên, lấp khoảng trống giữa tiêu đề và cụm chọn nhân vật
 const READY_Y = H * 0.4; // tâm khoảng trống giữa tiêu đề CHÚT BAY (~17%) và cụm nhập tên + chọn nhân vật (~62%)
-const DAY_NIGHT_SPAN = 10; // mỗi 10 điểm chuyển cảnh Hoàng hôn ↔ Đêm trăng Huế
+const DAY_NIGHT_SPAN = 10; // mỗi 10 điểm chuyển sang cảnh kế tiếp trong vòng một ngày (xem SKY)
 const LEGACY_BEST_KEY = "chechut-chut-bay-best";
 let visitBest = 0;
 
@@ -84,7 +84,18 @@ const IMG = {
   met: "/images/game/item-met.webp?v=2",
   bg: "/images/game/bg.webp",
   bgNight: "/images/game/bg-night.webp",
+  bgDawn: "/images/game/bg-dawn.webp",
+  bgNoon: "/images/game/bg-noon.webp",
 } as const;
+
+// vòng một ngày bên sông Hương: hoàng hôn cam → đêm trăng → bình minh hồng tím → trưa trời xanh → lặp lại
+const SKY = ["bg", "bgNight", "bgDawn", "bgNoon"] as const;
+const SKY_LABEL: { text: string; color: string; burst: string[] }[] = [
+  { text: "☀ Hoàng hôn Huế!", color: "#FFC93C", burst: ["#FFC93C", "#DD5323", "#FFF4DC"] },
+  { text: "★ Đêm trăng Huế!", color: "#8CF4FF", burst: ["#8CF4FF", "#FFC93C", "#FFF4DC"] },
+  { text: "✿ Bình minh Huế!", color: "#FFC2DA", burst: ["#FFC2DA", "#C9B6F2", "#FFF4DC"] },
+  { text: "☁ Trưa trong xanh!", color: "#FFFFFF", burst: ["#7CD3FF", "#FFFFFF", "#FFC93C"] },
+];
 
 const ITEM_SIZE: Record<ItemKind, number> = {
   bowl: 44,
@@ -465,7 +476,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       t: 0,
       bgX: 0,
       groundX: 0,
-      nightMix: 0, // 0 = hoàng hôn, 1 = đêm trăng Huế
+      skyFrom: 0, // chỉ số cảnh trong SKY đang mờ dần
+      skyTo: 0, // chỉ số cảnh đang hiện lên
+      skyMix: 1, // 0 → 1: độ hiện của skyTo
       poles: [] as Pole[],
       polesSpawned: 0,
       items: [] as Collectible[],
@@ -481,6 +494,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       speed: SPEED_START,
       overAt: 0,
       landed: false,
+      cheerAt: -1,
       flapAt: -1,
     };
 
@@ -541,9 +555,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         }
       }
       if (nextBand > prevBand) {
-        const toNight = nextBand % 2 === 1;
-        addFloat(W * 0.5, 92, toNight ? "★ Đêm trăng Huế!" : "☀ Hoàng hôn Huế!", toNight ? "#8CF4FF" : "#FFC93C");
-        addBurst(W * 0.5, 86, toNight ? ["#8CF4FF", "#FFC93C", "#FFF4DC"] : ["#FFC93C", "#DD5323", "#FFF4DC"], 12);
+        const scene = SKY_LABEL[nextBand % SKY.length];
+        addFloat(W * 0.5, 92, scene.text, scene.color);
+        addBurst(W * 0.5, 86, scene.burst, 12);
       }
     };
 
@@ -606,7 +620,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       s.invulnUntil = -1;
       s.score = 0;
       s.speed = SPEED_START;
-      s.nightMix = 0;
+      s.skyFrom = 0;
+      s.skyTo = 0;
+      s.skyMix = 1;
+      s.cheerAt = -1;
       setScore(0);
       setScoreHit({ seq: 0, delta: 0 });
       setHasShield(false);
@@ -649,7 +666,13 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         setIsNewBest(true);
         beatRecord = true;
       }
-      sound.play(beatRecord && s.score > 0 ? "success" : "bonk");
+      // tiếng té riêng từng nhân vật; đâm cột giữa trời thì thêm tiếng còi rơi, chạm đất sẽ "bịch"
+      const isChe = charRef.current === "che";
+      sound.play(isChe ? "hitChe" : "hitChut");
+      if (s.landed) sound.play("thud");
+      else sound.play(isChe ? "fallChe" : "fallChut");
+      // phá kỷ lục: nhạc mừng vang lên sau tiếng té một nhịp
+      s.cheerAt = beatRecord && s.score > 0 ? s.t + 0.85 : -1;
       setPhase("over");
       onGameOverRef.current(s.score, charRef.current, s.tastedSet.size);
     };
@@ -685,7 +708,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       }
       s.vy = FLAP;
       s.flapAt = s.t;
-      sound.play("flap");
+      sound.play(charRef.current === "che" ? "flapChe" : "flapChut");
     };
 
     const collectItem = (it: Collectible, iy: number) => {
@@ -720,12 +743,14 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
     const step = (dt: number) => {
       s.t += dt;
-      const targetNight = Math.floor(s.score / DAY_NIGHT_SPAN) % 2 === 1 ? 1 : 0;
-      if (reduce) {
-        s.nightMix = targetNight;
-      } else if (s.nightMix !== targetNight) {
-        const delta = dt * 0.65;
-        s.nightMix = targetNight > s.nightMix ? Math.min(1, s.nightMix + delta) : Math.max(0, s.nightMix - delta);
+      // đổi cảnh nền: xong lượt chuyển trước mới chuyển tiếp sang cảnh kế (không nhảy cóc khi ăn nhiều điểm liền)
+      const targetSky = Math.floor(s.score / DAY_NIGHT_SPAN) % SKY.length;
+      if (s.skyMix >= 1 && s.skyTo !== targetSky) {
+        s.skyFrom = s.skyTo;
+        s.skyTo = (s.skyTo + 1) % SKY.length;
+        s.skyMix = reduce ? 1 : 0;
+      } else if (s.skyMix < 1) {
+        s.skyMix = Math.min(1, s.skyMix + dt * 0.65);
       }
 
       if (s.floats.length) {
@@ -772,6 +797,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           // đâm cột rồi rơi xuống chạm đất: rung thêm một cú "bịch"
           s.landed = true;
           buzz(160);
+          sound.play("thud");
+        }
+        if (s.cheerAt > 0 && s.t >= s.cheerAt) {
+          s.cheerAt = -1;
+          sound.play("success");
         }
         return;
       }
@@ -880,8 +910,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
 
     const drawBg = () => {
       if (ready(imgs.bg)) {
-        if (s.nightMix < 0.995 || !ready(imgs.bgNight)) drawTiledBg(imgs.bg, 1);
-        if (ready(imgs.bgNight) && s.nightMix > 0.005) drawTiledBg(imgs.bgNight, s.nightMix);
+        const from = imgs[SKY[s.skyFrom]];
+        const to = imgs[SKY[s.skyTo]];
+        const base = ready(from) ? from : imgs.bg;
+        if (s.skyMix < 0.995 || !ready(to)) drawTiledBg(base, 1);
+        if (ready(to)) drawTiledBg(to, s.skyMix);
       } else {
         const g = ctx.createLinearGradient(0, 0, 0, H);
         g.addColorStop(0, "#FFC93C");
