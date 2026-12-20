@@ -61,10 +61,11 @@ export default function GameButton() {
           />
         </span>
         <span
-          className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-brown bg-red-deep px-1.5 text-[9.5px] font-extrabold tracking-wide leading-[13px] text-cream shadow-[0_1px_0_#48190C]"
+          className="pointer-events-none absolute left-1/2 top-[calc(100%-10px)] flex -translate-x-1/2 flex-col items-center whitespace-nowrap rounded-[7px] border border-brown bg-red-deep px-1.5 py-px text-center font-extrabold leading-none text-cream shadow-[0_1px_0_#48190C]"
           aria-hidden
         >
-          GAME
+          <span className="text-[9.5px] tracking-wide">GAME</span>
+          <span className="mt-px text-[8px] tracking-[0.04em] text-yellow">CHÚT BAY</span>
         </span>
       </button>
       {mounted && open && createPortal(<ChutBay onClose={() => setOpen(false)} />, document.body)}
