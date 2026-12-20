@@ -1318,6 +1318,21 @@ summary,
   0% { opacity: 0.85; transform: scale(0.9); }
   100% { opacity: 0; transform: scale(1.65); }
 }
+/* 2 bản giống nhau để chạy lại rung ô tên mỗi lần nhắc mà không phải tạo lại ô nhập */
+@keyframes game-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes game-shake-b {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
 @keyframes game-nudge {
   0%, 86%, 100% { transform: none; }
   90% { transform: translateY(-3px) rotate(-7deg); }

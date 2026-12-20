@@ -153,6 +153,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
   const [showBoard, setShowBoard] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [myRank, setMyRank] = useState<number | null>(null);
+  // bắt buộc nhập tên trước khi bay: tăng seq mỗi lần chạm khi chưa có tên để ô tên rung + hiện nhắc
+  const [nameNudge, setNameNudge] = useState(0);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const charRef = useRef<CharId>("chut");
   const playerNameRef = useRef("");
   const boardRef = useRef<LeaderboardEntry[]>(SEED_LEADERBOARD);
@@ -477,7 +480,17 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       scoreSeq: 0,
       speed: SPEED_START,
       overAt: 0,
+      landed: false,
       flapAt: -1,
+    };
+
+    // rung điện thoại (Android/Chrome; iPhone Safari không hỗ trợ Vibration API nên bỏ qua êm)
+    const buzz = (pattern: number | number[]) => {
+      try {
+        navigator.vibrate?.(pattern);
+      } catch {
+        /* trình duyệt chặn rung */
+      }
     };
 
     const nextBowlIdx = () => {
@@ -608,7 +621,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       s.invulnUntil = s.t + 1.15;
       s.vy = bounceVy;
       setHasShield(false);
-      navigator.vibrate?.(35);
+      buzz(35);
       sound.play("shieldBreak");
       addFloat(s.x, s.y - 28, "Khiên đỡ", "#7CEEFF");
       addBurst(s.x, s.y, ["#7CEEFF", "#FFFFFF", "#FFC93C"], 14);
@@ -623,7 +636,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
       setScore(s.score);
       setHasShield(false);
       setTastedIds(Array.from(s.tastedSet));
-      navigator.vibrate?.(60);
+      // ngã: rung mạnh 2 nhịp; nếu đã chạm đất ngay (đâm xuống đất) thì không rung thêm khi rơi
+      s.landed = s.y >= H - GROUND - HIT_R - 5;
+      buzz(s.landed ? [120, 60, 180] : [90, 50, 90]);
       let beatRecord = false;
       if (s.score > bestRef.current) {
         if (!sanitizePlayerName(playerNameRef.current)) {
@@ -653,6 +668,13 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         return;
       }
       if (s.phase === "ready") {
+        // chưa nhập tên thì chưa cho bay: nhắc + đưa con trỏ vào ô tên
+        if (!sanitizePlayerName(playerNameRef.current)) {
+          setNameNudge((n) => n + 1);
+          buzz(40);
+          nameInputRef.current?.focus({ preventScroll: true });
+          return;
+        }
         s.phase = "play";
         phaseRef.current = "play";
         setPhase("play");
@@ -746,6 +768,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         if (s.y < H - GROUND - HIT_R - 4) {
           s.vy = Math.min(s.vy + GRAVITY * dt, MAX_FALL);
           s.y = Math.min(s.y + s.vy * dt, H - GROUND - HIT_R - 4);
+        } else if (!s.landed) {
+          // đâm cột rồi rơi xuống chạm đất: rung thêm một cú "bịch"
+          s.landed = true;
+          buzz(160);
         }
         return;
       }
@@ -1265,19 +1291,27 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           <div className="pointer-events-none absolute inset-x-0 bottom-[11.5%] flex flex-col items-center gap-2 px-3.5 text-center">
             {/* ô nhập tên người chơi để tự động lưu điểm kỷ lục vào BXH */}
             <div
-              className="pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-full border-[2.5px] border-brown bg-cream/95 px-3 py-1 shadow-[0_3px_0_#48190C] focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow"
+              className={`pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-full border-[2.5px] bg-cream/95 px-3 py-1 shadow-[0_3px_0_#48190C] focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow ${
+                nameNudge > 0 && !cleanPlayerName
+                  ? `${nameNudge % 2 ? "animate-[game-shake_.42s_ease-out]" : "animate-[game-shake-b_.42s_ease-out]"} border-red-deep motion-reduce:animate-none`
+                  : "border-brown"
+              }`}
               onPointerDown={(e) => e.stopPropagation()}
             >
               <label htmlFor="chut-bay-player-name" className="sr-only">
                 Tên của bạn trên bảng xếp hạng
               </label>
               <input
+                ref={nameInputRef}
                 id="chut-bay-player-name"
                 type="text"
                 value={playerName}
                 maxLength={MAX_NAME_LEN}
                 autoComplete="nickname"
-                placeholder="Nhập tên của bạn để lưu BXH..."
+                required
+                aria-invalid={nameNudge > 0 && !cleanPlayerName}
+                aria-describedby="chut-bay-start-hint"
+                placeholder="Nhập tên của bạn để bắt đầu..."
                 onChange={(e) => updatePlayerName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -1355,8 +1389,16 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
               </span>
             </div>
 
-            <p className="animate-[game-bob_1.2s_ease-in-out_infinite] rounded-full border-2 border-brown bg-yellow px-4 py-1.5 text-[13px] font-extrabold text-brown shadow-[0_3px_0_#48190C] motion-reduce:animate-none">
-              Chạm màn hình hoặc nhấn Space để bay
+            <p
+              id="chut-bay-start-hint"
+              aria-live="polite"
+              className={`rounded-full border-2 border-brown px-4 py-1.5 text-[13px] font-extrabold shadow-[0_3px_0_#48190C] ${
+                cleanPlayerName
+                  ? "animate-[game-bob_1.2s_ease-in-out_infinite] bg-yellow text-brown motion-reduce:animate-none"
+                  : "bg-cream text-red-deep"
+              }`}
+            >
+              {cleanPlayerName ? "Chạm màn hình hoặc nhấn Space để bay" : "Nhập tên trước rồi mới bay được nhé!"}
             </p>
           </div>
         )}
