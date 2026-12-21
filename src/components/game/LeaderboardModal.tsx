@@ -12,9 +12,9 @@ type Props = {
 };
 
 function rankBadgeClass(rank: number) {
-  if (rank === 1) return "border-brown bg-yellow text-brown shadow-[0_2px_0_#48190C]";
-  if (rank === 2) return "border-brown/60 bg-[#EFECE6] text-brown";
-  if (rank === 3) return "border-brown/60 bg-[#EBB88A] text-brown";
+  if (rank === 1) return "border-brown bg-yellow text-brown shadow-sticker-sm";
+  if (rank === 2) return "border-brown/60 bg-silver text-brown";
+  if (rank === 3) return "border-brown/60 bg-bronze text-brown";
   return "border-brown/15 bg-paper text-brown-soft";
 }
 
@@ -37,13 +37,14 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
         role="dialog"
         aria-modal="true"
         aria-label="Bảng xếp hạng Chút Bay"
+        data-leaderboard-modal
         onPointerDown={(e) => e.stopPropagation()}
         onWheel={(e) => e.stopPropagation()}
         onTouchMove={(e) => e.stopPropagation()}
-        className="flex max-h-[86%] w-full max-w-[310px] animate-[game-pop_.34s_cubic-bezier(.34,1.56,.64,1)] flex-col rounded-[22px] border-[3px] border-brown bg-cream px-4 pb-4 pt-5 text-center shadow-[6px_6px_0_#48190C]"
+        className="flex max-h-[86%] w-full max-w-[312px] animate-[game-pop_.34s_cubic-bezier(.34,1.56,.64,1)] flex-col rounded-card-lg border-[3px] border-brown bg-cream px-4 pb-4 pt-5 text-center shadow-sticker-lg"
       >
-        <div className="mx-auto -mt-11 mb-1.5 flex size-14 shrink-0 items-center justify-center rounded-full border-[3px] border-brown bg-yellow text-brown shadow-[0_3px_0_#48190C]">
-          <IconTrophy size={26} strokeWidth={2.2} />
+        <div className="mx-auto -mt-11 mb-1.5 flex size-14 shrink-0 items-center justify-center rounded-full border-[3px] border-brown bg-yellow text-brown shadow-sticker-sm">
+          <IconTrophy size={24} strokeWidth={2.2} />
         </div>
 
         <h3 className="font-display text-[23px] font-black leading-none tracking-[0.02em] text-red-deep">
@@ -79,7 +80,7 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
                     key={entry.id}
                     className={`flex items-center gap-2 rounded-2xl border px-2.5 py-2 transition-colors ${
                       isMe
-                        ? "border-brown bg-yellow/35 shadow-[0_2px_0_#48190C]"
+                        ? "border-brown bg-yellow/35 shadow-sticker-sm"
                         : rank === 1
                           ? "border-brown/30 bg-paper"
                           : "border-brown/12 bg-paper/75"
@@ -106,17 +107,17 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
-                        <span className="truncate text-[13.5px] font-extrabold leading-tight text-brown">
+                        <span className="truncate text-[14px] font-extrabold leading-tight text-brown">
                           {entry.name}
                         </span>
                         {isMe && (
-                          <span className="shrink-0 rounded-full bg-red-deep px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-cream">
+                          <span className="shrink-0 rounded-full bg-red-deep px-1.5 py-0.5 text-[12px] font-extrabold leading-none text-cream">
                             Bạn
                           </span>
                         )}
                       </div>
                       {entry.tasted > 0 && (
-                        <p className="text-[10.5px] font-semibold leading-tight text-brown-soft">
+                        <p className="text-[12px] font-semibold leading-tight text-brown-soft">
                           Nếm {entry.tasted}/20 vị chè
                         </p>
                       )}
@@ -147,8 +148,9 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
 
         <button
           type="button"
+          autoFocus
           onClick={onClose}
-          className="mt-3 inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-red-deep px-4 text-[15px] font-bold text-cream shadow-[0_3px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
+          className="mt-3 inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-red-deep px-4 text-[15px] font-bold text-cream shadow-sticker transition-[transform,filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
         >
           Quay lại
         </button>

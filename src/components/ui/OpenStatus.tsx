@@ -32,7 +32,7 @@ export default function OpenStatus({ tone = "dark", className = "" }: { tone?: "
   }, []);
 
   // Giữ chỗ cùng kích thước khi chưa mount để không xô lệch bố cục
-  if (!s) return <span className={`inline-block h-8 w-[150px] ${className}`} aria-hidden />;
+  if (!s) return <span className={`inline-block h-8 w-[152px] ${className}`} aria-hidden />;
 
   const base = tone === "dark" ? "bg-cream/10 text-cream ring-1 ring-cream/20" : "bg-paper text-brown ring-1 ring-brown/15";
   return (

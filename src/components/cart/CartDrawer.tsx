@@ -65,7 +65,13 @@ function Line({ it }: { it: CartItem }) {
 }
 
 const input =
-  "mt-1.5 block min-h-12 w-full rounded-[14px] border-2 border-brown/20 bg-cream px-4 text-[16px] text-brown placeholder:text-brown-soft focus:border-blue aria-[invalid=true]:border-red";
+  "mt-1.5 block min-h-12 w-full rounded-card-sm border-2 border-brown/20 bg-cream px-4 text-[16px] text-brown placeholder:text-brown-soft focus:border-blue aria-[invalid=true]:border-red";
+
+const STEPS: { id: Step; label: string }[] = [
+  { id: "cart", label: "Giỏ hàng" },
+  { id: "form", label: "Thông tin" },
+  { id: "done", label: "Hoàn tất" },
+];
 
 /** Dòng "Xoá toàn bộ giỏ hàng": bấm lần 1 hỏi lại, bấm lần 2 trong 3 giây mới xoá (tránh lỡ tay). */
 function ClearAll() {
@@ -157,7 +163,23 @@ export default function CartDrawer() {
 
   const close = () => {
     cart.close();
-    if (step === "done") setTimeout(() => setStep("cart"), 400);
+    if (step === "done") setTimeout(() => setStep("cart"), 320);
+  };
+
+  const checkField = (field: "name" | "phone" | "address", raw: string, force = false) => {
+    const val = raw.trim();
+    if (!force && !val && !errors[field]) return;
+    let msg = "";
+    if (field === "name" && !val) msg = "Cho mình xin tên nha";
+    if (field === "phone" && !normalizePhone(val)) msg = "Số điện thoại cần 10 số, bắt đầu bằng 0";
+    if (field === "address" && method === "delivery" && val.length < 5) msg = "Cho mình xin địa chỉ giao nhé";
+    setErrors((prev) => {
+      if (!msg && !prev[field]) return prev;
+      const next = { ...prev };
+      if (msg) next[field] = msg;
+      else delete next[field];
+      return next;
+    });
   };
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -224,22 +246,46 @@ export default function CartDrawer() {
 
   return (
     <div className={`fixed inset-0 z-[100] ${s.open ? "" : "pointer-events-none"}`} aria-hidden={!s.open}>
-      <div aria-hidden onClick={close} className={`absolute inset-0 bg-brown-deep/45 transition-opacity duration-500 ${s.open ? "opacity-100" : "opacity-0"}`} />
+      <div aria-hidden onClick={close} className={`absolute inset-0 bg-brown-deep/45 transition-opacity duration-300 ${s.open ? "opacity-100" : "opacity-0"}`} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
         inert={!s.open}
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[460px] flex-col bg-cream shadow-[-30px_0_60px_-30px_rgb(43_20_11/0.5)] transition-transform duration-500 ease-[var(--ease-out)] ${s.open ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute inset-y-0 right-0 flex w-full max-w-[460px] flex-col bg-cream shadow-[-30px_0_60px_-30px_rgb(43_20_11/0.5)] transition-transform duration-300 ease-[var(--ease-out)] ${s.open ? "translate-x-0" : "translate-x-full"}`}
       >
-        <div className="flex items-center justify-between border-b border-brown/12 px-5 py-4">
-          <h2 id="cart-title" className="font-display text-2xl font-extrabold text-red">
-            {step === "cart" ? "Giỏ của bạn" : step === "form" ? "Thông tin đặt chè" : "Đặt xong rồi!"}
-          </h2>
-          <button type="button" onClick={close} aria-label="Đóng giỏ hàng" className="grid size-11 place-items-center rounded-full text-brown hover:bg-paper" data-autofocus>
-            <IconClose />
-          </button>
+        <div className="border-b border-brown/12 px-5 py-4">
+          <div className="flex items-center justify-between">
+            <h2 id="cart-title" className="font-display text-2xl font-extrabold text-red-deep">
+              {step === "cart" ? "Giỏ của bạn" : step === "form" ? "Thông tin đặt chè" : "Đặt xong rồi!"}
+            </h2>
+            <button type="button" onClick={close} aria-label="Đóng giỏ hàng" className="grid size-11 place-items-center rounded-full text-brown hover:bg-paper" data-autofocus>
+              <IconClose size={20} />
+            </button>
+          </div>
+          {(s.items.length > 0 || step !== "cart") && (
+            <div className="mt-2.5" role="status" aria-live="polite">
+              <div className="flex items-center justify-between text-[14px] font-semibold text-brown-soft">
+                <span>
+                  Bước {STEPS.findIndex((st) => st.id === step) + 1} / {STEPS.length} ·{" "}
+                  <strong className="text-brown">{STEPS.find((st) => st.id === step)?.label}</strong>
+                </span>
+                {step === "form" && <span className="text-red-deep">Sắp xong rồi!</span>}
+              </div>
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5" aria-hidden>
+                {STEPS.map((st, idx) => {
+                  const activeIdx = STEPS.findIndex((x) => x.id === step);
+                  return (
+                    <span
+                      key={st.id}
+                      className={`h-1.5 rounded-full transition-colors duration-300 ${idx <= activeIdx ? "bg-red-deep" : "bg-brown/15"}`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {step === "cart" && (
@@ -272,8 +318,8 @@ export default function CartDrawer() {
             {s.items.length > 0 && (
               <div className="border-t border-brown/12 px-5 py-4">
                 {/* Thanh tiến độ tâm lý: gợi nhắc ưu đãi "Mua 5 chén tặng 1 chén" ngay lúc xem giỏ */}
-                <div className="mb-3 rounded-[14px] border border-brown/12 bg-paper/80 px-3.5 py-2.5">
-                  <div className="flex items-center gap-2 text-[13.5px] font-semibold text-brown">
+                <div className="mb-3 rounded-card-sm border border-brown/12 bg-paper/80 px-3.5 py-2.5">
+                  <div className="flex items-center gap-2 text-[14px] font-semibold text-brown">
                     <IconGift size={16} className="shrink-0 text-red-deep" />
                     {cupsToReward === 0 ? (
                       <span>
@@ -311,13 +357,42 @@ export default function CartDrawer() {
               <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
               <label className="block font-label text-[16px] font-semibold text-brown">
                 Tên của bạn
-                <input name="name" autoComplete="name" className={input} placeholder="VD: Minh Anh…" aria-invalid={!!errors.name} />
-                {errors.name && <span className="mt-1 block text-[14px] font-normal text-red-deep">{errors.name}</span>}
+                <input
+                  name="name"
+                  autoComplete="name"
+                  className={input}
+                  placeholder="Minh Anh"
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "cart-err-name" : undefined}
+                  onBlur={(e) => checkField("name", e.currentTarget.value)}
+                  onChange={(e) => errors.name && checkField("name", e.currentTarget.value, true)}
+                />
+                {errors.name && (
+                  <span id="cart-err-name" className="mt-1 block text-[14px] font-normal text-red-deep">
+                    {errors.name}
+                  </span>
+                )}
               </label>
               <label className="block font-label text-[16px] font-semibold text-brown">
                 Số điện thoại
-                <input name="phone" type="tel" inputMode="tel" autoComplete="tel" spellCheck={false} className={`${input} tabular`} placeholder="VD: 0865 507 760…" aria-invalid={!!errors.phone} aria-describedby="phone-privacy" />
-                {errors.phone && <span className="mt-1 block text-[14px] font-normal text-red-deep">{errors.phone}</span>}
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  spellCheck={false}
+                  className={`${input} tabular`}
+                  placeholder="0865 507 760"
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={errors.phone ? "phone-privacy cart-err-phone" : "phone-privacy"}
+                  onBlur={(e) => checkField("phone", e.currentTarget.value)}
+                  onChange={(e) => errors.phone && checkField("phone", e.currentTarget.value, true)}
+                />
+                {errors.phone && (
+                  <span id="cart-err-phone" className="mt-1 block text-[14px] font-normal text-red-deep">
+                    {errors.phone}
+                  </span>
+                )}
               </label>
               <p id="phone-privacy" className="-mt-2 text-[14px] text-brown-soft">
                 Nhà Chút chỉ dùng số này để xác nhận đơn và cộng điểm, không chia sẻ cho ai.{" "}
@@ -340,8 +415,21 @@ export default function CartDrawer() {
                 <>
                   <label className="block font-label text-[16px] font-semibold text-brown">
                     Địa chỉ giao
-                    <input name="address" autoComplete="street-address" className={input} placeholder="Số nhà, đường, phường…" aria-invalid={!!errors.address} />
-                    {errors.address && <span className="mt-1 block text-[14px] font-normal text-red-deep">{errors.address}</span>}
+                    <input
+                      name="address"
+                      autoComplete="street-address"
+                      className={input}
+                      placeholder="Số nhà, đường, phường…"
+                      aria-invalid={!!errors.address}
+                      aria-describedby={errors.address ? "cart-err-address" : undefined}
+                      onBlur={(e) => checkField("address", e.currentTarget.value)}
+                      onChange={(e) => errors.address && checkField("address", e.currentTarget.value, true)}
+                    />
+                    {errors.address && (
+                      <span id="cart-err-address" className="mt-1 block text-[14px] font-normal text-red-deep">
+                        {errors.address}
+                      </span>
+                    )}
                   </label>
                   {/* Benchmark 21/12 (#5): chọn mức khoảng cách thay vì tự gõ số km */}
                   <fieldset aria-describedby="ship-note">
@@ -350,13 +438,13 @@ export default function CartDrawer() {
                       {SHIP_ZONES.map((z) => (
                         <label
                           key={z}
-                          className={`flex min-h-[60px] cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 px-1 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue ${
+                          className={`flex min-h-[60px] cursor-pointer flex-col items-center justify-center rounded-card-sm border-2 px-1 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue ${
                             zone === z ? "border-red bg-red/10" : errors.zone ? "border-red/60" : "border-brown/15"
                           }`}
                         >
                           <input type="radio" name="zone" value={z} checked={zone === z} onChange={() => setZone(z)} className="sr-only" />
                           <span className="text-[15px] font-bold leading-tight text-brown">{ZONE_LABEL[z]}</span>
-                          <span className={`mt-0.5 text-[13px] leading-tight ${zone === z ? "text-red-deep" : "text-brown-soft"}`}>{ZONE_NOTE[z]}</span>
+                          <span className={`mt-0.5 text-[14px] leading-tight ${zone === z ? "text-red-deep" : "text-brown-soft"}`}>{ZONE_NOTE[z]}</span>
                         </label>
                       ))}
                     </div>
@@ -417,8 +505,8 @@ export default function CartDrawer() {
                   {sending ? "Đợi Chút…" : "Đặt qua Zalo"}
                 </button>
               </div>
-              <p className="mt-2 text-center font-label text-[13px] text-brown-soft">
-                Nội dung đơn sẽ được sao chép, bạn chỉ cần dán vào Zalo và gửi. Thanh toán khi nhận: chuyển khoản QR hoặc tiền mặt.
+              <p className="mt-2 text-center font-label text-[14px] text-brown-soft">
+                Nội dung đơn sẽ được sao chép để dán gửi Zalo. Trả khi nhận (QR hoặc tiền mặt) — cần đổi món hay huỷ đơn, nhắn Zalo trước khi chè lên đường nhé.
               </p>
             </div>
           </form>
@@ -461,7 +549,7 @@ export default function CartDrawer() {
                 Mở Zalo nhà Chút
               </a>
             </div>
-            {!done.saved && <p className="mt-4 font-label text-[13px] text-brown-soft">Bản demo: đơn chưa được lưu vì chưa nối Supabase.</p>}
+            {!done.saved && <p className="mt-4 font-label text-[14px] text-brown-soft">Bản demo: đơn chưa được lưu vì chưa nối Supabase.</p>}
           </div>
         )}
       </div>

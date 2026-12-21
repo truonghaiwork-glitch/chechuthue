@@ -65,7 +65,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                placeholder="VD: 0865 507 760…"
+                placeholder="0865 507 760"
                 spellCheck={false}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -111,7 +111,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
                     }`}
                     style={{ transitionDelay: `${i * 70}ms` }}
                   >
-                    {gift ? <IconGift size={22} /> : on ? <IconCheck size={20} /> : <IconBowl size={18} />}
+                    {gift ? <IconGift size={20} /> : on ? <IconCheck size={20} /> : <IconBowl size={16} />}
                   </li>
                 );
               })}
@@ -135,7 +135,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
               </div>
             </div>
           </div>
-          <span className="mascot-shadow absolute -left-28 bottom-0 hidden w-[110px] -rotate-6 lg:block">
+          <span className="mascot-shadow absolute -left-28 bottom-0 hidden w-[112px] -rotate-6 lg:block">
           <Image
             src="/images/mascot/gong-co.webp"
             alt="Bé Chút gồng cơ bắp khoe thẻ tích điểm"

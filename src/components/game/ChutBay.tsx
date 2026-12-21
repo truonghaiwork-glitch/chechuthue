@@ -1169,8 +1169,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           close();
         }
       } else if (e.key === "Tab" && panel.current) {
+        const trapRoot = showBoardRef.current
+          ? panel.current.querySelector<HTMLElement>("[data-leaderboard-modal]") ?? panel.current
+          : panel.current;
         const focusables = Array.from(
-          panel.current.querySelectorAll<HTMLElement>(
+          trapRoot.querySelectorAll<HTMLElement>(
             'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
           )
         );
@@ -1225,7 +1228,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         aria-label="Mini game Chút Bay"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative aspect-[9/16] h-[min(90svh,calc((100vw-1.5rem)*16/9),740px)] select-none overflow-hidden rounded-[24px] border-[3px] border-brown bg-brown-deep shadow-[8px_8px_0_#48190C] outline-none [contain:layout_paint]"
+        className="relative aspect-[9/16] h-[min(90svh,calc((100vw-1.5rem)*16/9),740px)] select-none overflow-hidden rounded-card-lg border-[3px] border-brown bg-brown-deep shadow-sticker-lg outline-none [contain:layout_paint]"
       >
         <canvas
           ref={canvas}
@@ -1258,7 +1261,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
               <p
                 key={scoreHit.seq}
                 aria-live="polite"
-                className={`tabular relative inline-flex min-w-[68px] items-center justify-center rounded-full border-[2.5px] border-brown px-4 py-1.5 font-display text-[32px] font-black leading-none text-brown shadow-[0_4px_0_#48190C] transition-colors ${
+                className={`tabular relative inline-flex min-w-[68px] items-center justify-center rounded-full border-[2.5px] border-brown px-4 py-1.5 font-display text-[32px] font-black leading-none text-brown shadow-sticker transition-colors ${
                   scoreHit.seq > 0
                     ? `animate-[score-bump_.36s_cubic-bezier(.34,1.56,.64,1)] motion-reduce:animate-none ${
                         scoreHit.delta >= 2 ? "bg-yellow" : "bg-cream"
@@ -1272,7 +1275,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 <span
                   key={`plus-${scoreHit.seq}`}
                   aria-hidden
-                  className={`tabular absolute -right-12 top-1/2 -translate-y-1/2 animate-[score-plus_.65s_cubic-bezier(.16,1,.3,1)_forwards] rounded-full border-2 border-brown px-2 py-0.5 font-display text-[15px] font-black leading-none shadow-[0_2px_0_#48190C] motion-reduce:animate-none ${
+                  className={`tabular absolute -right-12 top-1/2 -translate-y-1/2 animate-[score-plus_.65s_cubic-bezier(.16,1,.3,1)_forwards] rounded-full border-2 border-brown px-2 py-0.5 font-display text-[15px] font-black leading-none shadow-sticker-sm motion-reduce:animate-none ${
                     scoreHit.delta >= 5
                       ? "bg-red-deep text-yellow"
                       : scoreHit.delta >= 2
@@ -1285,7 +1288,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
               )}
             </div>
             {hasShield && (
-              <span className="inline-flex items-center gap-1 rounded-full border-2 border-brown bg-[#DDF9FF] px-2.5 py-0.5 text-[12px] font-extrabold text-brown shadow-[0_2px_0_#48190C]">
+              <span className="inline-flex items-center gap-1 rounded-full border-2 border-brown bg-ice px-2.5 py-0.5 text-[12px] font-extrabold text-brown shadow-sticker-sm">
                 <Image src="/images/game/item-cup.webp?v=2" unoptimized alt="" width={18} height={18} className="size-4 object-contain" />
                 Khiên
               </span>
@@ -1300,9 +1303,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             onPointerDown={(e) => e.stopPropagation()}
             onClick={openBoard}
             aria-label="Mở bảng xếp hạng"
-            className="absolute left-3 top-3 inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-3 text-[12.5px] font-extrabold leading-none text-brown shadow-[0_3px_0_#48190C] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream active:translate-y-[1px] active:scale-95"
+            className="absolute left-3 top-3 inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-3 text-[13px] font-extrabold leading-none text-brown shadow-sticker-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream active:translate-y-[1px] active:scale-95"
           >
-            <IconTrophy size={15} strokeWidth={2.3} />
+            <IconTrophy size={16} strokeWidth={2.3} />
             <span>BXH</span>
           </button>
         )}
@@ -1310,10 +1313,10 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         {/* màn hình bắt đầu: tiêu đề trên cùng */}
         {phase === "ready" && (
           <div className="pointer-events-none absolute inset-x-0 top-[6%] flex flex-col items-center gap-1.5 px-14 text-center">
-            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3 py-0.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-[0_2px_0_#48190C]">
+            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3 py-0.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-sticker-sm">
               Bay một Chút!
             </span>
-            <h2 className="whitespace-nowrap font-display text-[38px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_#FFC93C] sm:text-[42px]">
+            <h2 className="whitespace-nowrap font-display text-[38px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_var(--chut-yellow)] sm:text-[42px]">
               CHÚT BAY
             </h2>
           </div>
@@ -1324,7 +1327,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           <div className="pointer-events-none absolute inset-x-0 bottom-[11.5%] flex flex-col items-center gap-2 px-3.5 text-center">
             {/* ô nhập tên người chơi để tự động lưu điểm kỷ lục vào BXH */}
             <div
-              className={`pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-full border-[2.5px] bg-cream/95 px-3 py-1 shadow-[0_3px_0_#48190C] focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow ${
+              className={`pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-full border-[2.5px] bg-cream/95 px-3 py-1 shadow-sticker-sm focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow ${
                 nameNudge > 0 && !cleanPlayerName
                   ? `${nameNudge % 2 ? "animate-[game-shake_.42s_ease-out]" : "animate-[game-shake-b_.42s_ease-out]"} border-red-deep motion-reduce:animate-none`
                   : "border-brown"
@@ -1358,7 +1361,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
               {best > 0 && (
                 <span
                   title="Điểm kỷ lục của bạn"
-                  className="tabular shrink-0 rounded-full border border-brown/30 bg-yellow/80 px-2 py-0.5 text-[11px] font-extrabold leading-none text-brown"
+                  className="tabular shrink-0 rounded-full border border-brown/30 bg-yellow/80 px-2 py-0.5 text-[12px] font-extrabold leading-none text-brown"
                 >
                   Kỷ lục {best}
                 </span>
@@ -1383,8 +1386,8 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     onClick={() => pickChar(id)}
                     className={`relative flex min-h-11 items-center justify-center gap-2 rounded-full border-[2.5px] border-brown px-3 py-1 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-95 ${
                       on
-                        ? "-translate-y-0.5 bg-yellow shadow-[0_4px_0_#48190C]"
-                        : "bg-cream/95 opacity-92 shadow-[0_2px_0_#48190C] hover:-translate-y-0.5 hover:opacity-100"
+                        ? "-translate-y-0.5 bg-yellow shadow-sticker"
+                        : "bg-cream/95 opacity-92 shadow-sticker-sm hover:-translate-y-0.5 hover:opacity-100"
                     }`}
                   >
                     <span className="flex size-9 shrink-0 items-end justify-center overflow-hidden rounded-full border-[1.5px] border-brown/40 bg-paper">
@@ -1394,7 +1397,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     {on && (
                       <span
                         aria-hidden
-                        className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full border-[1.5px] border-brown bg-red-deep text-[11px] font-black leading-none text-cream"
+                        className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full border-[1.5px] border-brown bg-red-deep text-[12px] font-black leading-none text-cream"
                       >
                         ✓
                       </span>
@@ -1405,7 +1408,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             </div>
 
             {/* chú thích vật phẩm: luôn giữ gọn trên 1 dòng kể cả ở màn 360px */}
-            <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-brown bg-cream/92 px-2.5 py-1 text-[11px] font-bold text-brown shadow-[0_2px_0_#48190C]">
+            <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-brown bg-cream/92 px-2.5 py-1 text-[12px] font-bold text-brown shadow-sticker-sm">
               <span className="inline-flex items-center gap-1">
                 <Image src="/images/game/item-bowl.webp?v=2" unoptimized alt="Chén chè" width={18} height={18} className="size-4 shrink-0 object-contain" />
                 Chén +2đ
@@ -1425,7 +1428,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             <p
               id="chut-bay-start-hint"
               aria-live="polite"
-              className={`rounded-full border-2 border-brown px-4 py-1.5 text-[13px] font-extrabold shadow-[0_3px_0_#48190C] ${
+              className={`rounded-full border-2 border-brown px-4 py-1.5 text-[13px] font-extrabold shadow-sticker-sm ${
                 cleanPlayerName
                   ? "animate-[game-bob_1.2s_ease-in-out_infinite] bg-yellow text-brown motion-reduce:animate-none"
                   : "bg-cream text-red-deep"
@@ -1447,9 +1450,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           >
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className="w-full max-w-[296px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-[22px] border-[3px] border-brown bg-cream p-4 text-center shadow-[6px_6px_0_#48190C]"
+              className="w-full max-w-[296px] animate-[game-pop_.42s_cubic-bezier(.34,1.56,.64,1)] rounded-card-lg border-[3px] border-brown bg-cream p-4 text-center shadow-sticker-lg"
             >
-              <div className="mx-auto -mt-11 mb-1 flex size-16 items-center justify-center rounded-full border-[3px] border-brown bg-yellow shadow-[0_3px_0_#48190C]">
+              <div className="mx-auto -mt-11 mb-1 flex size-16 items-center justify-center rounded-full border-[3px] border-brown bg-yellow shadow-sticker-sm">
                 <Image
                   src={charSrc(char, "dizzy")}
                   unoptimized
@@ -1486,7 +1489,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                       />
                     ))}
                     {tastedIds.length > 6 && (
-                      <span className="tabular rounded-full bg-brown/10 px-1.5 text-[11px] font-extrabold text-brown">
+                      <span className="tabular rounded-full bg-brown/10 px-1.5 text-[12px] font-extrabold text-brown">
                         +{tastedIds.length - 6}
                       </span>
                     )}
@@ -1509,7 +1512,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                       Kỷ lục của <span className="font-extrabold">{cleanPlayerName}</span>: <span className="tabular font-extrabold text-red-deep">{best}</span>
                     </p>
                   )}
-                  <p className="mt-0.5 text-[11.5px] font-extrabold text-brown-soft">
+                  <p className="mt-0.5 text-[12px] font-extrabold text-brown-soft">
                     {saveState === "saving"
                       ? "Đang đồng bộ lên BXH..."
                       : myRank
@@ -1543,7 +1546,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                   <button
                     type="submit"
                     disabled={!cleanPlayerName}
-                    className="shrink-0 rounded-full border-2 border-brown bg-yellow px-3.5 py-1.5 text-[12.5px] font-extrabold text-brown shadow-[0_2px_0_#48190C] transition-transform hover:-translate-y-0.5 active:translate-y-[1px] disabled:opacity-45"
+                    className="shrink-0 rounded-full border-2 border-brown bg-yellow px-3.5 py-1.5 text-[13px] font-extrabold text-brown shadow-sticker-sm transition-transform hover:-translate-y-0.5 active:translate-y-[1px] disabled:opacity-45"
                   >
                     Lưu
                   </button>
@@ -1556,20 +1559,20 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                   data-sound="off"
                   autoFocus={!!cleanPlayerName || score === 0}
                   onClick={() => restartRef.current()}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[16px] font-bold text-cream shadow-[0_4px_0_#48190C] transition-transform hover:bg-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red-deep px-5 text-[16px] font-bold text-cream shadow-sticker transition-[transform,filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:translate-y-[2px] active:scale-[0.98]"
                 >
                   Chơi lại
                 </button>
                 <button
                   type="button"
                   onClick={openBoard}
-                  className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-4 text-[13.5px] font-extrabold text-brown shadow-[0_2px_0_#48190C] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-brown bg-yellow px-4 text-[14px] font-extrabold text-brown shadow-sticker-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown active:scale-[0.98]"
                 >
-                  <IconTrophy size={15} strokeWidth={2.3} />
+                  <IconTrophy size={16} strokeWidth={2.3} />
                   <span>Xem BXH</span>
                 </button>
               </div>
-              <p className="mt-1.5 text-[11px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
+              <p className="mt-1.5 text-[12px] font-medium text-brown-soft">Nhấn Space hoặc chạm nền tối để đổi nhân vật</p>
             </div>
           </div>
         )}

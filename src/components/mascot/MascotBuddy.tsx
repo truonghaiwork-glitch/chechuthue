@@ -116,7 +116,7 @@ export default function MascotBuddy() {
             tabIndex={-1}
             aria-label="Mở giỏ hàng"
             onClick={() => cart.open()}
-            className="pointer-events-auto relative h-[118px] w-[84px] md:h-[150px] md:w-[108px]"
+            className="pointer-events-auto relative h-[120px] w-[84px] md:h-[152px] md:w-[108px]"
           >
             <Image
               key={pose + (reaction?.id ?? "")}

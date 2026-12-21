@@ -16,15 +16,15 @@ export default function MobileCartBar() {
       <button
         type="button"
         onClick={() => cart.open()}
-        className="pointer-events-auto flex min-h-[54px] w-full items-center justify-between gap-3 rounded-full border-2 border-brown bg-yellow px-4 py-2 text-brown shadow-[0_6px_0_var(--chut-brown),0_18px_32px_-12px_rgb(43_20_11/0.65)] transition-transform active:translate-y-[2px] active:scale-[0.99]"
+        className="pointer-events-auto flex min-h-14 w-full items-center justify-between gap-3 rounded-full border-2 border-brown bg-yellow px-4 py-2 text-brown shadow-[0_6px_0_var(--chut-brown),0_18px_32px_-12px_rgb(43_20_11/0.65)] transition-transform active:translate-y-[2px] active:scale-[0.99]"
       >
         <span className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-full bg-brown text-yellow">
-            <IconBag size={17} />
+            <IconBag size={16} />
           </span>
           <span className="text-left leading-tight">
             <span className="block text-[15px] font-extrabold">Xem giỏ hàng</span>
-            <span className="tabular block text-[12px] font-semibold text-brown-soft">{count} món đã chọn</span>
+            <span className="tabular block text-[13px] font-semibold text-brown-soft">{count} món đã chọn</span>
           </span>
         </span>
         <span className="tabular rounded-full bg-red-deep px-3.5 py-1.5 font-display text-[15px] font-extrabold text-cream">

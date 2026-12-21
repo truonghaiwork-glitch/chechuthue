@@ -13,7 +13,7 @@ import LinePosters from "@/components/menu/LinePosters";
 // Màu riêng từng dòng (bảng "Pop vỉa hè Huế"): Huế = Đỏ Đậu, Bùi = Vàng (chữ Nâu), Mát = Lá Dứa, Thanh = Men Lam.
 // line: màu nền nhãn/bóng · on: chữ trên nền đó · ink: chữ màu dòng trên nền Kem · edge: viền thẻ (Bùi dùng Nâu vì Vàng quá nhạt trên Kem).
 const LINE_COLORS: Record<LineId, { line: string; on: string; ink: string; edge: string }> = {
-  hue: { line: "var(--chut-red)", on: "var(--chut-cream)", ink: "var(--chut-red-deep)", edge: "var(--chut-red)" },
+  hue: { line: "var(--chut-red-deep)", on: "var(--chut-cream)", ink: "var(--chut-red-deep)", edge: "var(--chut-red-deep)" },
   bui: { line: "var(--chut-yellow)", on: "var(--chut-brown)", ink: "var(--chut-brown)", edge: "var(--chut-brown)" },
   mat: { line: "var(--chut-green)", on: "var(--chut-cream)", ink: "var(--chut-green)", edge: "var(--chut-green)" },
   thanh: { line: "var(--chut-blue)", on: "var(--chut-cream)", ink: "var(--chut-blue)", edge: "var(--chut-blue)" },
@@ -65,7 +65,7 @@ function Tags({ p }: { p: Product }) {
       )}
       {p.signature && (
         <span className="inline-flex items-center gap-1 rounded-full bg-yellow px-2 py-0.5 font-label text-[14px] font-semibold text-brown-deep">
-          <IconStar size={14} /> Best-seller
+          <IconStar size={16} /> Best-seller
         </span>
       )}
     </span>
@@ -177,7 +177,7 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
           <span className="sr-only">{line.name}</span>
           <span
             aria-hidden
-            className="block h-[38px] max-w-full bg-[var(--on-line)] md:h-[46px]"
+            className="block h-10 max-w-full bg-[var(--on-line)] md:h-12"
             style={{
               aspectRatio: TYPO_RATIO[line.id],
               maskImage: `url(/brand/typo-${line.id}.svg)`,
@@ -192,8 +192,8 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
         <p className="mt-3 text-pretty text-[15px] leading-snug text-brown lg:whitespace-nowrap lg:text-[clamp(14px,1.2vw,17px)]">{line.personality}</p>
         {/* Thẻ Set Chút: viền + bóng cứng theo màu dòng, nhãn "Ăn thử cả dòng" để nổi bật hơn các món lẻ */}
         <div className="relative mt-7 flex items-center gap-4 rounded-[22px] border-2 border-[var(--line-edge)] bg-cream p-3 pr-4 shadow-[6px_6px_0_var(--line)] lg:block lg:p-4">
-          <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[13px] font-bold uppercase tracking-[0.04em] text-brown-deep shadow-[0_6px_14px_-8px_rgb(43_20_11/0.6)]">
-            <IconStar size={13} /> Ăn thử cả dòng
+          <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[14px] font-bold uppercase tracking-[0.04em] text-brown-deep shadow-card">
+            <IconStar size={16} /> Ăn thử cả dòng
           </span>
           {/* bấm vào ảnh set → xem poster to */}
           <ImageZoom
@@ -303,7 +303,7 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
             </h2>
             <p className="text-justify-body mt-4 max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
           </div>
-          <div className="hidden w-[170px] md:block">
+          <div className="hidden w-[172px] md:block">
           <Image
             src="/images/mascot/chi-sang-trai.webp"
             alt="Bé Chút chỉ tay sang trái, về phía menu"

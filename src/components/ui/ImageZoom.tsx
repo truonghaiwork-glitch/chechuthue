@@ -4,6 +4,7 @@
 // Trong khung: bấm vào ảnh 1 lần để phóng to đúng chỗ bấm (rê chuột / kéo tay để xem chỗ khác), bấm lần nữa để về ban đầu.
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { IconClose } from "./Icons";
 
 const SCALE = 2.2;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -82,7 +83,7 @@ export default function ImageZoom({ src, alt, width, height, children, caption, 
           aria-hidden
           className="pointer-events-none absolute bottom-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-brown-deep/75 text-cream transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover/zoom:scale-110"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             <circle cx="11" cy="11" r="6.5" />
             <path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" />
           </svg>
@@ -134,7 +135,7 @@ export default function ImageZoom({ src, alt, width, height, children, caption, 
           </div>
           <figcaption className="mt-3 text-center">
             {caption && <span className="block font-label text-[16px] font-bold text-cream">{caption}</span>}
-            <span className="mt-0.5 block text-[13px] text-cream/70">{zoom ? "Bấm lần nữa để thu nhỏ" : "Bấm vào ảnh để phóng to"}</span>
+            <span className="mt-0.5 block text-[14px] text-cream/80">{zoom ? "Bấm lần nữa để thu nhỏ" : "Bấm vào ảnh để phóng to"}</span>
           </figcaption>
           <button
             type="button"
@@ -142,11 +143,9 @@ export default function ImageZoom({ src, alt, width, height, children, caption, 
             // mở khung thì focus vào nút đóng (không phải khung ảnh) như trước
             autoFocus
             aria-label="Đóng ảnh"
-            className="absolute -top-14 right-0 grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_3px_0_var(--chut-brown)] ring-2 ring-brown transition-transform duration-200 active:scale-90 sm:-right-4 sm:-top-4"
+            className="absolute -top-14 right-0 grid size-11 place-items-center rounded-full bg-cream text-brown shadow-sticker ring-2 ring-brown transition-transform duration-200 active:scale-90 sm:-right-4 sm:-top-4"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <IconClose size={20} />
           </button>
         </figure>
       </dialog>

@@ -10,7 +10,7 @@ import type { MenuData } from "@/data/menu";
 import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart } from "@/components/cart/store";
-import { IconPlus } from "@/components/ui/Icons";
+import { IconCheck, IconPlus } from "@/components/ui/Icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,6 +19,9 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
   const spin = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false); // đã xoay lần nào chưa → ẩn gợi ý
   const [grabbing, setGrabbing] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const addTimer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(addTimer.current), []);
   const saving = met.originalPrice - met.price;
 
   // Trạng thái xoay bằng tay: góc hiện tại, vận tốc (độ/khung), góc con trỏ lần trước
@@ -108,7 +111,12 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
     return () => mm.revert();
   }, []);
 
-  const add = () => cart.addSet(met.id, met.name, met.image, met.price);
+  const add = () => {
+    cart.addSet(met.id, met.name, met.image, met.price);
+    setJustAdded(true);
+    window.clearTimeout(addTimer.current);
+    addTimer.current = window.setTimeout(() => setJustAdded(false), 1100);
+  };
 
   return (
     <section id="met-chut" ref={root} aria-labelledby="met-title" className="on-dark relative overflow-hidden bg-red-deep py-20 md:py-28">
@@ -139,7 +147,7 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
             aria-hidden
             className={`pointer-events-none mx-auto mt-4 flex w-max items-center gap-2 rounded-full bg-brown-deep/70 px-4 py-2 font-label text-[15px] font-bold text-cream transition-opacity duration-500 ${touched ? "opacity-0" : "opacity-100"}`}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 12a8 8 0 1 1-2.34-5.66" />
               <path d="M20 4v4.5h-4.5" />
             </svg>
@@ -161,12 +169,26 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
 
           <div className="mt-7 flex flex-wrap items-end gap-x-5 gap-y-2">
             <p className="tabular font-sans text-[clamp(2.6rem,5vw,3.6rem)] font-bold leading-none tracking-[-0.02em] text-yellow">{vnd(met.price)}</p>
-            <p className="tabular pb-1 text-lg text-cream line-through decoration-yellow decoration-2">{vnd(met.originalPrice)}</p>
+            <p className="pb-1 text-lg text-cream">
+              Mua lẻ <span className="tabular line-through decoration-yellow decoration-2">{vnd(met.originalPrice)}</span>
+            </p>
             <p className="tabular mb-1 rounded-full bg-brown px-3 py-1 text-[15px] font-bold text-yellow">Tiết kiệm {vnd(saving)}</p>
           </div>
 
-          <button type="button" onClick={add} className="btn btn-cream mt-6">
-            <IconPlus size={18} /> Thêm Mẹt Chút vào giỏ
+          <button
+            type="button"
+            onClick={add}
+            className={`btn mt-6 transition-colors ${justAdded ? "border-2 border-brown bg-green text-cream shadow-sticker" : "btn-cream"}`}
+          >
+            {justAdded ? (
+              <>
+                <IconCheck size={20} /> Đã thêm Mẹt Chút
+              </>
+            ) : (
+              <>
+                <IconPlus size={20} /> Thêm Mẹt Chút vào giỏ
+              </>
+            )}
           </button>
 
         </div>

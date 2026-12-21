@@ -24,7 +24,7 @@ type YtInfo = { playerState?: number; currentTime?: number; duration?: number; m
 
 function IconSoundOff() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" />
       <path d="m16 9.5 5 5M21 9.5l-5 5" />
     </svg>
@@ -32,7 +32,7 @@ function IconSoundOff() {
 }
 function IconSoundOn() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" />
       <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
     </svg>
@@ -40,14 +40,14 @@ function IconSoundOn() {
 }
 function IconPlay() {
   return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
     </svg>
   );
 }
 function IconExternal() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
     </svg>
   );
@@ -454,7 +454,7 @@ export default function AutoVideo({ clip, className = "" }: { clip: Clip; classN
       )}
 
       {/* thanh tiến trình mảnh */}
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-cream/15">
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-cream/15">
         <span
           className="block h-full origin-left bg-yellow transition-transform duration-500 ease-linear"
           style={{ transform: `scaleX(${progress})` }}

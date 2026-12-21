@@ -68,7 +68,7 @@ export default function ChatBubble() {
         aria-label="Lên đầu trang"
         tabIndex={deep ? 0 : -1}
         aria-hidden={!deep}
-        className={`fixed right-[22px] z-[75] grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-[90px] md:right-[30px] ${
+        className={`fixed right-6 z-[75] grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-[88px] md:right-8 ${
           // mobile: luôn có một thanh ở đáy (MobileActionBar hoặc MobileCartBar) → nút nằm ngay trên thanh đó
           "max-md:bottom-[88px]"
         } ${
@@ -82,7 +82,8 @@ export default function ChatBubble() {
         }`}
       >
         <svg
-          aria-hidden
+          aria-hidden="true"
+          focusable="false"
           width="20"
           height="20"
           viewBox="0 0 24 24"
@@ -116,7 +117,7 @@ export default function ChatBubble() {
               onClick={() => setDismissed(true)}
               className="relative grid size-8 place-items-center rounded-full after:absolute after:-inset-1.5 after:content-[''] text-brown-soft hover:bg-paper hover:text-brown"
             >
-              <IconClose size={14} />
+              <IconClose size={16} />
             </button>
           </div>
         )}
@@ -127,7 +128,7 @@ export default function ChatBubble() {
           aria-label="Nhắn tin với Chè Chút qua Zalo"
           className="grid size-14 shrink-0 place-items-center rounded-full bg-brown text-cream shadow-[0_14px_30px_-12px_rgb(43_20_11/0.75)] ring-2 ring-cream/90 transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-blue-deep active:scale-95"
         >
-          <IconChat size={26} />
+          <IconChat size={24} />
         </a>
       </aside>
     </>

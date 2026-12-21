@@ -41,7 +41,7 @@ export default function SoundToggle() {
       title={blocked && on ? "Chạm để bật nhạc nền" : active ? "Tắt âm thanh" : "Bật âm thanh"}
       className="relative grid size-11 place-items-center rounded-full text-cream transition-colors hover:bg-cream/10 hover:text-yellow"
     >
-      {active ? <IconSound size={22} /> : <IconMute size={22} />}
+      {active ? <IconSound size={20} /> : <IconMute size={20} />}
       {blocked && on && (
         <span aria-hidden className="pointer-events-none absolute right-2 top-2 flex size-2.5">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-yellow opacity-80 motion-reduce:animate-none" />

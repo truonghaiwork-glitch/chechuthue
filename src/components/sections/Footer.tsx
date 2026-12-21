@@ -16,7 +16,7 @@ export default function Footer() {
         {/* Hàng trên: thông tin quán (trái) — "Ghé Chút Nhé!" + Bé Chút (phải) */}
         <div className="grid items-end gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
-            <Image src="/brand/logo-chinh-am.svg" alt="Chè Chút" width={170} height={150} className="h-[110px] w-auto" />
+            <Image src="/brand/logo-chinh-am.svg" alt="Chè Chút" width={170} height={150} className="h-[112px] w-auto" />
             <address className="mt-8 space-y-4 not-italic text-[17px] text-cream/90">
               <p className="flex gap-3">
                 <IconPin className="mt-0.5 shrink-0 text-yellow" />
@@ -72,7 +72,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-end justify-start gap-2 md:justify-end">
-            <PopBubble className="mb-[150px] md:mb-[190px]">
+            <PopBubble className="mb-[152px] md:mb-[192px]">
               <h2
                 id="footer-title"
                 className="relative whitespace-nowrap rounded-full rounded-br-[10px] bg-red px-7 py-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-extrabold leading-none text-cream shadow-[0_18px_36px_-16px_rgb(168_57_31/0.6)] md:px-9 md:py-5"
@@ -87,7 +87,7 @@ export default function Footer() {
               width={407}
               height={960}
               sizes="140px"
-              className="fade-foot h-[230px] w-auto md:h-[280px]"
+              className="fade-foot h-[232px] w-auto md:h-[280px]"
             />
             </span>
           </div>

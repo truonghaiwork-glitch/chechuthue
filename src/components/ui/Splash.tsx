@@ -142,9 +142,9 @@ export default function Splash() {
                 }
               />
             ))}
-            <svg className="sp-drop" viewBox="0 0 28 42" fill="none">
-              <path d="M14 1C14 1 1 18.5 1 28a13 13 0 0 0 26 0C27 18.5 14 1 14 1Z" fill="#b23a15" />
-              <ellipse cx="9.4" cy="27.5" rx="2.4" ry="4.6" fill="#fff4dc" opacity="0.5" transform="rotate(-14 9.4 27.5)" />
+            <svg aria-hidden="true" focusable="false" className="sp-drop" viewBox="0 0 28 42" fill="none">
+              <path d="M14 1C14 1 1 18.5 1 28a13 13 0 0 0 26 0C27 18.5 14 1 14 1Z" fill="var(--chut-red-deep)" />
+              <ellipse cx="9.4" cy="27.5" rx="2.4" ry="4.6" fill="var(--chut-cream)" opacity="0.5" transform="rotate(-14 9.4 27.5)" />
             </svg>
           </div>
 

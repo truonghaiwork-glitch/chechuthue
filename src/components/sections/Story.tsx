@@ -116,7 +116,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
           <p className="mt-3 font-label text-[17px] text-cream [text-shadow:0_1px_8px_rgb(28_12_6/0.9)]">Bên dòng Hương, dưới bóng cầu Trường Tiền</p>
 
           {animated ? (
-            <div className="relative mt-5 min-h-[230px] max-w-[620px] md:mt-10 md:min-h-[270px]" aria-live="polite">
+            <div className="relative mt-5 min-h-[232px] max-w-[620px] md:mt-10 md:min-h-[272px]" aria-live="polite">
               {chapters.map((ch, i) => (
                 <article
                   key={ch.heading}

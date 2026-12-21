@@ -2,7 +2,7 @@
 // Bộ poster 1 / Signature — nền xanh rêu lấy mẫu từ Poster chính. 5 món Signature xếp thành "thực đơn tiến vua",
 // poster chính nghiêng nhẹ theo cuộn; Bé Chút "Cảm xúc khi ăn chè" ló ra ở góc.
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SIGNATURE_STORY, type Product } from "@/data/menu";
@@ -10,12 +10,21 @@ import { tie } from "@/lib/typo";
 import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart } from "@/components/cart/store";
-import { IconBowl, IconPlus } from "@/components/ui/Icons";
+import { IconBowl, IconCheck, IconPlus } from "@/components/ui/Icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Signature({ items, content }: { items: Product[]; content: SiteContent["signature"] }) {
   const root = useRef<HTMLElement>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const addTimer = useRef<number>(0);
+  useEffect(() => () => window.clearTimeout(addTimer.current), []);
+  const onAdd = (p: Product) => {
+    cart.addProduct(p);
+    setAddedId(p.id);
+    window.clearTimeout(addTimer.current);
+    addTimer.current = window.setTimeout(() => setAddedId((cur) => (cur === p.id ? null : cur)), 1100);
+  };
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -90,12 +99,23 @@ export default function Signature({ items, content }: { items: Product[]; conten
                 </div>
                 <button
                   type="button"
-                  onClick={() => cart.addProduct(p)}
-                  className="btn btn-cream !min-h-11 !min-w-11 shrink-0 !px-3 md:!px-4"
+                  onClick={() => onAdd(p)}
+                  className={`btn !min-h-11 !min-w-11 shrink-0 !px-3 transition-colors md:!px-4 ${
+                    addedId === p.id ? "border-2 border-brown bg-green text-cream shadow-sticker" : "btn-cream"
+                  }`}
                   aria-label={`${vnd(p.priceM)}, thêm ${p.name} size M vào giỏ`}
                 >
-                  <IconPlus size={18} />
-                  <span className="tabular hidden sm:inline">{vnd(p.priceM)}</span>
+                  {addedId === p.id ? (
+                    <>
+                      <IconCheck size={20} />
+                      <span className="hidden sm:inline">Đã thêm</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconPlus size={20} />
+                      <span className="tabular hidden sm:inline">{vnd(p.priceM)}</span>
+                    </>
+                  )}
                 </button>
               </li>
             ))}

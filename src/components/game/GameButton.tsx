@@ -46,7 +46,7 @@ export default function GameButton() {
         onClick={handleOpen}
         aria-label="Chơi mini game Chút Bay"
         title="Chơi mini game Chút Bay"
-        className={`group relative mr-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-yellow shadow-[0_3px_0_#48190C] ring-2 ring-brown/80 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow active:translate-y-[2px] active:scale-95 ${
+        className={`group relative mr-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-yellow shadow-sticker-sm ring-2 ring-brown/80 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow active:translate-y-[2px] active:scale-95 ${
           !playedOnce && !open ? "animate-[game-nudge_7s_ease-in-out_infinite] motion-reduce:animate-none" : ""
         }`}
       >
@@ -61,7 +61,7 @@ export default function GameButton() {
           />
         </span>
         <span
-          className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-brown bg-red-deep px-1.5 text-[10px] font-extrabold tracking-wide leading-[14px] text-cream shadow-[0_1px_0_#48190C]"
+          className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-brown bg-red-deep px-1.5 text-[12px] font-extrabold tracking-wide leading-[15px] text-cream shadow-sticker-sm"
           aria-hidden
         >
           CHÚT BAY

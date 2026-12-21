@@ -82,7 +82,7 @@ export default function NgoiChut({ content }: { content: SiteContent["ngoiChut"]
     <section id="ngoi-chut" ref={root} aria-labelledby="ngoi-title" className="relative overflow-hidden bg-paper py-20 text-brown md:py-0">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:px-8">
         <div className="md:py-28">
-          <h2 id="ngoi-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)] text-red">
+          <h2 id="ngoi-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)] text-red-deep">
             {content.title}
           </h2>
           {/* Khung viền (chỉ stroke) giống phần Chuyện nhà Chút */}

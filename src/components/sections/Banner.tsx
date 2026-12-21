@@ -309,7 +309,7 @@ export default function Banner() {
         className="kt-scroll absolute bottom-4 left-1/2 z-10 hidden min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-cream/95 px-5 font-label text-[15px] font-bold text-brown shadow-[0_4px_0_var(--chut-brown)] ring-2 ring-brown transition-transform duration-300 hover:-translate-y-0.5 md:inline-flex"
       >
         Cuộn xuống xem chè
-        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" >
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 5v14M5 12l7 7 7-7" />
         </svg>
       </a>
