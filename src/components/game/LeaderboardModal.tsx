@@ -87,7 +87,7 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
                     }`}
                   >
                     <span
-                      className={`tabular grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-black leading-none ${rankBadgeClass(
+                      className={`tabular grid size-7 shrink-0 place-items-center rounded-full border text-[13px] font-black leading-none ${rankBadgeClass(
                         rank
                       )}`}
                     >
@@ -118,13 +118,13 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
                       </div>
                       {entry.tasted > 0 && (
                         <p className="text-[12px] text-brown-soft">
-                          Nếm {entry.tasted}/20 vị chè
+                          Nếm <span className="tabular font-bold text-brown">{entry.tasted}/20</span> vị chè
                         </p>
                       )}
                     </div>
 
                     <span
-                      className={`tabular shrink-0 font-display text-[20px] font-bold leading-none ${
+                      className={`tabular shrink-0 font-display text-[21px] font-black leading-none ${
                         rank === 1 ? "text-red-deep" : "text-brown"
                       }`}
                     >
@@ -140,7 +140,7 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
         {showPinnedMe && myEntry && (
           <div className="mt-2 flex items-center justify-between rounded-xl border-2 border-brown bg-yellow/40 px-3 py-1.5 text-[12.5px] font-extrabold text-brown">
             <span className="truncate">
-              Hạng #{myIndex + 1} · {myEntry.name}
+              Hạng <span className="tabular font-black text-red-deep">#{myIndex + 1}</span> · {myEntry.name}
             </span>
             <span className="tabular font-display text-[17px] font-black text-red-deep">{myEntry.score}</span>
           </div>

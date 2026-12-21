@@ -1509,15 +1509,19 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     </p>
                   ) : (
                     <p>
-                      Kỷ lục của <span className="font-bold">{cleanPlayerName}</span>: <span className="tabular font-bold text-red-deep">{best}</span>
+                      Kỷ lục của <span className="font-bold">{cleanPlayerName}</span>: <span className="tabular font-black text-red-deep">{best}</span>
                     </p>
                   )}
                   <p className="mt-0.5 text-[12px] font-extrabold text-brown-soft">
-                    {saveState === "saving"
-                      ? "Đang đồng bộ lên BXH..."
-                      : myRank
-                        ? `Đang xếp Hạng #${myRank} trên BXH`
-                        : "Đã ghi nhận vào BXH"}
+                    {saveState === "saving" ? (
+                      "Đang đồng bộ lên BXH..."
+                    ) : myRank ? (
+                      <>
+                        Đang xếp Hạng <span className="tabular font-black text-red-deep">#{myRank}</span> trên BXH
+                      </>
+                    ) : (
+                      "Đã ghi nhận vào BXH"
+                    )}
                   </p>
                 </div>
               )}
