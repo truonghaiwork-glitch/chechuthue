@@ -6,6 +6,7 @@ import type { SiteContent } from "@/data/content";
 import { normalizePhone } from "@/lib/format";
 import { IconBowl, IconCheck, IconGift } from "@/components/ui/Icons";
 import ArchOverlay from "@/components/ui/ArchOverlay";
+import RichText from "@/components/ui/RichText";
 
 const GOAL = 5;
 type Result = { cups: number; need: number; demo?: boolean };
@@ -53,7 +54,7 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
           <h2 id="loyalty-title" className="text-balance font-display text-[clamp(2.2rem,4.4vw,3.4rem)] font-extrabold leading-[0.95] text-red lg:whitespace-nowrap">
             {content.title}
           </h2>
-          <p className="text-justify-body mt-4 max-w-[44ch] text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
+          <p className="text-justify-body mt-4 max-w-[44ch] text-[17px] leading-relaxed text-brown md:text-lg"><RichText text={content.body} /></p>
 
           <form onSubmit={submit} className="mt-8 max-w-[480px]" noValidate>
             <label htmlFor="loyalty-phone" className="font-label text-[16px] font-semibold text-brown">

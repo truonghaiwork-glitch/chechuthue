@@ -31,7 +31,7 @@ export default function Footer() {
                 <IconClock className="mt-0.5 shrink-0 text-yellow" />
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span>
-                    Mở cửa <span className="tabular">{SITE.hours}</span> mỗi ngày
+                    Mở cửa <strong className="tabular font-bold text-cream">{SITE.hours}</strong> mỗi ngày
                   </span>
                   <OpenStatus className="-my-1" />
                 </span>
@@ -40,7 +40,7 @@ export default function Footer() {
                 <IconPhone className="mt-0.5 shrink-0 text-yellow" />
                 <span>
                   Hotline / Zalo:{" "}
-                  <a href={`tel:${SITE.hotlineRaw}`} className="tabular -my-2.5 inline-flex min-h-11 items-center font-semibold underline decoration-cream/35 underline-offset-4 hover:decoration-yellow">
+                  <a href={`tel:${SITE.hotlineRaw}`} className="tabular -my-2.5 inline-flex min-h-11 items-center font-bold text-cream underline decoration-cream/35 underline-offset-4 hover:decoration-yellow">
                     {SITE.hotline}
                   </a>
                 </span>

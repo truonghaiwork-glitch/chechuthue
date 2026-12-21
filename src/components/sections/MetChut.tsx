@@ -11,6 +11,7 @@ import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart } from "@/components/cart/store";
 import { IconCheck, IconPlus } from "@/components/ui/Icons";
+import RichText from "@/components/ui/RichText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -165,7 +166,7 @@ export default function MetChut({ met, content }: { met: MenuData["met"]; conten
           <h2 id="met-title" className="title-gilroy text-[clamp(2.6rem,6.4vw,5.2rem)] text-cream">
             {content.title}
           </h2>
-          <p className="text-justify-body mt-4 max-w-[56ch] text-[17px] leading-relaxed text-cream md:text-lg">{content.body}</p>
+          <p className="text-justify-body mt-4 max-w-[56ch] text-[17px] leading-relaxed text-cream md:text-lg"><RichText text={content.body} /></p>
 
           <div className="mt-7 flex flex-wrap items-end gap-x-5 gap-y-2">
             <p className="tabular font-sans text-[clamp(2.6rem,5vw,3.6rem)] font-bold leading-none tracking-[-0.02em] text-yellow">{vnd(met.price)}</p>

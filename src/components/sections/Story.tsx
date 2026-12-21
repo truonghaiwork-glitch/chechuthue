@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SiteContent } from "@/data/content";
+import RichText from "@/components/ui/RichText";
 
 gsap.registerPlugin(ScrollTrigger);
 const FRAMES = 30;
@@ -126,7 +127,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
                   }`}
                 >
                   <h3 className="whitespace-nowrap font-display text-[clamp(1.1rem,5vw,2.1rem)] font-bold leading-tight md:text-[clamp(1.25rem,2.6vw,2.1rem)]">{ch.heading}</h3>
-                  <p className="text-justify-body mt-3 max-w-[52ch] text-[17px] leading-relaxed text-cream md:text-lg">{ch.body}</p>
+                  <p className="text-justify-body mt-3 max-w-[52ch] text-[17px] leading-relaxed text-cream md:text-lg"><RichText text={ch.body} /></p>
                 </article>
               ))}
             </div>
@@ -135,7 +136,7 @@ export default function Story({ content }: { content: SiteContent["story"] }) {
               {chapters.map((ch) => (
                 <article key={ch.heading} className="rounded-[24px] border-2 border-yellow/70 bg-brown-deep/85 p-5 md:bg-brown-deep/70 md:p-8 md:backdrop-blur-[3px]">
                   <h3 className="whitespace-nowrap font-display text-[clamp(1.1rem,5vw,1.5rem)] font-bold">{ch.heading}</h3>
-                  <p className="text-justify-body mt-3 max-w-[60ch] text-[17px] leading-relaxed text-cream/85">{ch.body}</p>
+                  <p className="text-justify-body mt-3 max-w-[60ch] text-[17px] leading-relaxed text-cream/85"><RichText text={ch.body} /></p>
                 </article>
               ))}
             </div>

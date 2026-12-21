@@ -9,6 +9,7 @@ import { SITE } from "@/data/content";
 import { cart, cartCount, useCart } from "@/components/cart/store";
 import { scrollToId } from "@/components/providers/SmoothScroll";
 import { IconBag, IconPhone } from "@/components/ui/Icons";
+import RichText from "@/components/ui/RichText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,7 +41,7 @@ export default function OrderCta({ content }: { content: SiteContent["cta"] }) {
           <h2 id="cta-title" className="whitespace-pre-line font-display text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.95] text-yellow">
             {content.title}
           </h2>
-          <p className="mt-4 max-w-[42ch] text-pretty text-[17px] leading-relaxed text-cream md:text-lg">{content.body}</p>
+          <p className="mt-4 max-w-[42ch] text-pretty text-[17px] leading-relaxed text-cream md:text-lg"><RichText text={content.body} /></p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button
               type="button"

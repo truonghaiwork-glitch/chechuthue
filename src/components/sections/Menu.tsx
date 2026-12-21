@@ -9,6 +9,7 @@ import { cart, type Size, type Temp } from "@/components/cart/store";
 import { IconBowl, IconCheck, IconCold, IconHot, IconPlus, IconStar } from "@/components/ui/Icons";
 import ImageZoom from "@/components/ui/ImageZoom";
 import LinePosters from "@/components/menu/LinePosters";
+import RichText from "@/components/ui/RichText";
 
 // Màu riêng từng dòng (bảng "Pop vỉa hè Huế"): Huế = Đỏ Đậu, Bùi = Vàng (chữ Nâu), Mát = Lá Dứa, Thanh = Men Lam.
 // line: màu nền nhãn/bóng · on: chữ trên nền đó · ink: chữ màu dòng trên nền Kem · edge: viền thẻ (Bùi dùng Nâu vì Vàng quá nhạt trên Kem).
@@ -301,7 +302,7 @@ export default function Menu({ lines, products, content }: { lines: Line[]; prod
             <h2 id="menu-title" className="title-gilroy whitespace-nowrap text-[clamp(2.4rem,6.4vw,5.2rem)] text-red">
               {content.title}
             </h2>
-            <p className="text-justify-body mt-4 max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-brown md:text-lg">{content.body}</p>
+            <p className="text-justify-body mt-4 max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-brown md:text-lg"><RichText text={content.body} /></p>
           </div>
           <div className="hidden w-[172px] md:block">
           <Image

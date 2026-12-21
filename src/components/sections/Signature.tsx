@@ -11,6 +11,7 @@ import type { SiteContent } from "@/data/content";
 import { vnd } from "@/lib/format";
 import { cart } from "@/components/cart/store";
 import { IconBowl, IconCheck, IconPlus } from "@/components/ui/Icons";
+import RichText from "@/components/ui/RichText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,7 +72,7 @@ export default function Signature({ items, content }: { items: Product[]; conten
             {content.title}
           </h2>
           <p className="mt-2 font-display text-[clamp(1.25rem,2.2vw,1.7rem)] font-semibold text-cream">{content.subtitle}</p>
-          <p className="text-justify-body mt-5 max-w-[46ch] whitespace-pre-line text-[17px] leading-relaxed text-cream/85">{content.body}</p>
+          <p className="text-justify-body mt-5 max-w-[46ch] whitespace-pre-line text-[17px] leading-relaxed text-cream/85"><RichText text={content.body} /></p>
 
           <ol data-sig-list className="mt-10 border-t border-cream/20">
             {items.map((p) => (
