@@ -2,7 +2,8 @@
 // Bong bóng chat nhỏ ở góc dưới phải: mở Zalo nhà Chút. Lời chào tự hiện sau vài giây, đóng được.
 // Nút "Lên đầu trang" xếp ngay trên bong bóng chat ở góc phải (21/12: bỏ vị trí giữa đáy màn hình vì đè lên nội dung,
 // vd. nhãn Best-seller trong menu): chỉ hiện khi đã cuộn qua Banner.
-// Mobile: tự lặn xuống khi khách cuộn xuống (để không che nội dung), tự nhích lên trên thanh giỏ hàng nếu giỏ đang có món.
+// Mobile: bong bóng chat ẩn hẳn — nút "Đặt Zalo" đã nằm trong MobileActionBar (benchmark 21/12, #2).
+// Nút "Lên đầu trang" tự lặn xuống khi khách cuộn xuống, nằm ngay trên thanh đáy.
 import { useEffect, useState } from "react";
 import { cartCount, useCart } from "@/components/cart/store";
 import { SITE } from "@/data/content";
@@ -68,7 +69,8 @@ export default function ChatBubble() {
         tabIndex={deep ? 0 : -1}
         aria-hidden={!deep}
         className={`fixed right-[22px] z-[75] grid size-11 place-items-center rounded-full bg-cream text-brown shadow-[0_10px_24px_-12px_rgb(43_20_11/0.7)] ring-2 ring-brown transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:bg-yellow active:scale-90 md:bottom-[90px] md:right-[30px] ${
-          hasMobileCartBar ? "max-md:bottom-[158px]" : "max-md:bottom-[82px]"
+          // mobile: luôn có một thanh ở đáy (MobileActionBar hoặc MobileCartBar) → nút nằm ngay trên thanh đó
+          "max-md:bottom-[88px]"
         } ${
           deep && !(hint && !dismissed)
             ? away
@@ -97,7 +99,7 @@ export default function ChatBubble() {
       {/* Bong bóng chat Zalo ở góc dưới phải */}
       <aside
         aria-label="Nhắn tin tư vấn"
-        className={`fixed right-4 z-[75] flex flex-col items-end gap-2 transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 md:flex-row ${
+        className={`fixed right-4 z-[75] flex flex-col items-end gap-2 max-md:hidden transition-[transform,opacity,bottom] duration-300 ease-[var(--ease-out)] focus-within:translate-y-0 focus-within:opacity-100 md:bottom-6 md:right-6 md:flex-row ${
           hasMobileCartBar ? "max-md:bottom-[92px]" : "max-md:bottom-4"
         } ${
           away

@@ -19,6 +19,8 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import MobileCartBar from "@/components/cart/MobileCartBar";
 import MascotBuddy from "@/components/mascot/MascotBuddy";
 import ChatBubble from "@/components/ui/ChatBubble";
+import MobileActionBar from "@/components/ui/MobileActionBar";
+import PrivacyDialog from "@/components/ui/PrivacyDialog";
 import Splash from "@/components/ui/Splash";
 import SectionFade from "@/components/ui/SectionFade";
 import PromoPopup from "@/components/ui/PromoPopup";
@@ -81,9 +83,11 @@ export default async function Home() {
       <Footer />
       <CartDrawer />
       <MobileCartBar />
+      <MobileActionBar />
       <MascotBuddy />
       <ChatBubble />
       <PromoPopup />
+      <PrivacyDialog />
       <SoundManager />
       <BgMusic />
     </>

@@ -91,6 +91,19 @@ export const IconInstagram = ({ size, ...p }: P) => (
     <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
   </svg>
 );
+export const IconTikTok = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+    <path d="M14 3c.4 2.6 2.2 4.4 5 4.6" />
+  </svg>
+);
+/** Chỉ đường: mũi tên rẽ trong biển báo hình thoi */
+export const IconRoute = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" />
+    <path d="M9 14v-2.5a1.5 1.5 0 0 1 1.5-1.5H15M13 8l2 2-2 2" />
+  </svg>
+);
 export const IconBowl = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}>
     <path d="M3 11h18a9 9 0 0 1-18 0Z" />

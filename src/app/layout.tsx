@@ -62,15 +62,15 @@ const jsonLd = {
   telephone: "+84865507760",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "75 Võ Nguyên Giáp",
-    addressLocality: "An Cựu, Huế",
-    addressRegion: "Thừa Thiên Huế",
+    streetAddress: SITE.street,
+    addressLocality: SITE.ward,
+    addressRegion: "Huế",
     addressCountry: "VN",
   },
   openingHours: "Mo-Su 08:00-22:00",
   url: SITE.url,
   image: `${SITE.url}/og-che-chut.jpg?v=4`,
-  sameAs: [SITE.facebook, SITE.instagram],
+  sameAs: [SITE.tiktok, SITE.facebook, SITE.instagram],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -82,3 +82,21 @@ Quy tắc khi sửa composition (HyperFrames): timeline GSAP `paused`, không `r
 ## 4. Việc còn mở
 - Đổi link "Xem Chút" sang bản mới hay không — chưa có yêu cầu, đang giữ nguyên.
 - Hai video cũ trên YouTube (`uIAKcx3DaLo`, `otUvRXB2hgg`) chủ quán tự xoá nếu muốn.
+
+### 21/12 — Benchmark website (skill website-benchmark)
+- Rà chechuthue.vercel.app (1440/390px), so với 8 web: Phúc Long, Highlands, ToCoToCo, Katinat, Milk Bar, sweetgreen, Little Moons, Ben & Jerry's (bị chặn 403). Điểm Chè Chút 7,0/10, đứng đầu nhóm.
+- Đầu ra trong `docs/benchmark/`: `benchmark-report.html` (12 vấn đề + lộ trình), `research-brief.html`, `component-kit.html`, `BUILD-PROMPT.md`, `shots/`. Có bản artifact riêng tư "Chè Chút: benchmark website".
+- Chưa sửa gì trên web. Việc cần chủ quán xác nhận: địa chỉ hành chính sau 2025 (còn ghi "Thừa Thiên Huế"), handle TikTok, place ID/toạ độ Google Maps, có nhận chuyển khoản QR không.
+- Game "Chút Bay" vẫn dừng như cũ (chưa xử lý sprite, chưa lấy nền tối).
+
+### 21/12 — Sửa web theo benchmark #1–#6 (CHƯA commit, chờ "Đẩy lên đi")
+- #1 Địa chỉ: "Thừa Thiên Huế" → "TP. Huế" (`SITE.street/ward/city/address` trong `src/data/content.ts`, footer, JSON-LD `addressRegion: "Huế"`). TODO chủ quán: tên phường.
+- #6 TikTok `https://www.tiktok.com/@chuhaimaygiat` (`SITE.tiktok`, icon `IconTikTok`); footer theo thứ tự TikTok · Facebook · Zalo · Instagram; thêm vào JSON-LD `sameAs`.
+- #3 `src/components/ui/OpenStatus.tsx`: chip "Đang mở / Đã đóng" theo giờ Asia/Ho_Chi_Minh (render sau mount); nút "Chỉ đường tới quán" (`SITE.directions`, Google Maps dir) ở footer.
+- #2 `src/components/ui/MobileActionBar.tsx` (< md): Menu · Đặt Zalo · Gọi · Chỉ đường; tự ẩn khi giỏ có món (nhường MobileCartBar) hoặc giỏ đang mở. Bong bóng chat Zalo ẩn trên mobile; nút lên đầu trang nằm trên thanh (bottom 88px).
+- #4 `src/components/ui/PrivacyDialog.tsx` (dialog, mở bằng `[data-privacy-open]`), ghi chú dưới ô SĐT ở form đặt chè + Tích điểm (`aria-describedby`), link "Quyền riêng tư" cuối footer. Căn cứ Luật 91/2025 + NĐ 356/2025.
+- #5 Form: bỏ ô gõ km → 3 mức `near / mid / unsure` (`SHIP_ZONES`, `quoteZone` trong `src/lib/shipping.ts`; "Không chắc" = nhà Chút báo phí qua Zalo, tổng ghi "chưa gồm ship"); chọn giờ lấy mỗi 15' khi "Đến lấy" (`pickupSlots`); dòng thanh toán "chuyển khoản QR hoặc tiền mặt". Zod `zone`/`pickupTime` trong `src/lib/order.ts`; API `distance_km` để null, mức ship + giờ lấy ghi vào `note`.
+- README mục 7 thêm TODO: phường, place ID, duyệt chính sách, thông báo TMĐT (Luật 122/2025), ảnh QR.
+- Kiểm tra: tsc + eslint sạch, `npm run build` pass, test trình duyệt 375 và 1440 (không cuộn ngang). 2 đơn thử tên "Test" (#CXBE3AE, #CXBE3UN) có thể đã vào Supabase — xoá trong /admin.
+- File cần commit: src/data/content.ts, src/components/ui/{Icons,OpenStatus,MobileActionBar,PrivacyDialog,ChatBubble}.tsx, src/components/sections/{Footer,Loyalty}.tsx, src/components/cart/CartDrawer.tsx, src/lib/{order,shipping}.ts, src/app/api/orders/route.ts, src/app/page.tsx, README.md, HANDOFF.md, và CHỈ phần JSON-LD của src/app/layout.tsx (file có thay đổi khác đang làm dở → `git add -p`).
+- Benchmark: thêm mục "Màn đầu của đối thủ" vào docs/benchmark/benchmark-report.html (shots/comp, Ben & Jerry's 403); artifact đã cập nhật.

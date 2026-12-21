@@ -74,3 +74,8 @@ Trang chủ tự làm mới dữ liệu mỗi 60 giây.
 - [ ] Domain chính thức (`NEXT_PUBLIC_SITE_URL`).
 - [ ] Thư mục `Thẻ tích điểm/` không có trong asset gửi kèm — thẻ tích điểm đang được dựng bằng code theo màu thương hiệu.
 - [ ] Rate-limit hiện lưu trong bộ nhớ từng instance; nếu bị spam nhiều có thể chuyển sang Upstash/Vercel KV.
+- [ ] **Địa chỉ (21/12):** web đã đổi "Thừa Thiên Huế" → "TP. Huế" (Huế là thành phố trực thuộc TW từ 01/01/2025). Cần xác nhận **tên phường** sau đợt sắp xếp 2025 (đang giữ "An Cựu") — sửa `street/ward/city` trong `src/data/content.ts`.
+- [ ] **Place ID Google Maps** của quán để nút "Chỉ đường" trỏ đúng ghim (`SITE.directions`, hiện tìm theo tên + địa chỉ).
+- [ ] **Quyền riêng tư:** duyệt nội dung hộp "Quyền riêng tư" (`src/components/ui/PrivacyDialog.tsx`, căn cứ Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP).
+- [ ] **Thông báo website TMĐT:** hỏi Sở Công Thương / online.gov.vn xem web có đặt hàng có cần thông báo theo Luật Thương mại điện tử 122/2025 (hiệu lực 01/07/2026) không.
+- [ ] **QR chuyển khoản:** web đang ghi "chuyển khoản QR hoặc tiền mặt khi nhận"; nếu muốn hiện mã VietQR ở màn đặt xong thì gửi số tài khoản/ảnh QR.

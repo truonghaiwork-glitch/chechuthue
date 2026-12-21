@@ -70,14 +70,20 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 aria-invalid={state === "error"}
-                aria-describedby="loyalty-msg"
+                aria-describedby="loyalty-msg loyalty-privacy"
                 className="tabular min-h-12 min-w-0 flex-1 rounded-full border-2 border-brown/25 bg-cream px-5 text-[17px] text-brown placeholder:text-brown-soft focus:border-red"
               />
               <button type="submit" className="btn btn-red" disabled={state === "loading"}>
                 {state === "loading" ? "Đợi Chút…" : "Tra cứu"}
               </button>
             </div>
-            <p id="loyalty-msg" aria-live="polite" className="mt-3 min-h-6 text-[16px]">
+            <p id="loyalty-privacy" className="mt-2 pl-5 text-[14px] text-brown-soft">
+              Chỉ dùng số này để tra điểm, không lưu thêm gì.{" "}
+              <button type="button" data-privacy-open className="-my-3 inline-flex min-h-11 items-center font-semibold text-red-deep underline underline-offset-4">
+                Quyền riêng tư
+              </button>
+            </p>
+            <p id="loyalty-msg" aria-live="polite" className="mt-1 min-h-6 text-[16px]">
               {state === "error" && <span className="text-red-deep">{error}</span>}
               {state === "done" && result && (
                 <span className="text-brown">

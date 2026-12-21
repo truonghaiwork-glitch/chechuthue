@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { getMenu } from "@/lib/queries";
 import { orderSchema, orderText, type PricedLine } from "@/lib/order";
-import { quoteShipping } from "@/lib/shipping";
+import { quoteZone, ZONE_LABEL } from "@/lib/shipping";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { supabasePublic, supabaseService } from "@/lib/supabase/server";
 
@@ -49,14 +49,16 @@ export async function POST(req: Request) {
 
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   let shipFee = 0;
+  let shipPending = false;
   if (o.method === "delivery") {
-    const q = quoteShipping(o.distanceKm ?? null);
-    if (!q.ok) return NextResponse.json({ error: q.label, field: "distanceKm" }, { status: 400 });
+    const q = quoteZone(o.zone ?? null);
+    if (!q.ok) return NextResponse.json({ error: q.label, field: "zone" }, { status: 400 });
     shipFee = q.fee;
+    shipPending = q.pending;
   }
   const total = subtotal + shipFee;
   const code = `C${Date.now().toString(36).toUpperCase().slice(-6)}`;
-  const text = orderText({ code, name: o.name, phone: o.phone, method: o.method, address: o.address, distanceKm: o.distanceKm, note: o.note, lines, subtotal, shipFee, total });
+  const text = orderText({ code, name: o.name, phone: o.phone, method: o.method, address: o.address, zone: o.zone, pickupTime: o.method === "pickup" ? (o.pickupTime ?? null) : null, shipPending, note: o.note, lines, subtotal, shipFee, total });
 
   let saved = false;
   const sb = supabaseService() ?? supabasePublic();
@@ -68,8 +70,16 @@ export async function POST(req: Request) {
         phone: o.phone,
         method: o.method,
         address: o.method === "delivery" ? o.address : null,
-        distance_km: o.method === "delivery" ? o.distanceKm : null,
-        note: o.note || null,
+        // Từ 21/12 khách chọn mức khoảng cách thay vì gõ km → distance_km để trống; mức + giờ lấy ghi kèm vào note cho admin
+        distance_km: null,
+        note:
+          [
+            o.method === "delivery" && o.zone ? `[Ship: ${ZONE_LABEL[o.zone]}${shipPending ? " — cần báo phí" : ""}]` : null,
+            o.method === "pickup" ? `[Giờ lấy: ${o.pickupTime ?? "càng sớm càng tốt"}]` : null,
+            o.note || null,
+          ]
+            .filter(Boolean)
+            .join(" ") || null,
         items: lines,
         subtotal,
         ship_fee: shipFee,

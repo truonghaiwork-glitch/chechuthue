@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cart, cartCount, cartSubtotal, mascot, useCart, type CartItem } from "./store";
 import { vnd, normalizePhone } from "@/lib/format";
-import { quoteShipping } from "@/lib/shipping";
+import { SHIP_ZONES, ZONE_LABEL, ZONE_NOTE, pickupSlots, quoteZone, type ShipZone } from "@/lib/shipping";
+import { vnMinutes } from "@/components/ui/OpenStatus";
 import { METHOD_LABEL, type Method } from "@/lib/order";
 import { SITE } from "@/data/content";
 import { sound } from "@/lib/sound";
@@ -91,7 +92,9 @@ export default function CartDrawer() {
   const s = useCart();
   const [step, setStep] = useState<Step>("cart");
   const [method, setMethod] = useState<Method>("delivery");
-  const [km, setKm] = useState("");
+  const [zone, setZone] = useState<ShipZone | null>(null);
+  const [pickupTime, setPickupTime] = useState(""); // "" = càng sớm càng tốt
+  const [slots, setSlots] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<{ code: string; text: string; copied: boolean; saved: boolean } | null>(null);
@@ -106,13 +109,18 @@ export default function CartDrawer() {
     return sum + perUnit * it.qty;
   }, 0);
   const cupsToReward = Math.max(0, 5 - cupsInCart);
-  const ship = method === "delivery" ? quoteShipping(km === "" ? null : Number(km.replace(",", "."))) : null;
+  const ship = method === "delivery" ? quoteZone(zone) : null;
   const shipFee = ship && ship.ok ? ship.fee : 0;
   const total = subtotal + shipFee;
 
   useEffect(() => {
     if (step === "form" && count === 0) setStep("cart");
   }, [step, count]);
+
+  // Mốc giờ lấy tính lúc mở form (giờ Việt Nam) — không render lúc SSR nên không lệch hydration
+  useEffect(() => {
+    if (step === "form") setSlots(pickupSlots(vnMinutes(), SITE.openMin, SITE.closeMin));
+  }, [step]);
 
   useEffect(() => {
     if (!s.open) return;
@@ -121,6 +129,7 @@ export default function CartDrawer() {
     document.documentElement.style.overflow = "hidden";
     const t = setTimeout(() => panel.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus(), 60);
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return; // hộp Quyền riêng tư đang mở phía trên: để nó tự xử lý phím
       if (e.key === "Escape") cart.close();
       if (e.key === "Tab" && panel.current) {
         const f = panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
@@ -160,7 +169,7 @@ export default function CartDrawer() {
     if (!phone) errs.phone = "Số điện thoại cần 10 số, bắt đầu bằng 0";
     if (method === "delivery") {
       if (String(fd.get("address") || "").trim().length < 5) errs.address = "Cho mình xin địa chỉ giao nhé";
-      if (!ship || !ship.ok) errs.distanceKm = ship?.label ?? "Nhập khoảng cách (km)";
+      if (!ship || !ship.ok) errs.zone = ship?.label ?? "Chọn khoảng cách để mình tính phí ship nha";
     }
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -179,7 +188,8 @@ export default function CartDrawer() {
           phone,
           method,
           address: fd.get("address") || "",
-          distanceKm: method === "delivery" ? Number(km.replace(",", ".")) : null,
+          zone: method === "delivery" ? zone : null,
+          pickupTime: method === "pickup" && pickupTime ? pickupTime : null,
           note: fd.get("note") || "",
           website: fd.get("website") || "",
           items: s.items.map((i) => ({ productId: i.productId, size: i.size, temp: i.temp, qty: i.qty })),
@@ -289,7 +299,7 @@ export default function CartDrawer() {
                 <button type="button" className="btn btn-red mt-3.5 w-full" onClick={() => setStep("form")}>
                   Thanh toán
                 </button>
-                <p className="mt-2 text-center text-[14px] text-brown-soft">Trả tiền khi nhận chè hoặc tại quán — chưa cần trả online.</p>
+                <p className="mt-2 text-center text-[14px] text-brown-soft">Trả khi nhận chè: chuyển khoản QR hoặc tiền mặt — chưa cần trả online.</p>
               </div>
             )}
           </>
@@ -306,9 +316,15 @@ export default function CartDrawer() {
               </label>
               <label className="block font-label text-[16px] font-semibold text-brown">
                 Số điện thoại
-                <input name="phone" type="tel" inputMode="tel" autoComplete="tel" spellCheck={false} className={`${input} tabular`} placeholder="VD: 0865 507 760…" aria-invalid={!!errors.phone} />
+                <input name="phone" type="tel" inputMode="tel" autoComplete="tel" spellCheck={false} className={`${input} tabular`} placeholder="VD: 0865 507 760…" aria-invalid={!!errors.phone} aria-describedby="phone-privacy" />
                 {errors.phone && <span className="mt-1 block text-[14px] font-normal text-red-deep">{errors.phone}</span>}
               </label>
+              <p id="phone-privacy" className="-mt-2 text-[14px] text-brown-soft">
+                Nhà Chút chỉ dùng số này để xác nhận đơn và cộng điểm, không chia sẻ cho ai.{" "}
+                <button type="button" data-privacy-open className="-my-3 inline-flex min-h-11 items-center font-semibold text-red-deep underline underline-offset-4">
+                  Xem chính sách
+                </button>
+              </p>
               <fieldset>
                 <legend className="font-label text-[16px] font-semibold text-brown">Hình thức</legend>
                 <div className="mt-1.5 grid gap-2">
@@ -327,48 +343,44 @@ export default function CartDrawer() {
                     <input name="address" autoComplete="street-address" className={input} placeholder="Số nhà, đường, phường…" aria-invalid={!!errors.address} />
                     {errors.address && <span className="mt-1 block text-[14px] font-normal text-red-deep">{errors.address}</span>}
                   </label>
-                  <label className="block font-label text-[16px] font-semibold text-brown">
-                    Khoảng cách tới quán (km)
-                    <input
-                      name="distanceKm"
-                      inputMode="decimal"
-                      value={km}
-                      onChange={(e) => setKm(e.target.value.replace(/[^\d.,]/g, ""))}
-                      className={`${input} tabular`}
-                      placeholder="VD: 3.5…"
-                      aria-invalid={!!errors.distanceKm}
-                      aria-describedby="ship-note"
-                    />
-                    <span id="ship-note" aria-live="polite" className={`mt-1 block text-[14px] font-normal ${ship && !ship.ok && km !== "" ? "text-red-deep" : "text-brown-soft"}`}>
-                      {ship?.label}
-                    </span>
-                  </label>
-                  {/* Gợi ý chọn nhanh khoảng cách giảm thao tác nhập tay trên điện thoại */}
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setKm("3")}
-                      className={`min-h-11 rounded-full border px-3 text-[13px] font-semibold transition-colors ${km === "3" ? "border-red bg-red/10 text-red-deep" : "border-brown/20 bg-paper/70 text-brown hover:bg-paper"}`}
-                    >
-                      Dưới 5 km · Freeship
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setKm("8")}
-                      className={`min-h-11 rounded-full border px-3 text-[13px] font-semibold transition-colors ${km === "8" ? "border-red bg-red/10 text-red-deep" : "border-brown/20 bg-paper/70 text-brown hover:bg-paper"}`}
-                    >
-                      5–15 km · 30.000đ
-                    </button>
-                    <a
-                      href={SITE.mapLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center rounded-full px-2.5 text-[13px] font-semibold text-blue underline-offset-4 hover:underline"
-                    >
-                      Xem bản đồ ↗
-                    </a>
-                  </div>
+                  {/* Benchmark 21/12 (#5): chọn mức khoảng cách thay vì tự gõ số km */}
+                  <fieldset aria-describedby="ship-note">
+                    <legend className="font-label text-[16px] font-semibold text-brown">Khoảng cách tới quán</legend>
+                    <div className="mt-1.5 grid grid-cols-3 gap-2" role="radiogroup">
+                      {SHIP_ZONES.map((z) => (
+                        <label
+                          key={z}
+                          className={`flex min-h-[60px] cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 px-1 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue ${
+                            zone === z ? "border-red bg-red/10" : errors.zone ? "border-red/60" : "border-brown/15"
+                          }`}
+                        >
+                          <input type="radio" name="zone" value={z} checked={zone === z} onChange={() => setZone(z)} className="sr-only" />
+                          <span className="text-[15px] font-bold leading-tight text-brown">{ZONE_LABEL[z]}</span>
+                          <span className={`mt-0.5 text-[13px] leading-tight ${zone === z ? "text-red-deep" : "text-brown-soft"}`}>{ZONE_NOTE[z]}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p id="ship-note" aria-live="polite" className={`mt-1.5 text-[14px] ${errors.zone && !zone ? "text-red-deep" : "text-brown-soft"}`}>
+                      {zone ? ship?.label : errors.zone ?? "Trên 15 km nhà Chút chưa giao được."}{" "}
+                      <a href={SITE.directions} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center font-semibold text-blue underline-offset-4 hover:underline">
+                        Xem khoảng cách trên bản đồ ↗
+                      </a>
+                    </p>
+                  </fieldset>
                 </>
+              )}
+              {method === "pickup" && (
+                <label className="block font-label text-[16px] font-semibold text-brown">
+                  Giờ ghé lấy
+                  <select name="pickupTime" value={pickupTime} onChange={(e) => setPickupTime(e.target.value)} className={`${input} tabular appearance-auto`}>
+                    <option value="">{slots.length ? "Càng sớm càng tốt (~15 phút)" : "Quán đã nghỉ — sáng mai từ 8:00"}</option>
+                    {slots.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               <label className="block font-label text-[16px] font-semibold text-brown">
                 Ghi chú <span className="font-normal text-brown-soft">(không bắt buộc)</span>
@@ -389,7 +401,7 @@ export default function CartDrawer() {
                 {method === "delivery" && (
                   <div className="flex justify-between">
                     <dt>Phí ship</dt>
-                    <dd>{ship && ship.ok ? (ship.fee === 0 ? "Freeship" : vnd(ship.fee)) : "—"}</dd>
+                    <dd>{ship && ship.ok ? (ship.pending ? "Báo qua Zalo" : ship.fee === 0 ? "Freeship" : vnd(ship.fee)) : "—"}</dd>
                   </div>
                 )}
                 <div className="flex items-baseline justify-between pt-1">
@@ -405,7 +417,9 @@ export default function CartDrawer() {
                   {sending ? "Đợi Chút…" : "Đặt qua Zalo"}
                 </button>
               </div>
-              <p className="mt-2 text-center font-label text-[13px] text-brown-soft">Nội dung đơn sẽ được sao chép, bạn chỉ cần dán vào Zalo và gửi.</p>
+              <p className="mt-2 text-center font-label text-[13px] text-brown-soft">
+                Nội dung đơn sẽ được sao chép, bạn chỉ cần dán vào Zalo và gửi. Thanh toán khi nhận: chuyển khoản QR hoặc tiền mặt.
+              </p>
             </div>
           </form>
         )}

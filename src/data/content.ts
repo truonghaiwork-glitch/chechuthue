@@ -5,13 +5,25 @@ export const SITE = {
   slogan: "Làm một Chút, mát lòng nhau!",
   handle: "@chechuthue",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://chechuthue.vercel.app",
-  address: "75 Võ Nguyên Giáp, An Cựu, Thừa Thiên Huế",
+  // Huế là thành phố trực thuộc Trung ương từ 01/01/2025 — không còn "Thừa Thiên Huế".
+  // TODO: chủ quán xác nhận tên phường sau đợt sắp xếp đơn vị hành chính 2025 (đang giữ "An Cựu").
+  street: "75 Võ Nguyên Giáp",
+  ward: "An Cựu",
+  city: "TP. Huế",
+  address: "75 Võ Nguyên Giáp, An Cựu, TP. Huế",
   hours: "8:00 – 22:00",
+  // Giờ mở/đóng dạng phút trong ngày (giờ Việt Nam) — dùng cho chip "Đang mở / Đã đóng"
+  openMin: 8 * 60,
+  closeMin: 22 * 60,
   hotline: "086 550 7760",
   hotlineRaw: "0865507760",
   zalo: "https://zalo.me/0865507760",
+  tiktok: "https://www.tiktok.com/@chuhaimaygiat",
   facebook: "https://facebook.com/chechuthue",
   instagram: "https://instagram.com/chechuthue",
+  // Chỉ đường thẳng tới quán trên Google Maps (TODO: chủ quán gửi place ID để trỏ đúng ghim của quán)
+  directions:
+    "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent("Chè Chút, 75 Võ Nguyên Giáp, An Cựu, Huế"),
   // TODO: chủ quán xác nhận — để trống thì nút tương ứng tự ẩn
   grab: process.env.NEXT_PUBLIC_GRAB_URL || "",
   shopeefood: process.env.NEXT_PUBLIC_SHOPEEFOOD_URL || "",

@@ -3,7 +3,8 @@ import { SITE } from "@/data/content";
 import PopBubble from "@/components/ui/PopBubble";
 import ArchOverlay from "@/components/ui/ArchOverlay";
 import VisitCounter from "@/components/ui/VisitCounter";
-import { IconClock, IconFacebook, IconInstagram, IconPhone, IconPin } from "@/components/ui/Icons";
+import OpenStatus from "@/components/ui/OpenStatus";
+import { IconClock, IconFacebook, IconInstagram, IconPhone, IconPin, IconRoute, IconTikTok } from "@/components/ui/Icons";
 
 export default function Footer() {
   return (
@@ -20,14 +21,19 @@ export default function Footer() {
               <p className="flex gap-3">
                 <IconPin className="mt-0.5 shrink-0 text-yellow" />
                 <a href={SITE.mapLink} target="_blank" rel="noopener noreferrer" className="underline decoration-cream/35 underline-offset-4 hover:decoration-yellow">
-                  <span className="whitespace-nowrap">75 Võ Nguyên Giáp,</span>{" "}
-                  <span className="whitespace-nowrap">An Cựu, Thừa Thiên Huế</span>
+                  <span className="whitespace-nowrap">{SITE.street},</span>{" "}
+                  <span className="whitespace-nowrap">
+                    {SITE.ward}, {SITE.city}
+                  </span>
                 </a>
               </p>
               <p className="flex gap-3">
                 <IconClock className="mt-0.5 shrink-0 text-yellow" />
-                <span>
-                  Mở cửa <span className="tabular">{SITE.hours}</span> mỗi ngày
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span>
+                    Mở cửa <span className="tabular">{SITE.hours}</span> mỗi ngày
+                  </span>
+                  <OpenStatus className="-my-1" />
                 </span>
               </p>
               <p className="flex gap-3">
@@ -40,15 +46,27 @@ export default function Footer() {
                 </span>
               </p>
             </address>
-            <div className="mt-8 flex gap-3">
+            <a
+              href={SITE.directions}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn mt-7 !min-h-12 bg-yellow text-brown shadow-[0_4px_0_var(--chut-red-deep)] hover:bg-cream"
+            >
+              <IconRoute size={20} /> Chỉ đường tới quán
+            </a>
+            {/* Thứ tự theo mức dùng của Gen Z Việt Nam: TikTok · Facebook · Zalo · Instagram */}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok Chè Chút" className="grid size-12 place-items-center rounded-full bg-cream/10 text-cream ring-1 ring-cream/15 transition-colors hover:bg-yellow hover:text-brown">
+                <IconTikTok />
+              </a>
               <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook Chè Chút" className="grid size-12 place-items-center rounded-full bg-cream/10 text-cream ring-1 ring-cream/15 transition-colors hover:bg-yellow hover:text-brown">
                 <IconFacebook />
               </a>
-              <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Chè Chút" className="grid size-12 place-items-center rounded-full bg-cream/10 text-cream ring-1 ring-cream/15 transition-colors hover:bg-yellow hover:text-brown">
-                <IconInstagram />
-              </a>
               <a href={SITE.zalo} target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo Chè Chút" className="grid h-12 place-items-center rounded-full bg-cream/10 px-5 font-bold text-cream ring-1 ring-cream/15 transition-colors hover:bg-yellow hover:text-brown">
                 Zalo
+              </a>
+              <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Chè Chút" className="grid size-12 place-items-center rounded-full bg-cream/10 text-cream ring-1 ring-cream/15 transition-colors hover:bg-yellow hover:text-brown">
+                <IconInstagram />
               </a>
             </div>
           </div>
@@ -91,7 +109,12 @@ export default function Footer() {
           <span className="whitespace-nowrap">© 2026 Chè Chút</span> · <span className="whitespace-nowrap">{SITE.handle}</span> ·{" "}
           <span className="whitespace-nowrap">Ẩm thực Chè Huế</span>
         </p>
-        <VisitCounter />
+        <div className="flex items-center gap-4">
+          <button type="button" data-privacy-open className="-my-2 min-h-11 underline decoration-cream/35 underline-offset-4 hover:text-cream hover:decoration-yellow">
+            Quyền riêng tư
+          </button>
+          <VisitCounter />
+        </div>
       </div>
     </footer>
   );
