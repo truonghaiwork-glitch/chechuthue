@@ -72,9 +72,9 @@ export default function Header() {
           : "on-dark bg-brown-deep md:bg-brown-deep/95 md:backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-[var(--header-h)] max-w-[1320px] items-center gap-4 px-4 md:px-8">
-        <a href="#banner" onClick={go("banner")} className="flex min-h-11 items-center" aria-label="Chè Chút — về đầu trang" translate="no">
-          <Image src="/brand/logo-chinh-am.svg" alt="Chè Chút" width={64} height={57} priority className="h-12 w-auto" />
+      <div className="mx-auto flex h-[var(--header-h)] max-w-[1320px] items-center gap-4 px-4 max-sm:gap-2 max-[374px]:px-3 md:px-8">
+        <a href="#banner" onClick={go("banner")} className="flex min-h-11 shrink-0 items-center" aria-label="Chè Chút — về đầu trang" translate="no">
+          <Image src="/brand/logo-chinh-am.svg" alt="Chè Chút" width={64} height={57} priority className="h-11 w-auto sm:h-12" />
         </a>
         <nav aria-label="Điều hướng chính" className="ml-auto hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -100,14 +100,14 @@ export default function Header() {
             })}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-2">
+        <div className="ml-auto flex items-center gap-2 max-sm:gap-1 lg:ml-2">
           <GameButton />
           <SoundToggle />
           <button
             type="button"
             onClick={() => cart.open()}
             aria-label={count > 0 ? `Mở giỏ hàng (${count} món)` : "Mở giỏ hàng"}
-            className="btn relative !min-h-11 !px-4 bg-yellow text-brown shadow-[0_4px_0_var(--chut-brown)] hover:bg-cream"
+            className="btn relative !min-h-11 !px-4 max-sm:!px-3 bg-yellow text-brown shadow-[0_4px_0_var(--chut-brown)] hover:bg-cream"
           >
             <IconBag />
             {/* tên đọc được = chữ đang hiện: "Giỏ hàng 2 món" (mobile ẩn chữ nhưng vẫn đọc) */}

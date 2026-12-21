@@ -44,7 +44,7 @@ export default function GameButton() {
         onClick={handleOpen}
         aria-label="Chơi mini game Chút Bay"
         title="Chơi mini game Chút Bay"
-        className="group relative inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-cream/10 px-2.5 text-[14px] font-medium text-cream ring-1 ring-cream/15 transition-[background-color,transform] duration-150 hover:bg-cream/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow active:scale-[0.98] sm:px-3.5"
+        className="group relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-cream/10 px-2 text-[14px] sm:gap-2 font-medium text-cream ring-1 ring-cream/15 transition-[background-color,transform] duration-150 hover:bg-cream/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow active:scale-[0.98] sm:px-3.5"
       >
         <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cream/15">
           <Image
@@ -56,7 +56,8 @@ export default function GameButton() {
             className="size-7 object-contain"
           />
         </span>
-        <span className="hidden whitespace-nowrap sm:inline">Chút Bay</span>
+        {/* Màn rất hẹp (< 360px) không đủ chỗ: chỉ hiện icon, tên vẫn đọc qua aria-label */}
+        <span className="whitespace-nowrap text-[13px] max-[359px]:hidden sm:text-[14px]">Chút Bay</span>
       </button>
       {mounted && open && createPortal(<ChutBay onClose={() => setOpen(false)} />, document.body)}
     </>
