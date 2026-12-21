@@ -43,10 +43,7 @@ export default function SoundToggle() {
     >
       {active ? <IconSound size={20} /> : <IconMute size={20} />}
       {blocked && on && (
-        <span aria-hidden className="pointer-events-none absolute right-2 top-2 flex size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-yellow opacity-80 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-yellow ring-1 ring-brown-deep" />
-        </span>
+        <span aria-hidden className="pointer-events-none absolute right-2 top-2 inline-flex size-2.5 rounded-full bg-yellow ring-1 ring-brown-deep" />
       )}
     </button>
   );

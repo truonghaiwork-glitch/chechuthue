@@ -12,22 +12,22 @@ export default async function LoyaltyAdmin() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-brown">Tích điểm</h1>
-          <p className="mt-1 text-[14px] text-brown-soft">Mua 5 chén tặng 1 chén — nhập SĐT khách để cộng hoặc đổi điểm tại quầy.</p>
+          <h1 className="font-display text-3xl font-bold text-brown">Tích điểm</h1>
+          <p className="mt-1 text-[14px] text-brown-soft">Mua 5 chén tặng 1 chén — nhập SĐT khách để cộng hoặc đổi điểm tại quầy</p>
         </div>
         {readyToRedeem > 0 && (
-          <span className="rounded-full bg-yellow px-3.5 py-1.5 text-[13px] font-extrabold text-brown-deep">
-            {readyToRedeem} khách đang đủ điểm đổi quà
+          <span className="tabular rounded-lg bg-yellow/80 px-3 py-1.5 text-[13px] font-semibold text-brown-deep">
+            {readyToRedeem} khách đủ điểm đổi quà
           </span>
         )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-[22px] border border-brown/12 bg-cream p-5 shadow-[0_14px_34px_-26px_rgb(43_20_11/0.45)] md:p-6" aria-labelledby="l-add">
-          <h2 id="l-add" className="font-display text-xl font-extrabold text-red">
+        <section className="rounded-card-md border border-brown/10 bg-surface p-5 md:p-6" aria-labelledby="l-add">
+          <h2 id="l-add" className="font-display text-xl font-bold text-brown">
             Cộng chén
           </h2>
-          <p className="mt-1 text-[14px] text-brown-soft">Cộng số chén khách vừa mua vào tài khoản theo số điện thoại.</p>
+          <p className="mt-1 text-[14px] text-brown-soft">Cộng số chén khách vừa mua vào tài khoản theo số điện thoại</p>
           <ActionForm action={loyaltyAdjust} submitLabel="Cộng điểm" className="mt-4 space-y-3.5">
             <input type="hidden" name="op" value="add" />
             <label className={label}>
@@ -47,11 +47,11 @@ export default async function LoyaltyAdmin() {
           </ActionForm>
         </section>
 
-        <section className="rounded-[22px] border border-brown/12 bg-cream p-5 shadow-[0_14px_34px_-26px_rgb(43_20_11/0.45)] md:p-6" aria-labelledby="l-redeem">
-          <h2 id="l-redeem" className="font-display text-xl font-extrabold text-red">
+        <section className="rounded-card-md border border-brown/10 bg-surface p-5 md:p-6" aria-labelledby="l-redeem">
+          <h2 id="l-redeem" className="font-display text-xl font-bold text-brown">
             Đổi chén tặng
           </h2>
-          <p className="mt-1 text-[14px] text-brown-soft">Trừ 5 chén đã tích và ghi nhận 1 chén tặng đã trao cho khách.</p>
+          <p className="mt-1 text-[14px] text-brown-soft">Trừ 5 chén đã tích và ghi nhận 1 chén tặng đã trao cho khách</p>
           <ActionForm action={loyaltyAdjust} submitLabel="Đánh dấu đã đổi" className="mt-4 space-y-3.5">
             <input type="hidden" name="op" value="redeem" />
             <label className={label}>
@@ -67,8 +67,8 @@ export default async function LoyaltyAdmin() {
                 className={`${field} tabular`}
               />
             </label>
-            <label className="flex min-h-11 items-center gap-2.5 rounded-[12px] bg-paper/70 px-3 text-[14px] font-semibold text-brown">
-              <input type="checkbox" name="confirm" required className="size-4 accent-[var(--chut-red)]" />
+            <label className="flex min-h-11 items-center gap-2.5 rounded-card-sm bg-cream/70 px-3 text-[14px] font-medium text-brown">
+              <input type="checkbox" name="confirm" required className="size-4 accent-[var(--chut-red-deep)]" />
               Khách đã nhận chén tặng (trừ 5 chén)
             </label>
           </ActionForm>
@@ -76,7 +76,7 @@ export default async function LoyaltyAdmin() {
       </div>
 
       <section aria-labelledby="l-list">
-        <h2 id="l-list" className="font-display text-xl font-extrabold text-brown">
+        <h2 id="l-list" className="font-display text-xl font-bold text-brown">
           Cập nhật gần đây
         </h2>
         <LoyaltyTable rows={rows} />

@@ -60,9 +60,9 @@ export default function ChutVui() {
             <figure
               key={c.src}
               tabIndex={0}
-              className={`group relative w-[min(42vw,260px)] ${c.tilt} rounded-[18px] bg-cream p-2.5 pb-3 shadow-[0_30px_50px_-28px_rgb(43_20_11/0.6)] transition-[transform,box-shadow] duration-[700ms] ease-[cubic-bezier(.16,1,.3,1)] hover:z-10 hover:-translate-y-2 hover:rotate-0 hover:scale-[1.22] hover:shadow-[0_44px_70px_-26px_rgb(43_20_11/0.75)] focus-visible:z-10 focus-visible:rotate-0 focus-visible:scale-[1.22] motion-reduce:transition-none sm:p-3 sm:pb-4 ${i === 0 ? "origin-right" : "mt-10 origin-left"}`}
+              className={`group relative w-[min(42vw,260px)] ${c.tilt} rounded-[20px] bg-cream p-3 pb-3.5 shadow-card transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:z-10 hover:-translate-y-1.5 hover:rotate-0 focus-visible:z-10 focus-visible:-translate-y-1.5 focus-visible:rotate-0 motion-reduce:transition-none ${i === 0 ? "origin-right" : "mt-10 origin-left"}`}
             >
-              <div className="relative aspect-[354/720] overflow-hidden rounded-[12px] bg-paper">
+              <div className="relative aspect-[354/720] overflow-hidden rounded-[8px] bg-paper">
                 {reduced ? (
                   <Image src={c.poster} alt={c.alt} fill sizes="(max-width: 640px) 52vw, 320px" className="object-cover" />
                 ) : (

@@ -235,7 +235,7 @@ export default function CartDrawer() {
       setStep("done");
       sound.play("success");
       cart.clear();
-      mascot.react("ordered", "Đơn đã lên! Dán vào Zalo gửi nhà Chút nha.");
+      mascot.react("ordered", "Đơn đã lên — dán vào Zalo gửi nhà Chút nha");
     } catch {
       zaloTab?.close();
       setErrors({ form: "Mạng đang chập chờn, bạn thử lại sau Chút nhé." });
@@ -257,8 +257,8 @@ export default function CartDrawer() {
       >
         <div className="border-b border-brown/12 px-5 py-4">
           <div className="flex items-center justify-between">
-            <h2 id="cart-title" className="font-display text-2xl font-extrabold text-red-deep">
-              {step === "cart" ? "Giỏ của bạn" : step === "form" ? "Thông tin đặt chè" : "Đặt xong rồi!"}
+            <h2 id="cart-title" className="font-display text-2xl font-bold text-red-deep">
+              {step === "cart" ? "Giỏ của bạn" : step === "form" ? "Thông tin đặt chè" : "Đặt chè thành công"}
             </h2>
             <button type="button" onClick={close} aria-label="Đóng giỏ hàng" className="grid size-11 place-items-center rounded-full text-brown hover:bg-paper" data-autofocus>
               <IconClose size={20} />
@@ -271,7 +271,7 @@ export default function CartDrawer() {
                   Bước {STEPS.findIndex((st) => st.id === step) + 1} / {STEPS.length} ·{" "}
                   <strong className="text-brown">{STEPS.find((st) => st.id === step)?.label}</strong>
                 </span>
-                {step === "form" && <span className="text-red-deep">Sắp xong rồi!</span>}
+                {step === "form" && <span className="text-red-deep">Bước cuối</span>}
               </div>
               <div className="mt-1.5 grid grid-cols-3 gap-1.5" aria-hidden>
                 {STEPS.map((st, idx) => {
@@ -294,8 +294,8 @@ export default function CartDrawer() {
               {s.items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center py-12 text-center">
                   <Image src="/images/mascot/de-thuong.webp" alt="Bé Chút làm dáng dễ thương" width={622} height={960} sizes="140px" className="mascot-shadow h-auto w-[120px]" />
-                  <p className="mt-4 font-display text-xl font-bold text-brown">Giỏ đang trống trơn</p>
-                  <p className="mt-1 text-brown-soft">Thêm một Chút chè cho đời thêm ngọt nha.</p>
+                  <p className="mt-4 font-display text-xl font-bold text-brown">Giỏ đang trống</p>
+                  <p className="mt-1 text-brown-soft">Thêm một Chút chè cho đời thêm ngọt nha</p>
                   <a
                     href="#menu"
                     onClick={(e) => {
@@ -323,11 +323,11 @@ export default function CartDrawer() {
                     <IconGift size={16} className="shrink-0 text-red-deep" />
                     {cupsToReward === 0 ? (
                       <span>
-                        Đủ mốc <strong className="text-red-deep">5 chén</strong> — nhớ đọc SĐT để tích điểm nhận <strong>1 chén tặng</strong> nha!
+                        Đủ mốc <strong className="text-red-deep">5 chén</strong> — nhớ đọc SĐT để tích điểm nhận <strong>1 chén tặng</strong> nha
                       </span>
                     ) : (
                       <span>
-                        Thêm <strong className="tabular text-red-deep">{cupsToReward} chén</strong> nữa là đủ mốc <strong>5 chén tặng 1 chén</strong>!
+                        Thêm <strong className="tabular text-red-deep">{cupsToReward} chén</strong> nữa là đủ mốc <strong>5 chén tặng 1 chén</strong>
                       </span>
                     )}
                   </div>
@@ -345,7 +345,7 @@ export default function CartDrawer() {
                 <button type="button" className="btn btn-red mt-3.5 w-full" onClick={() => setStep("form")}>
                   Thanh toán
                 </button>
-                <p className="mt-2 text-center text-[14px] text-brown-soft">Trả khi nhận chè: chuyển khoản QR hoặc tiền mặt — chưa cần trả online.</p>
+                <p className="mt-2 text-center text-[14px] text-brown-soft">Trả khi nhận chè: chuyển khoản QR hoặc tiền mặt — chưa cần trả online</p>
               </div>
             )}
           </>
@@ -517,7 +517,7 @@ export default function CartDrawer() {
             <div className="flex items-center gap-4">
               <Image src="/images/mascot/chu-mieng.webp" alt="Bé Chút cầm chén chè chu miệng ăn mừng" width={705} height={960} sizes="110px" className="mascot-shadow h-auto w-[96px]" />
               <div>
-                <p className="font-display text-xl font-bold text-brown">Đơn #{done.code} đã sẵn sàng!</p>
+                <p className="font-display text-xl font-bold text-brown">Đơn #{done.code} đã sẵn sàng</p>
                 <p className="mt-1 text-[15px] text-brown">
                   {done.copied ? "Nội dung đơn đã được sao chép." : "Bấm “Sao chép đơn” bên dưới nhé."} Dán vào khung chat Zalo của nhà Chút rồi gửi là xong.
                 </p>

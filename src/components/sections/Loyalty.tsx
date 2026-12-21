@@ -71,14 +71,14 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
                 onChange={(e) => setPhone(e.target.value)}
                 aria-invalid={state === "error"}
                 aria-describedby="loyalty-msg loyalty-privacy"
-                className="tabular min-h-12 min-w-0 flex-1 rounded-full border-2 border-brown/25 bg-cream px-5 text-[17px] text-brown placeholder:text-brown-soft focus:border-red"
+                className="tabular min-h-12 min-w-0 flex-1 rounded-card-sm border-2 border-brown/25 bg-cream px-4 text-[17px] text-brown placeholder:text-brown-soft focus:border-red"
               />
               <button type="submit" className="btn btn-red" disabled={state === "loading"}>
                 {state === "loading" ? "Đợi Chút…" : "Tra cứu"}
               </button>
             </div>
-            <p id="loyalty-privacy" className="mt-2 pl-5 text-[14px] text-brown-soft">
-              Chỉ dùng số này để tra điểm, không lưu thêm gì.{" "}
+            <p id="loyalty-privacy" className="mt-2 text-[14px] text-brown-soft">
+              Chỉ dùng số này để tra điểm, không lưu thêm gì ·{" "}
               <button type="button" data-privacy-open className="-my-3 inline-flex min-h-11 items-center font-semibold text-red-deep underline underline-offset-4">
                 Quyền riêng tư
               </button>
@@ -88,10 +88,10 @@ export default function Loyalty({ content }: { content: SiteContent["loyalty"] }
               {state === "done" && result && (
                 <span className="text-brown">
                   {result.need === 0 ? (
-                    <strong>Bạn đã đủ {GOAL} chén — chén tiếp theo nhà Chút mời! Báo nhân viên khi ghé quán nha.</strong>
+                    <strong>Bạn đã đủ {GOAL} chén — chén tiếp theo nhà Chút mời, báo nhân viên khi ghé quán nhé</strong>
                   ) : (
                     <>
-                      Bạn đã tích <strong className="tabular">{result.cups}</strong> chén, còn <strong className="tabular">{result.need}</strong> chén nữa là được tặng 1 chén.
+                      Bạn đã tích <strong className="tabular">{result.cups}</strong> chén, còn <strong className="tabular">{result.need}</strong> chén nữa là được tặng 1 chén
                     </>
                   )}
                   {result.demo && <span className="block text-[14px] text-brown-soft">(Dữ liệu minh hoạ — chưa nối Supabase)</span>}

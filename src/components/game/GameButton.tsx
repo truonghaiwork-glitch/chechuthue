@@ -12,7 +12,6 @@ const ChutBay = dynamic(() => import("./ChutBay"), { ssr: false });
 
 export default function GameButton() {
   const [open, setOpen] = useState(false);
-  const [playedOnce, setPlayedOnce] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [char, setChar] = useState<CharId>("chut");
 
@@ -35,7 +34,6 @@ export default function GameButton() {
   const iconSrc = charIconSrc(char);
 
   const handleOpen = () => {
-    setPlayedOnce(true);
     setOpen(true);
   };
 
@@ -46,26 +44,19 @@ export default function GameButton() {
         onClick={handleOpen}
         aria-label="Chơi mini game Chút Bay"
         title="Chơi mini game Chút Bay"
-        className={`group relative mr-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-yellow shadow-sticker-sm ring-2 ring-brown/80 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow active:translate-y-[2px] active:scale-95 ${
-          !playedOnce && !open ? "animate-[game-nudge_7s_ease-in-out_infinite] motion-reduce:animate-none" : ""
-        }`}
+        className="group relative inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-cream/10 px-2.5 text-[14px] font-medium text-cream ring-1 ring-cream/15 transition-[background-color,transform] duration-150 hover:bg-cream/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow active:scale-[0.98] sm:px-3.5"
       >
-        <span className="flex size-full items-center justify-center overflow-hidden rounded-full">
+        <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cream/15">
           <Image
             src={iconSrc}
             unoptimized
             alt=""
-            width={44}
-            height={44}
-            className="size-10 -translate-y-0.5 object-contain transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
+            width={32}
+            height={32}
+            className="size-7 object-contain"
           />
         </span>
-        <span
-          className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-brown bg-red-deep px-1.5 text-[12px] font-extrabold tracking-wide leading-[15px] text-cream shadow-sticker-sm"
-          aria-hidden
-        >
-          CHÚT BAY
-        </span>
+        <span className="hidden whitespace-nowrap sm:inline">Chút Bay</span>
       </button>
       {mounted && open && createPortal(<ChutBay onClose={() => setOpen(false)} />, document.body)}
     </>

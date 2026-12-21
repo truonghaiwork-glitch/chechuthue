@@ -38,14 +38,14 @@ export default function LoginForm() {
             type="button"
             onClick={() => setShowPass((v) => !v)}
             aria-label={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            className="absolute right-1 top-1/2 min-h-10 -translate-y-1/2 rounded-[8px] px-2.5 text-[13px] font-bold text-brown-soft transition-colors hover:bg-paper hover:text-brown"
+            className="absolute right-1 top-1/2 min-h-10 -translate-y-1/2 rounded-lg px-2.5 text-[13px] font-medium text-brown-soft transition-colors hover:bg-paper/70 hover:text-brown"
           >
             {showPass ? "Ẩn" : "Hiện"}
           </button>
         </div>
       </div>
       {state?.error && (
-        <p role="alert" className="rounded-[12px] border border-red/25 bg-red/10 px-3.5 py-2.5 text-[14px] font-semibold text-red-deep">
+        <p role="alert" className="rounded-card-sm border border-red/20 bg-red/8 px-3.5 py-2.5 text-[14px] font-medium text-red-deep">
           {state.error}
         </p>
       )}

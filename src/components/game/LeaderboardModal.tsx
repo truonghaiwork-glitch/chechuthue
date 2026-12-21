@@ -47,10 +47,10 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
           <IconTrophy size={24} strokeWidth={2.2} />
         </div>
 
-        <h3 className="font-display text-[23px] font-black leading-none tracking-[0.02em] text-red-deep">
-          BẢNG XẾP HẠNG
+        <h3 className="font-display text-[23px] font-bold leading-none text-red-deep">
+          Bảng xếp hạng
         </h3>
-        <p className="mt-1 text-[12px] font-bold text-brown-soft">
+        <p className="mt-1 text-[12px] font-medium text-brown-soft">
           {visible.length > 0 ? `Top kỷ lục Chút Bay · ${visible.length} người chơi` : "Top kỷ lục Chút Bay"}
         </p>
 
@@ -61,14 +61,14 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
           className="mt-3 max-h-[min(320px,46svh)] min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-0.5 [-webkit-overflow-scrolling:touch]"
         >
           {loading && visible.length === 0 ? (
-            <div className="rounded-2xl border border-brown/12 bg-paper/75 px-3 py-8 text-[13px] font-bold text-brown-soft">
-              Đang tải bảng xếp hạng...
+            <div className="rounded-card-sm border border-brown/12 bg-paper/75 px-3 py-8 text-[13px] font-medium text-brown-soft">
+              Đang tải bảng xếp hạng
             </div>
           ) : visible.length === 0 ? (
-            <div className="rounded-2xl border border-brown/12 bg-paper/75 px-4 py-7 text-[13px] font-bold leading-relaxed text-brown-soft">
-              Chưa có kỷ lục nào.
+            <div className="rounded-card-sm border border-brown/12 bg-paper/75 px-4 py-7 text-[13px] font-medium leading-relaxed text-brown-soft">
+              Chưa có kỷ lục nào
               <br />
-              Nhập tên và bay lên Top 1 nhé!
+              Nhập tên và bay thử một lượt nhé
             </div>
           ) : (
             <ol className="flex flex-col gap-1.5 pb-2 pt-0.5 text-left">
@@ -107,24 +107,24 @@ export default function LeaderboardModal({ entries, loading, currentPlayerName, 
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
-                        <span className="truncate text-[14px] font-extrabold leading-tight text-brown">
+                        <span className="truncate text-[14px] font-semibold leading-tight text-brown">
                           {entry.name}
                         </span>
                         {isMe && (
-                          <span className="shrink-0 rounded-full bg-red-deep px-1.5 py-0.5 text-[12px] font-extrabold leading-none text-cream">
+                          <span className="shrink-0 rounded-md bg-red-deep px-1.5 py-0.5 text-[12px] font-semibold leading-none text-cream">
                             Bạn
                           </span>
                         )}
                       </div>
                       {entry.tasted > 0 && (
-                        <p className="text-[12px] font-semibold leading-tight text-brown-soft">
+                        <p className="text-[12px] text-brown-soft">
                           Nếm {entry.tasted}/20 vị chè
                         </p>
                       )}
                     </div>
 
                     <span
-                      className={`tabular shrink-0 font-display text-[20px] font-black leading-none ${
+                      className={`tabular shrink-0 font-display text-[20px] font-bold leading-none ${
                         rank === 1 ? "text-red-deep" : "text-brown"
                       }`}
                     >

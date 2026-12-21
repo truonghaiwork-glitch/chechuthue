@@ -120,7 +120,7 @@ export default function PromoPopup() {
           onClick={() => setOpen(false)}
           // khung viền co giãn đúng tỉ lệ poster đang xem (Ngồi Chút 4:5 thấp hơn voucher) → viền kem ôm sát poster
           style={{ aspectRatio: SLIDES[idx].ratio }}
-          className="relative cursor-pointer overflow-hidden rounded-[20px] bg-brown-deep shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7)] ring-2 ring-cream transition-[aspect-ratio] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none"
+          className="relative cursor-pointer overflow-hidden rounded-[20px] bg-brown-deep shadow-modal ring-2 ring-cream"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchX.current === null) return;

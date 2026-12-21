@@ -4,7 +4,7 @@
 // Chạm màn hình / chuột / Space / ↑ để vỗ cánh; ← / → ở màn chờ để đổi nhanh nhân vật.
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IconClose, IconTrophy } from "@/components/ui/Icons";
+import { IconCheck, IconClose, IconTrophy } from "@/components/ui/Icons";
 import { sound } from "@/lib/sound";
 import { CHAR_EVENT, CHAR_IDS, CHAR_KEY, CHARS, type CharId } from "./chars";
 import LeaderboardModal from "./LeaderboardModal";
@@ -91,10 +91,10 @@ const IMG = {
 // vòng một ngày bên sông Hương: hoàng hôn cam → đêm trăng → bình minh hồng tím → trưa trời xanh → lặp lại
 const SKY = ["bg", "bgNight", "bgDawn", "bgNoon"] as const;
 const SKY_LABEL: { text: string; color: string; burst: string[] }[] = [
-  { text: "☀ Hoàng hôn Huế!", color: "#FFC93C", burst: ["#FFC93C", "#DD5323", "#FFF4DC"] },
-  { text: "★ Đêm trăng Huế!", color: "#8CF4FF", burst: ["#8CF4FF", "#FFC93C", "#FFF4DC"] },
-  { text: "✿ Bình minh Huế!", color: "#FFC2DA", burst: ["#FFC2DA", "#C9B6F2", "#FFF4DC"] },
-  { text: "☁ Trưa trong xanh!", color: "#FFFFFF", burst: ["#7CD3FF", "#FFFFFF", "#FFC93C"] },
+  { text: "Hoàng hôn Huế", color: "#FFC93C", burst: ["#FFC93C", "#DD5323", "#FFF4DC"] },
+  { text: "Đêm trăng Huế", color: "#8CF4FF", burst: ["#8CF4FF", "#FFC93C", "#FFF4DC"] },
+  { text: "Bình minh Huế", color: "#FFC2DA", burst: ["#FFC2DA", "#C9B6F2", "#FFF4DC"] },
+  { text: "Trưa trong xanh", color: "#FFFFFF", burst: ["#7CD3FF", "#FFFFFF", "#FFC93C"] },
 ];
 
 const ITEM_SIZE: Record<ItemKind, number> = {
@@ -1313,11 +1313,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
         {/* màn hình bắt đầu: tiêu đề trên cùng */}
         {phase === "ready" && (
           <div className="pointer-events-none absolute inset-x-0 top-[6%] flex flex-col items-center gap-1.5 px-14 text-center">
-            <span className="inline-flex items-center rounded-full border-2 border-brown bg-red-deep px-3 py-0.5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-cream shadow-sticker-sm">
-              Bay một Chút!
+            <span className="inline-flex items-center rounded-full border border-brown bg-red-deep px-3 py-0.5 text-[12px] font-semibold text-cream shadow-sticker-sm">
+              Mini game Chè Chút
             </span>
-            <h2 className="whitespace-nowrap font-display text-[38px] font-black tracking-[0.02em] leading-none text-brown [text-shadow:0_3px_0_var(--chut-yellow)] sm:text-[42px]">
-              CHÚT BAY
+            <h2 className="whitespace-nowrap font-display text-[38px] font-extrabold leading-none text-brown [text-shadow:0_3px_0_var(--chut-yellow)] sm:text-[42px]">
+              Chút Bay
             </h2>
           </div>
         )}
@@ -1327,7 +1327,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
           <div className="pointer-events-none absolute inset-x-0 bottom-[11.5%] flex flex-col items-center gap-2 px-3.5 text-center">
             {/* ô nhập tên người chơi để tự động lưu điểm kỷ lục vào BXH */}
             <div
-              className={`pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-full border-[2.5px] bg-cream/95 px-3 py-1 shadow-sticker-sm focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow ${
+              className={`pointer-events-auto flex w-full max-w-[292px] items-center gap-1.5 rounded-card-sm border-2 bg-cream/95 px-3 py-1 shadow-sticker-sm focus-within:bg-cream focus-within:ring-2 focus-within:ring-yellow ${
                 nameNudge > 0 && !cleanPlayerName
                   ? `${nameNudge % 2 ? "animate-[game-shake_.42s_ease-out]" : "animate-[game-shake-b_.42s_ease-out]"} border-red-deep motion-reduce:animate-none`
                   : "border-brown"
@@ -1347,7 +1347,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 required
                 aria-invalid={nameNudge > 0 && !cleanPlayerName}
                 aria-describedby="chut-bay-start-hint"
-                placeholder="Nhập tên của bạn để bắt đầu..."
+                placeholder="Tên của bạn"
                 onChange={(e) => updatePlayerName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -1397,9 +1397,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     {on && (
                       <span
                         aria-hidden
-                        className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full border-[1.5px] border-brown bg-red-deep text-[12px] font-black leading-none text-cream"
+                        className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full border-[1.5px] border-brown bg-red-deep text-cream"
                       >
-                        ✓
+                        <IconCheck size={12} strokeWidth={2.8} />
                       </span>
                     )}
                   </button>
@@ -1428,13 +1428,13 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
             <p
               id="chut-bay-start-hint"
               aria-live="polite"
-              className={`rounded-full border-2 border-brown px-4 py-1.5 text-[13px] font-extrabold shadow-sticker-sm ${
+              className={`rounded-full border-2 border-brown px-4 py-1.5 text-[13px] font-semibold shadow-sticker-sm ${
                 cleanPlayerName
-                  ? "animate-[game-bob_1.2s_ease-in-out_infinite] bg-yellow text-brown motion-reduce:animate-none"
+                  ? "bg-yellow text-brown"
                   : "bg-cream text-red-deep"
               }`}
             >
-              {cleanPlayerName ? "Chạm màn hình hoặc nhấn Space để bay" : "Nhập tên trước rồi mới bay được nhé!"}
+              {cleanPlayerName ? "Chạm màn hình hoặc nhấn Space để bay" : "Nhập tên trước để bắt đầu bay"}
             </p>
           </div>
         )}
@@ -1462,7 +1462,7 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                   className="size-14 object-contain"
                 />
               </div>
-              <p className="font-display text-[23px] font-black leading-tight text-red-deep">Ối, {CHARS[char].name} té rồi!</p>
+              <p className="font-display text-[23px] font-bold leading-tight text-red-deep">{CHARS[char].name} va cột rồi</p>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                 <div className="rounded-[14px] border border-brown/15 bg-paper py-2">
                   <p className="text-[12.5px] font-semibold text-brown-soft">Điểm</p>
@@ -1505,11 +1505,11 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                 <div className="mt-2 rounded-xl border border-brown/15 bg-yellow/45 px-3 py-1.5 text-[12.5px] font-bold text-brown">
                   {isNewBest ? (
                     <p>
-                      Kỷ lục mới của <span className="font-extrabold text-red-deep">{cleanPlayerName}</span>!
+                      Kỷ lục mới của <span className="font-bold text-red-deep">{cleanPlayerName}</span>
                     </p>
                   ) : (
                     <p>
-                      Kỷ lục của <span className="font-extrabold">{cleanPlayerName}</span>: <span className="tabular font-extrabold text-red-deep">{best}</span>
+                      Kỷ lục của <span className="font-bold">{cleanPlayerName}</span>: <span className="tabular font-bold text-red-deep">{best}</span>
                     </p>
                   )}
                   <p className="mt-0.5 text-[12px] font-extrabold text-brown-soft">
@@ -1539,9 +1539,9 @@ export default function ChutBay({ onClose }: { onClose: () => void }) {
                     type="text"
                     value={playerName}
                     maxLength={MAX_NAME_LEN}
-                    placeholder="Nhập tên lưu BXH..."
+                    placeholder="Tên trên BXH"
                     onChange={(e) => updatePlayerName(e.target.value)}
-                    className="min-w-0 flex-1 rounded-full border-2 border-brown bg-paper px-3 py-1.5 text-[16px] font-bold text-brown placeholder:text-[13px] placeholder:font-semibold placeholder:text-brown-soft/75 focus:outline-none focus:ring-2 focus:ring-yellow"
+                    className="min-w-0 flex-1 rounded-card-sm border-2 border-brown bg-paper px-3 py-1.5 text-[16px] font-semibold text-brown placeholder:text-[13px] placeholder:font-medium placeholder:text-brown-soft/75 focus:outline-none focus:ring-2 focus:ring-yellow"
                   />
                   <button
                     type="submit"

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { IconCheck } from "@/components/ui/Icons";
 import type { ActionState } from "./actions";
 
 export function Submit({
@@ -45,15 +46,15 @@ export function ActionForm({
       {children}
       <div className="col-span-full mt-2 flex flex-wrap items-center gap-3 pt-1">
         <Submit>{submitLabel}</Submit>
-        <p aria-live="polite" className="text-[14px] font-semibold">
+        <p aria-live="polite" className="text-[14px] font-medium">
           {state?.error && (
-            <span className="inline-flex items-center rounded-full bg-red/10 px-3 py-1 text-red-deep">
+            <span className="inline-flex items-center rounded-lg bg-red/10 px-3 py-1 text-red-deep">
               {state.error}
             </span>
           )}
           {state?.message && !state?.error && (
-            <span className="inline-flex items-center rounded-full bg-green/12 px-3 py-1 text-green">
-              ✓ {state.message}
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-green/12 px-3 py-1 text-green">
+              <IconCheck size={16} /> {state.message}
             </span>
           )}
         </p>
@@ -83,10 +84,10 @@ export function AdminNav() {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-[14px] font-bold transition-colors ${
+            className={`inline-flex min-h-9 shrink-0 items-center rounded-lg px-3.5 text-[14px] transition-colors ${
               active
-                ? "bg-brown text-cream shadow-[0_3px_0_var(--chut-brown-deep)]"
-                : "text-brown hover:bg-red/10"
+                ? "bg-brown font-semibold text-cream"
+                : "font-medium text-brown-soft hover:bg-paper/60 hover:text-brown"
             }`}
           >
             {t.label}
@@ -122,7 +123,7 @@ export function OrderStatusForm({
           id={`st-${id}`}
           name="status"
           defaultValue={currentStatus}
-          className="min-h-11 rounded-[12px] border-2 border-brown/20 bg-paper/60 px-3 text-[14px] font-semibold text-brown focus:border-blue"
+          className="min-h-10 rounded-card-sm border border-brown/20 bg-cream px-3 text-[14px] font-medium text-brown focus:border-blue"
         >
           {Object.entries(statuses).map(([k, v]) => (
             <option key={k} value={k}>
@@ -130,12 +131,16 @@ export function OrderStatusForm({
             </option>
           ))}
         </select>
-        <Submit pendingLabel="…" className="!px-4 !text-[14px]">
+        <Submit pendingLabel="…" className="!min-h-10 !px-4 !text-[14px]">
           Cập nhật
         </Submit>
       </div>
-      {state?.error && <span className="text-[13px] font-semibold text-red-deep">{state.error}</span>}
-      {state?.message && !state?.error && <span className="text-[13px] font-semibold text-green">✓ {state.message}</span>}
+      {state?.error && <span className="text-[13px] font-medium text-red-deep">{state.error}</span>}
+      {state?.message && !state?.error && (
+        <span className="inline-flex items-center gap-1 text-[13px] font-medium text-green">
+          <IconCheck size={16} /> {state.message}
+        </span>
+      )}
     </form>
   );
 }
@@ -162,10 +167,10 @@ export function QuickQtyInput({ name = "qty" }: { name?: string }) {
             key={n}
             type="button"
             onClick={() => setQty(n)}
-            className={`min-h-9 rounded-full border px-3 text-[13px] font-bold transition-colors ${
+            className={`min-h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
               qty === n
-                ? "border-brown bg-yellow text-brown"
-                : "border-brown/20 bg-paper/70 text-brown hover:bg-paper"
+                ? "border-brown bg-yellow font-semibold text-brown"
+                : "border-brown/15 bg-cream text-brown hover:bg-paper/70"
             }`}
           >
             +{n} chén
@@ -193,39 +198,39 @@ export function LoyaltyTable({ rows }: { rows: LoyaltyRow[] }) {
             inputMode="tel"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm nhanh theo SĐT khách…"
-            className="min-h-11 w-full rounded-full border-2 border-brown/15 bg-cream px-4 text-[14px] text-brown placeholder:text-brown-soft/70 focus:border-blue"
+            placeholder="Tìm SĐT khách"
+            className="min-h-10 w-full rounded-card-sm border border-brown/15 bg-surface px-3.5 text-[14px] text-brown placeholder:text-brown-soft/75 focus:border-blue"
           />
         </label>
-        <p className="text-[13px] font-semibold text-brown-soft">
-          Hiển thị <span className="tabular text-brown">{filtered.length}</span> / {rows.length} khách gần nhất
+        <p className="text-[13px] text-brown-soft">
+          Hiển thị <span className="tabular font-semibold text-brown">{filtered.length}</span> / <span className="tabular">{rows.length}</span> khách gần nhất
         </p>
       </div>
 
-      <div className="mt-3 overflow-x-auto rounded-[18px] border border-brown/12 bg-cream shadow-[0_12px_30px_-24px_rgb(43_20_11/0.45)]">
-        <table className="tabular w-full text-left text-[15px] text-brown">
-          <thead className="bg-red/8 text-[13px] uppercase tracking-[0.03em] text-brown-soft">
+      <div className="mt-3 overflow-x-auto rounded-card-md border border-brown/10 bg-surface">
+        <table className="tabular w-full text-left text-[14px] text-brown">
+          <thead className="border-b border-brown/10 bg-cream/60 text-[13px] text-brown-soft">
             <tr>
-              <th className="px-4 py-3 font-bold">SĐT</th>
-              <th className="px-4 py-3 font-bold">Đang tích (mốc 5)</th>
-              <th className="px-4 py-3 font-bold">Đã đổi</th>
-              <th className="hidden px-4 py-3 font-bold sm:table-cell">Cập nhật</th>
+              <th className="px-4 py-3 font-medium">Số điện thoại</th>
+              <th className="px-4 py-3 font-medium">Đang tích (mốc 5)</th>
+              <th className="px-4 py-3 font-medium">Đã đổi</th>
+              <th className="hidden px-4 py-3 font-medium sm:table-cell">Cập nhật</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((r) => {
               const pct = Math.min(100, Math.round((r.cups / 5) * 100));
               return (
-                <tr key={r.phone} className="border-t border-brown/10">
-                  <td className="px-4 py-3 font-semibold">{r.phone}</td>
+                <tr key={r.phone} className="border-t border-brown/8">
+                  <td className="px-4 py-3 font-medium">{r.phone}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-bold">{r.cups}</span>
-                      <span className="hidden h-2 w-20 overflow-hidden rounded-full bg-brown/10 xs:inline-block sm:inline-block" aria-hidden>
-                        <span className={`block h-full rounded-full ${r.cups >= 5 ? "bg-green" : "bg-red"}`} style={{ width: `${pct}%` }} />
+                      <span className="font-semibold">{r.cups}</span>
+                      <span className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-brown/10 xs:inline-block sm:inline-block" aria-hidden>
+                        <span className={`block h-full rounded-full ${r.cups >= 5 ? "bg-green" : "bg-red-deep"}`} style={{ width: `${pct}%` }} />
                       </span>
                       {r.cups >= 5 && (
-                        <span className="rounded-full bg-yellow px-2.5 py-0.5 text-[12px] font-extrabold text-brown-deep">
+                        <span className="rounded-md bg-yellow/80 px-2 py-0.5 text-[12px] font-semibold text-brown-deep">
                           Đủ đổi
                         </span>
                       )}
@@ -241,7 +246,7 @@ export function LoyaltyTable({ rows }: { rows: LoyaltyRow[] }) {
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-4 py-8 text-center text-brown-soft">
-                  {q ? `Không tìm thấy khách có SĐT chứa "${q}".` : "Chưa có khách nào tích điểm."}
+                  {q ? `Không tìm thấy khách có SĐT chứa "${q}"` : "Chưa có khách nào tích điểm"}
                 </td>
               </tr>
             )}
@@ -253,5 +258,5 @@ export function LoyaltyTable({ rows }: { rows: LoyaltyRow[] }) {
 }
 
 export const field =
-  "mt-1 block min-h-11 w-full rounded-[12px] border-2 border-brown/15 bg-cream px-3 text-[15px] text-brown transition-colors focus:border-blue";
-export const label = "block font-label text-[14px] font-bold text-brown";
+  "mt-1 block min-h-11 w-full rounded-card-sm border border-brown/15 bg-cream/60 px-3 text-[15px] text-brown transition-colors focus:border-blue focus:bg-surface";
+export const label = "block font-label text-[14px] font-medium text-brown";

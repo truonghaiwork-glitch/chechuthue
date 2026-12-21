@@ -27,23 +27,23 @@ export default async function ContentAdmin() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-3xl font-extrabold text-brown">Nội dung các phần</h1>
+        <h1 className="font-display text-3xl font-bold text-brown">Nội dung các phần</h1>
         <p className="mt-1 text-[14px] text-brown-soft">
-          Sửa chữ hiển thị trên trang chủ. Bấm <strong>Lưu</strong> ở từng mục — trang chủ tự cập nhật ngay.
+          Sửa chữ hiển thị trên trang chủ — bấm <strong>Lưu</strong> ở từng mục để cập nhật ngay
         </p>
         <nav aria-label="Nhảy nhanh theo phân khu" className="mt-4 flex flex-wrap gap-1.5">
           {entries.map(([key]) => (
             <a
               key={key}
               href={`#sec-${key}`}
-              className="inline-flex min-h-9 items-center rounded-full bg-cream px-3 text-[13px] font-bold text-brown ring-1 ring-brown/15 transition-colors hover:bg-yellow"
+              className="inline-flex min-h-9 items-center rounded-lg bg-surface px-3 text-[13px] font-medium text-brown ring-1 ring-brown/12 transition-colors hover:bg-paper/60"
             >
               {SECTION_NAMES[key] ?? key}
             </a>
           ))}
           <a
             href="#sec-met-chut"
-            className="inline-flex min-h-9 items-center rounded-full bg-cream px-3 text-[13px] font-bold text-brown ring-1 ring-brown/15 transition-colors hover:bg-yellow"
+            className="inline-flex min-h-9 items-center rounded-lg bg-surface px-3 text-[13px] font-medium text-brown ring-1 ring-brown/12 transition-colors hover:bg-paper/60"
           >
             Mẹt Chút (14 món)
           </a>
@@ -54,10 +54,10 @@ export default async function ContentAdmin() {
         <section
           key={key}
           id={`sec-${key}`}
-          className="scroll-mt-24 rounded-[22px] border border-brown/12 bg-cream p-5 shadow-[0_14px_34px_-26px_rgb(43_20_11/0.45)] md:p-6"
+          className="scroll-mt-24 rounded-card-md border border-brown/10 bg-surface p-5 md:p-6"
           aria-labelledby={`c-${key}`}
         >
-          <h2 id={`c-${key}`} className="font-display text-xl font-extrabold text-red">
+          <h2 id={`c-${key}`} className="font-display text-xl font-bold text-red-deep">
             {SECTION_NAMES[key] ?? key}
           </h2>
           <ActionForm action={saveContent} className="mt-4 space-y-3">
@@ -76,7 +76,7 @@ export default async function ContentAdmin() {
                 <fieldset key={k} className="space-y-3">
                   <legend className={label}>Các chương</legend>
                   {[...v, { heading: "", body: "" }].map((ch: { heading: string; body: string }, i: number) => (
-                    <div key={i} className="grid gap-2 rounded-[14px] bg-paper p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                    <div key={i} className="grid gap-2 rounded-card-sm border border-brown/8 bg-cream/50 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                       <input
                         name={`chapters.${i}.heading`}
                         defaultValue={ch.heading}
@@ -102,10 +102,10 @@ export default async function ContentAdmin() {
 
       <section
         id="sec-met-chut"
-        className="scroll-mt-24 rounded-[22px] border border-brown/12 bg-cream p-5 shadow-[0_14px_34px_-26px_rgb(43_20_11/0.45)] md:p-6"
+        className="scroll-mt-24 rounded-card-md border border-brown/10 bg-surface p-5 md:p-6"
         aria-labelledby="c-met-chut"
       >
-        <h2 id="c-met-chut" className="font-display text-xl font-extrabold text-red">
+        <h2 id="c-met-chut" className="font-display text-xl font-bold text-red-deep">
           Mẹt Chút (giá + 14 món)
         </h2>
         <ActionForm action={saveContent} className="mt-4 grid gap-3 md:grid-cols-2">

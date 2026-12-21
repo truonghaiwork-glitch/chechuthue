@@ -109,8 +109,8 @@ export default function ChatBubble() {
         }`}
       >
         {hint && !dismissed && (
-          <div className="relative flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-[16px] rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-semibold text-brown shadow-[0_12px_28px_-12px_rgb(43_20_11/0.55)] ring-1 ring-brown/10 md:mb-2">
-            <span className="py-1">Cần tư vấn? Nhắn Chút nè!</span>
+          <div className="relative flex animate-[bubble-pop_0.6s_var(--ease-spring)_both] items-start gap-1 rounded-card-md rounded-br-[4px] bg-cream py-2 pl-3.5 pr-1 text-[14px] font-medium text-brown shadow-card ring-1 ring-brown/10 md:mb-2">
+            <span className="py-1">Cần tư vấn? Nhắn nhà Chút nhé</span>
             <button
               type="button"
               aria-label="Ẩn lời nhắn"

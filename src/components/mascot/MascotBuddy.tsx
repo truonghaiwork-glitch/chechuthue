@@ -27,11 +27,11 @@ function coversContent(box: HTMLElement) {
 const BY_SECTION: Record<string, { pose: Pose; line: string } | null> = {
   top: null,
   banner: null,
-  signature: { pose: "cam-ly-che", line: "Năm chén này là át chủ bài của nhà Chút đó!" },
+  signature: { pose: "cam-ly-che", line: "Năm chén này là món tủ của nhà Chút đó" },
   "cau-chuyen": null,
-  menu: { pose: "chi-len-tren", line: "Chọn đi, chọn đi! Đợi Chút là thèm á." },
-  "met-chut": { pose: "chi-len-troi", line: "Một mẹt 14 món, cả hội cùng vui!" },
-  "ngoi-chut": { pose: "de-thuong", line: "Ghé quán ngồi Chút với mình nha." },
+  menu: { pose: "chi-len-tren", line: "Chọn món bạn thích nha, đợi Chút là có liền" },
+  "met-chut": { pose: "chi-len-troi", line: "Một mẹt 14 món, cả hội cùng nếm" },
+  "ngoi-chut": { pose: "de-thuong", line: "Ghé quán ngồi Chút với mình nha" },
   "tich-diem": null,
   "dat-che": null,
   "lien-he": null,
@@ -78,7 +78,7 @@ export default function MascotBuddy() {
 
   const conf = BY_SECTION[section] ?? null;
   const pose: Pose | null = reaction ? (reaction.kind === "ordered" ? "signature" : "ngac-nhien") : conf?.pose ?? null;
-  const text = reaction ? (reaction.kind === "added" ? `Ơ! Thêm ${reaction.text} vào giỏ rồi nè!` : reaction.text) : hint ? conf?.line : null;
+  const text = reaction ? (reaction.kind === "added" ? `Đã thêm ${reaction.text} vào giỏ` : reaction.text) : hint ? conf?.line : null;
   const shown = Boolean(pose);
   const isHint = Boolean(text) && !reaction;
 
@@ -141,9 +141,9 @@ export default function MascotBuddy() {
           >
             {reaction?.kind === "added" ? (
               <>
-                Ơ! Thêm <span className="whitespace-nowrap">{reaction.text}</span>
+                Đã thêm <span className="whitespace-nowrap">{reaction.text}</span>
                 <br />
-                <span className="whitespace-nowrap">vào giỏ rồi nè!</span>
+                <span className="whitespace-nowrap">vào giỏ của bạn</span>
               </>
             ) : (
               tie(text)

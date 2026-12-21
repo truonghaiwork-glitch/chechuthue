@@ -47,10 +47,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   const counts: Record<string, number> = {};
   let revenueDone = 0;
+  let revenueToday = 0;
+  let todayOrders = 0;
   let activeCount = 0;
+  const todayStr = new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
   for (const o of allOrders) {
     counts[o.status] = (counts[o.status] ?? 0) + 1;
-    if (o.status === "done") revenueDone += o.total;
+    const isToday = new Date(o.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) === todayStr;
+    if (isToday) todayOrders++;
+    if (o.status === "done") {
+      revenueDone += o.total;
+      if (isToday) revenueToday += o.total;
+    }
     if (o.status === "confirmed" || o.status === "making" || o.status === "delivering") activeCount++;
   }
 
@@ -60,28 +68,34 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-brown">Đơn hàng</h1>
-          <p className="mt-1 text-[14px] text-brown-soft">100 đơn gần nhất từ trang đặt chè trực tuyến.</p>
+          <h1 className="font-display text-3xl font-bold text-brown">Đơn hàng</h1>
+          <p className="mt-1 text-[14px] text-brown-soft">100 đơn gần nhất từ trang đặt chè trực tuyến</p>
         </div>
       </div>
 
-      {/* Thống kê nhanh 4 chỉ số vận hành */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-[18px] border border-brown/12 bg-cream p-4">
-          <p className="text-[13px] font-semibold text-brown-soft">Tổng đơn gần đây</p>
-          <p className="tabular mt-1 font-display text-2xl font-extrabold text-brown">{allOrders.length}</p>
+      {/* Thống kê bất đối xứng: thẻ Doanh thu rộng hơn làm tâm điểm, kèm đối chiếu trong ngày */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-12">
+        <div className="col-span-2 rounded-card-md border border-brown/10 bg-surface p-5 lg:col-span-5">
+          <p className="text-[13px] font-medium text-brown-soft">Doanh thu hoàn tất</p>
+          <p className="tabular mt-1.5 font-display text-3xl font-bold leading-none text-brown">{vnd(revenueDone)}</p>
+          <p className="tabular mt-2 text-[13px] text-brown-soft">
+            Hôm nay: <span className="font-medium text-green">{vnd(revenueToday)}</span>
+          </p>
         </div>
-        <div className="rounded-[18px] border border-brown/12 bg-cream p-4">
-          <p className="text-[13px] font-semibold text-brown-soft">Đơn mới cần duyệt</p>
-          <p className="tabular mt-1 font-display text-2xl font-extrabold text-red-deep">{counts.new ?? 0}</p>
+        <div className="rounded-card-md border border-brown/10 bg-surface p-5 lg:col-span-3">
+          <p className="text-[13px] font-medium text-brown-soft">Đơn mới cần duyệt</p>
+          <p className="tabular mt-1.5 font-display text-3xl font-bold leading-none text-red-deep">{counts.new ?? 0}</p>
+          <p className="mt-2 text-[13px] text-brown-soft">{(counts.new ?? 0) > 0 ? "Cần xác nhận qua Zalo" : "Không có đơn tồn"}</p>
         </div>
-        <div className="rounded-[18px] border border-brown/12 bg-cream p-4">
-          <p className="text-[13px] font-semibold text-brown-soft">Đang làm / giao</p>
-          <p className="tabular mt-1 font-display text-2xl font-extrabold text-blue-deep">{activeCount}</p>
+        <div className="rounded-card-md border border-brown/10 bg-surface p-5 lg:col-span-2">
+          <p className="text-[13px] font-medium text-brown-soft">Đang làm / giao</p>
+          <p className="tabular mt-1.5 font-display text-2xl font-semibold leading-none text-brown">{activeCount}</p>
+          <p className="mt-2 text-[13px] text-brown-soft">Đơn đang xử lý</p>
         </div>
-        <div className="rounded-[18px] border border-brown/12 bg-cream p-4">
-          <p className="text-[13px] font-semibold text-brown-soft">Doanh thu hoàn tất</p>
-          <p className="tabular mt-1 font-display text-2xl font-extrabold text-green">{vnd(revenueDone)}</p>
+        <div className="col-span-2 rounded-card-md border border-brown/10 bg-surface p-5 lg:col-span-2">
+          <p className="text-[13px] font-medium text-brown-soft">Tổng đơn</p>
+          <p className="tabular mt-1.5 font-display text-2xl font-semibold leading-none text-brown">{allOrders.length}</p>
+          <p className="tabular mt-2 text-[13px] text-brown-soft">{todayOrders} đơn hôm nay</p>
         </div>
       </div>
 
@@ -89,74 +103,74 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <nav className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Lọc trạng thái">
         <Link
           href="/admin"
-          className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-bold transition-colors ${
-            !status ? "bg-brown text-cream" : "bg-cream text-brown ring-1 ring-brown/15 hover:bg-red/10"
+          className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[14px] transition-colors ${
+            !status ? "bg-brown font-semibold text-cream" : "bg-surface font-medium text-brown ring-1 ring-brown/12 hover:bg-paper/60"
           }`}
         >
-          Tất cả <span className="tabular opacity-75">({allOrders.length})</span>
+          Tất cả <span className="tabular text-[13px] opacity-75">{allOrders.length}</span>
         </Link>
         {Object.entries(STATUS).map(([k, v]) => (
           <Link
             key={k}
             href={`/admin?status=${k}`}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-bold transition-colors ${
-              status === k ? "bg-brown text-cream" : "bg-cream text-brown ring-1 ring-brown/15 hover:bg-red/10"
+            className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[14px] transition-colors ${
+              status === k ? "bg-brown font-semibold text-cream" : "bg-surface font-medium text-brown ring-1 ring-brown/12 hover:bg-paper/60"
             }`}
           >
-            {v} <span className="tabular opacity-75">({counts[k] ?? 0})</span>
+            {v} <span className="tabular text-[13px] opacity-75">{counts[k] ?? 0}</span>
           </Link>
         ))}
       </nav>
 
       {error && (
-        <p role="alert" className="rounded-[14px] border border-red/25 bg-red/10 p-4 text-[15px] font-semibold text-red-deep">
+        <p role="alert" className="rounded-card-sm border border-red/20 bg-red/8 p-4 text-[15px] font-medium text-red-deep">
           Lỗi tải đơn: {error.message}
         </p>
       )}
       {orders.length === 0 && !error && (
-        <div className="rounded-[18px] border border-brown/12 bg-cream p-10 text-center text-brown-soft">
-          Chưa có đơn nào{status ? ` ở trạng thái “${STATUS[status]}”` : ""}.
+        <div className="rounded-card-md border border-brown/10 bg-surface p-10 text-center text-brown-soft">
+          Chưa có đơn nào{status ? ` ở trạng thái “${STATUS[status]}”` : ""}
         </div>
       )}
 
       {orders.length > 0 && (
-        <ul className="divide-y divide-brown/12 overflow-hidden rounded-[20px] border border-brown/12 bg-cream shadow-[0_14px_34px_-26px_rgb(43_20_11/0.45)]">
+        <ul className="divide-y divide-brown/10 overflow-hidden rounded-card-md border border-brown/10 bg-surface">
           {orders.map((o) => (
             <li key={o.id} className="grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_auto]">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-lg font-extrabold text-brown">#{o.code}</p>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-extrabold ${STATUS_BADGE[o.status] ?? "bg-paper text-brown"}`}>
+                  <p className="tabular font-display text-lg font-bold text-brown">#{o.code}</p>
+                  <span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${STATUS_BADGE[o.status] ?? "bg-paper text-brown"}`}>
                     {STATUS[o.status] ?? o.status}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13px] text-brown-soft">
+                <p className="tabular mt-0.5 text-[13px] text-brown-soft">
                   {new Date(o.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                 </p>
-                <p className="mt-2 font-bold text-brown">{o.customer_name}</p>
-                <a href={`tel:${o.phone}`} className="tabular inline-flex min-h-9 items-center font-semibold text-blue-deep underline">
+                <p className="mt-2 font-semibold text-brown">{o.customer_name}</p>
+                <a href={`tel:${o.phone}`} className="tabular inline-flex min-h-9 items-center font-medium text-blue-deep underline">
                   {o.phone}
                 </a>
                 <p className="mt-1 text-[14px] text-brown">
                   {METHOD_LABEL[o.method]}
                   {o.address ? ` · ${o.address}${o.distance_km ? ` (~${o.distance_km} km)` : ""}` : ""}
                 </p>
-                {o.note && <p className="mt-1.5 rounded-[10px] bg-paper/80 px-3 py-1.5 text-[13px] italic text-brown">“{o.note}”</p>}
+                {o.note && <p className="mt-1.5 rounded-lg bg-cream/80 px-3 py-1.5 text-[13px] text-brown-soft">Ghi chú: {o.note}</p>}
               </div>
 
               <ul className="text-[14px] text-brown">
                 {o.items.map((it, i) => (
-                  <li key={i} className="flex justify-between gap-3 border-b border-brown/10 py-1.5">
+                  <li key={i} className="flex justify-between gap-3 border-b border-brown/8 py-1.5">
                     <span>
-                      <strong>{it.qty} ×</strong> {it.name}
+                      <strong className="tabular font-semibold">{it.qty} ×</strong> {it.name}
                       {it.size ? ` (${it.size}${it.temp ? `, ${it.temp === "lanh" ? "lạnh" : "nóng"}` : ""})` : ""}
                     </span>
-                    <span className="tabular shrink-0 font-semibold">{vnd(it.unitPrice * it.qty)}</span>
+                    <span className="tabular shrink-0 font-medium">{vnd(it.unitPrice * it.qty)}</span>
                   </li>
                 ))}
-                <li className="flex justify-between pt-2.5 text-[15px] font-extrabold text-red-deep">
+                <li className="flex justify-between pt-2.5 text-[15px] font-semibold text-brown">
                   <span>Tổng{o.ship_fee ? ` (gồm ship ${vnd(o.ship_fee)})` : ""}</span>
-                  <span className="tabular">{vnd(o.total)}</span>
+                  <span className="tabular font-bold text-red-deep">{vnd(o.total)}</span>
                 </li>
               </ul>
 

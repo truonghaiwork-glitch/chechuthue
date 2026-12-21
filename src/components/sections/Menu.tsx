@@ -190,9 +190,9 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
           />
         </h3>
         <p className="mt-3 text-pretty text-[15px] leading-snug text-brown lg:whitespace-nowrap lg:text-[clamp(14px,1.2vw,17px)]">{line.personality}</p>
-        {/* Thẻ Set Chút: viền + bóng cứng theo màu dòng, nhãn "Ăn thử cả dòng" để nổi bật hơn các món lẻ */}
-        <div className="relative mt-7 flex items-center gap-4 rounded-[22px] border-2 border-[var(--line-edge)] bg-cream p-3 pr-4 shadow-[6px_6px_0_var(--line)] lg:block lg:p-4">
-          <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[14px] font-bold uppercase tracking-[0.04em] text-brown-deep shadow-card">
+        {/* Thẻ Set Chút: bo góc đồng tâm 24px ngoài − 12px đệm = 12px ảnh trong */}
+        <div className="relative mt-7 flex items-center gap-4 rounded-card-lg border-2 border-[var(--line-edge)] bg-cream p-3 pr-4 shadow-[6px_6px_0_var(--line)] lg:block lg:p-3">
+          <span className="absolute -top-3.5 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-yellow px-3 py-1 font-sans text-[13px] font-semibold text-brown-deep shadow-card">
             <IconStar size={16} /> Ăn thử cả dòng
           </span>
           {/* bấm vào ảnh set → xem poster to */}
@@ -202,9 +202,9 @@ function LineBlock({ line, items }: { line: Line; items: Product[] }) {
             width={1100}
             height={1686}
             caption={`${line.metName} · ${vnd(line.metPrice)}`}
-            className="block w-24 shrink-0 rounded-[12px] lg:w-full"
+            className="block w-24 shrink-0 rounded-card-sm lg:w-full"
           >
-            <span className="relative block aspect-[1100/1685] w-full overflow-hidden rounded-[12px]">
+            <span className="relative block aspect-[1100/1685] w-full overflow-hidden rounded-card-sm">
               <Image src={line.metImage} alt="" fill sizes="(max-width: 1023px) 96px, 340px" className="object-cover transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover/zoom:scale-[1.04]" />
             </span>
           </ImageZoom>

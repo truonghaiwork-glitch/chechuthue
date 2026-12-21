@@ -15,6 +15,7 @@
   --chut-brown-mid: #491c10; /* nền tối lớp 2 */
   --chut-brown-soft: #7a4a38; /* chữ phụ (6.7:1 trên Kem) */
   --chut-cream: #fff4dc;     /* Kem — nền chính, chữ trên nền tối */
+  --chut-surface: #fffdf8;   /* Giấy sáng — mặt thẻ nổi êm mắt trong khu quản trị */
   --chut-paper: #f8e4c8;     /* Kem đậm — mặt phân lớp */
   --chut-yellow: #ffc93c;    /* Vàng — nút, badge, nhãn Chút Bùi, số giỏ (không dùng làm nền mảng lớn: chói và làm chìm mẹt tre) */
   --chut-green: #2e7040;     /* Lá Dứa — nhãn Chút Mát, trạng thái thành công */
@@ -48,6 +49,7 @@
   --color-brown-mid: var(--chut-brown-mid);
   --color-brown-soft: var(--chut-brown-soft);
   --color-cream: var(--chut-cream);
+  --color-surface: var(--chut-surface);
   --color-paper: var(--chut-paper);
   --color-yellow: var(--chut-yellow);
   --color-green: var(--chut-green);
@@ -366,11 +368,9 @@ summary,
 }
 .pattern-layer > i {
   position: absolute;
-  inset: 0 0 0 -520px;
+  inset: 0;
   background-size: 520px auto;
   background-repeat: repeat;
-  animation: pattern-drift 48s linear infinite;
-  will-change: transform;
 }
 .pattern-layer.red > i {
   background-image: url("/brand/pattern-full-do.svg");
@@ -714,21 +714,9 @@ summary,
   animation-play-state: paused;
 }
 
-/* Nút phát video: vòng sóng lan nhẹ để gợi ý bấm */
-.video-play::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 2px solid var(--chut-cream);
-  animation: video-ring 2.2s var(--ease-out) infinite;
-}
-@keyframes video-ring {
-  from { transform: scale(1); opacity: 0.7; }
-  to { transform: scale(1.55); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .video-play::after { animation: none; opacity: 0; }
+/* Nút phát video: viền sáng mảnh tĩnh, nâng nhẹ khi rê chuột (không lặp sóng vô tận) */
+.video-play {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 14px 30px -12px rgb(0 0 0 / 0.65);
 }
 
 /* Banner: mũi tên "cuộn xuống" nhún nhẹ */
@@ -866,7 +854,7 @@ summary,
 }
 @media (hover: hover) {
   .kt-line:hover {
-    filter: brightness(1.18) drop-shadow(0 0 10px rgb(255 201 60 / 0.65));
+    filter: brightness(1.1);
   }
 }
 .kt-banner .btn-red {
