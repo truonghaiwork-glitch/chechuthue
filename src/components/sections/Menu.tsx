@@ -83,7 +83,7 @@ function Seg<T extends string>({ value, options, onChange, name }: { value: T; o
           role="radio"
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
-          className={`min-h-11 min-w-11 md:min-h-11 rounded-full px-3 text-sm font-semibold transition-colors ${value === o.v ? "bg-cream text-red-deep shadow-[0_2px_6px_-2px_rgb(43_20_11/0.35)]" : "text-brown/80 hover:text-brown"}`}
+          className={`min-h-11 min-w-11 md:min-h-9 rounded-full px-3 text-sm font-semibold transition-colors ${value === o.v ? "bg-cream text-red-deep shadow-[0_2px_6px_-2px_rgb(43_20_11/0.35)]" : "text-brown/80 hover:text-brown"}`}
         >
           {o.label}
         </button>
